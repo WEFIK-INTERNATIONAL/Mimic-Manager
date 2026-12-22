@@ -100,9 +100,11 @@
 			! config.webp && h( Notice, { status: 'warning', isDismissible: false }, __( 'This server cannot create WebP images. Ask your host for the GD or Imagick extension with WebP support.', 'mimic-manager' ) ),
 			! config.settings.webp_deliver && h( Notice, { status: 'info', isDismissible: false }, __( 'Showing WebP copies to visitors is turned off in Settings.', 'mimic-manager' ) ),
 			job && h( 'div', { className: 'mm-upload', role: 'status' }, h( 'span', null, __( 'Converting…', 'mimic-manager' ) ), h( 'progress', { max: job.total, value: job.done, 'aria-label': __( 'Conversion progress', 'mimic-manager' ) } ), h( 'span', null, `${ job.done } / ${ job.total }` ) ),
-			totals.data && totals.data.converted > 0 && h( 'p', { className: 'mm-summary' },
-				/* translators: 1: number of images, 2: size such as 12 MB, 3: percentage. */
-				sprintf( _n( '%1$d image converted, %2$s (%3$d%%) less to download.', '%1$d images converted, %2$s (%3$d%%) less to download.', totals.data.converted, 'mimic-manager' ), totals.data.converted, size( reduced ), saved( totals.data ) ) ),
+			totals.data && ( totals.data.converted > 0 || pending.length > 0 ) && h( 'div', { className: 'mm-stats' },
+				h( 'div', null, h( 'span', null, __( 'Converted', 'mimic-manager' ) ), h( 'strong', null, `${ totals.data.converted } / ${ totals.data.converted + pending.length }` ) ),
+				h( 'div', null, h( 'span', null, __( 'Less to download', 'mimic-manager' ) ), h( 'strong', null, size( reduced ) ) ),
+				h( 'div', null, h( 'span', null, __( 'Average saving', 'mimic-manager' ) ), h( 'strong', { className: 'mm-good' }, saved( totals.data ) + '%' ) )
+			),
 			h( 'div', { className: 'mm-card' },
 				h( 'div', { className: 'mm-bar' },
 					h( SelectControl, { label: __( 'Show', 'mimic-manager' ), labelPosition: 'side', value: filter, onChange: ( value ) => { setFilter( value ); setPage( 1 ); }, __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, options: [

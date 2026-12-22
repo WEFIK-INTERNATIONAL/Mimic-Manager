@@ -11,6 +11,33 @@
 	const config = window.mimicManager;
 
 	/**
+	 * Draws an icon. Icons only repeat what a label says, so screen readers skip them.
+	 */
+	function icon( name, size ) {
+		return h( 'svg', { className: 'mm-icon', width: size || 18, height: size || 18, viewBox: '0 0 24 24', 'aria-hidden': true, focusable: false, dangerouslySetInnerHTML: { __html: window.mimicManagerIcons[ name ] } } );
+	}
+
+	/**
+	 * Remembers a choice in this browser. Private windows may refuse, which is fine.
+	 */
+	function useStored( key, initial ) {
+		const name = 'mimic-manager-' + key;
+		const [ value, setValue ] = useState( () => {
+			try {
+				return JSON.parse( window.localStorage.getItem( name ) ) || initial;
+			} catch ( e ) {
+				return initial;
+			}
+		} );
+		return [ value, ( next ) => {
+			setValue( next );
+			try {
+				window.localStorage.setItem( name, JSON.stringify( next ) );
+			} catch ( e ) {} // eslint-disable-line no-empty
+		} ];
+	}
+
+	/**
 	 * Calls the REST API. Data goes in the query string for GET and as JSON or form data for POST.
 	 */
 	async function api( method, path, data ) {
@@ -108,16 +135,25 @@
 	/**
 	 * Page frame: heading, error notice, confirmations and short messages.
 	 */
-	function Page( { title, intro, actions, children } ) {
+	function Page( { title, intro, tabs, actions, children } ) {
 		const [ toasts, setToasts ] = useState( [] );
 		const [ error, setError ] = useState( '' );
 		show = {
-			toast: ( item ) => setToasts( ( list ) => [ ...list.slice( -2 ), item ] ),
+			toast: ( item ) => setToasts( ( list ) => [ item ] ),
 			error: setError,
 		};
 		return h( Fragment, null,
+			h( 'header', { className: 'mm-top' },
+				h( 'span', { className: 'mm-brand' }, h( 'svg', { width: 24, height: 24, viewBox: '0 0 20 20', 'aria-hidden': true, focusable: false },
+					h( 'path', { fill: '#f0a63a', fillRule: 'evenodd', d: 'M10 2L17.5 5.75L10 9.5L2.5 5.75L10 2ZM10 4.1L14.3 6.25L10 8.4L5.7 6.25L10 4.1Z' } ),
+					h( 'path', { fill: '#d98a1f', d: 'M2.5 8L10 11.75L17.5 8V9.8L10 13.55L2.5 9.8V8Z' } ),
+					h( 'path', { fill: '#b96f12', d: 'M2.5 12L10 15.75L17.5 12V13.8L10 17.55L2.5 13.8V12Z' } )
+				), 'Mimic Manager' ),
+				h( 'nav', { 'aria-label': __( 'Mimic Manager screens', 'mimic-manager' ) }, config.links.map( ( link ) => h( 'a', { key: link.id, href: link.url, 'aria-current': link.id === config.screen ? 'page' : undefined }, link.label ) ) )
+			),
 			h( 'div', { className: 'mm-head' },
 				h( 'div', null, h( 'h1', null, title ), intro && h( 'p', { className: 'mm-muted' }, intro ) ),
+				tabs,
 				h( 'div', { className: 'mm-actions' }, actions )
 			),
 			error && h( Notice, { status: 'error', className: 'mm-error', onRemove: () => setError( '' ) }, error ),
@@ -176,5 +212,5 @@
 		createRoot( document.getElementById( 'mimic-manager' ) ).render( h( App ) );
 	}
 
-	window.mimicManagerUI = { api, size, date, toast, fail, ask, setPrompt, Layer, Page, Pager, useLoad, useDelayed, mount };
+	window.mimicManagerUI = { icon, useStored, api, size, date, toast, fail, ask, setPrompt, Layer, Page, Pager, useLoad, useDelayed, mount };
 } )( window.wp );

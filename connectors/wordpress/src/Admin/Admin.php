@@ -31,12 +31,20 @@ final class Admin {
 	private static array $screens = [];
 
 	/**
+	 * Links between our screens.
+	 *
+	 * @var array<int, array{id: string, label: string, url: string}>
+	 */
+	private static array $links = [];
+
+	/**
 	 * Hooks into wp-admin.
 	 */
 	public static function register(): void {
 		add_action( 'admin_menu', [ self::class, 'menu' ] );
 		add_action( 'admin_enqueue_scripts', [ self::class, 'assets' ] );
 		add_action( 'admin_init', [ self::class, 'privacy' ] );
+		add_filter( 'admin_body_class', [ self::class, 'body_class' ] );
 		add_filter( 'plugin_action_links_' . plugin_basename( MIMIC_MANAGER_FILE ), [ self::class, 'action_links' ] );
 		add_filter( 'manage_media_columns', [ self::class, 'media_columns' ] );
 		add_action( 'manage_media_custom_column', [ self::class, 'media_column' ], 10, 2 );
@@ -66,6 +74,11 @@ final class Admin {
 			$hook = add_submenu_page( Brand::SLUG, $title . ' ‹ ' . Brand::NAME, $title, $capability, $slug, [ self::class, 'render' ] );
 
 			self::$screens[ (string) $hook ] = $screen;
+			self::$links[]                   = [
+				'id'    => $screen,
+				'label' => $title,
+				'url'   => admin_url( "admin.php?page=$slug" ),
+			];
 		}
 	}
 
@@ -90,7 +103,8 @@ final class Admin {
 		$url     = plugins_url( 'assets', MIMIC_MANAGER_FILE );
 		$deps    = [ 'wp-element', 'wp-components', 'wp-api-fetch', 'wp-i18n', 'wp-html-entities' ];
 		wp_enqueue_style( 'mimic-manager', "$url/css/admin.css", [ 'wp-components' ], $version );
-		wp_register_script( 'mimic-manager-common', "$url/js/common.js", $deps, $version, true );
+		wp_register_script( 'mimic-manager-icons', "$url/js/icons.js", [], $version, true );
+		wp_register_script( 'mimic-manager-common', "$url/js/common.js", [ 'mimic-manager-icons', ...$deps ], $version, true );
 		wp_enqueue_script( 'mimic-manager', "$url/js/$screen.js", [ 'mimic-manager-common' ], $version, true );
 		wp_set_script_translations( 'mimic-manager-common', 'mimic-manager' );
 		wp_set_script_translations( 'mimic-manager', 'mimic-manager' );
@@ -99,6 +113,10 @@ final class Admin {
 			'api'      => Brand::REST_NAMESPACE,
 			'settings' => Settings::all(),
 			'version'  => $version,
+			'screen'   => $screen,
+			'links'    => self::$links,
+			'home'     => home_url( '/' ),
+			'site'     => get_bloginfo( 'name' ),
 			'webp'     => Images::is_supported(),
 			'files'    => Access::can_read(),
 		];
@@ -113,9 +131,18 @@ final class Admin {
 				'downloadNonce' => wp_create_nonce( Download::ACTION ),
 				'zip'           => class_exists( \ZipArchive::class ),
 			];
-			wp_enqueue_style( 'dashicons' );
 		}
 		wp_add_inline_script( 'mimic-manager-common', 'window.mimicManager = ' . wp_json_encode( $data, JSON_HEX_TAG ) . ';', 'before' );
+	}
+
+	/**
+	 * Marks our pages, so our styles reach dialogs and menus there and nothing elsewhere.
+	 *
+	 * @param string $classes Body classes.
+	 */
+	public static function body_class( string $classes ): string {
+		$screen = get_current_screen();
+		return $screen && isset( self::$screens[ $screen->id ] ) ? "$classes mm-admin" : $classes;
 	}
 
 	/**

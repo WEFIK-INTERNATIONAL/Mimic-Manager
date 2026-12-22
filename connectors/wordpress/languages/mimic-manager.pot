@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Mimic Manager 1.0.0\n"
+"Project-Id-Version: Mimic Manager 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mimic-manager\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,61 +38,62 @@ msgstr ""
 msgid "https://www.genioussonu.me"
 msgstr ""
 
-#: src/Admin/Admin.php:50
-#: assets/js/files.js:882
+#: src/Admin/Admin.php:58
+#: assets/js/files.js:1002
 #: assets/js/settings.js:38
 msgid "File Manager"
 msgstr ""
 
-#: src/Admin/Admin.php:51
+#: src/Admin/Admin.php:59
 #: assets/js/images.js:92
 #: assets/js/settings.js:44
 #: assets/js/speed.js:50
 msgid "Images"
 msgstr ""
 
-#: src/Admin/Admin.php:52
+#: src/Admin/Admin.php:60
 #: assets/js/speed.js:55
 msgid "Speed"
 msgstr ""
 
-#: src/Admin/Admin.php:53
-#: assets/js/seo.js:57
+#: src/Admin/Admin.php:61
+#: assets/js/seo.js:81
 #: assets/js/settings.js:50
 msgid "SEO"
 msgstr ""
 
-#: src/Admin/Admin.php:54
+#: src/Admin/Admin.php:62
 #: assets/js/replicator.js:42
 msgid "UI Replicator"
 msgstr ""
 
-#: src/Admin/Admin.php:55
-#: src/Admin/Admin.php:128
+#: src/Admin/Admin.php:63
+#: src/Admin/Admin.php:155
 #: assets/js/settings.js:35
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/Admin.php:76
+#: src/Admin/Admin.php:89
+#: assets/js/files.js:812
 msgid "Loading…"
 msgstr ""
 
-#: src/Admin/Admin.php:76
+#: src/Admin/Admin.php:89
 msgid "Mimic Manager needs JavaScript."
 msgstr ""
 
-#: src/Admin/Admin.php:139
+#: src/Admin/Admin.php:166
 msgid "WebP"
 msgstr ""
 
 #. translators: %d: percentage.
-#: src/Admin/Admin.php:155
+#: src/Admin/Admin.php:182
 #: assets/js/images.js:40
 #, php-format,js-format
 msgid "%d%% smaller"
 msgstr ""
 
-#: src/Admin/Admin.php:167
+#: src/Admin/Admin.php:194
 msgid "Mimic Manager does not collect data from visitors and sends nothing to its authors. It keeps a log of file changes with the username of the administrator who made them, limited to the last 200 entries."
 msgstr ""
 
@@ -282,7 +283,7 @@ msgid "That item does not exist."
 msgstr ""
 
 #: src/Files/Paths.php:80
-#: assets/js/files.js:498
+#: assets/js/files.js:539
 msgid "This file is protected because it can hold passwords or server rules."
 msgstr ""
 
@@ -436,293 +437,356 @@ msgstr ""
 msgid "That address points to a private network, so it was not opened."
 msgstr ""
 
-#: assets/js/common.js:28
+#: assets/js/common.js:55
 msgid "The server did not answer. Check your connection and try again."
 msgstr ""
 
 #. translators: %d: number of bytes.
-#: assets/js/common.js:37
+#: assets/js/common.js:64
 #, js-format
 msgid "%d B"
 msgstr ""
 
-#: assets/js/common.js:101
-#: assets/js/files.js:90
-#: assets/js/files.js:246
-#: assets/js/files.js:407
+#: assets/js/common.js:128
+#: assets/js/files.js:114
+#: assets/js/files.js:270
+#: assets/js/files.js:436
 msgid "Cancel"
 msgstr ""
 
-#: assets/js/common.js:168
+#: assets/js/common.js:152
+msgid "Mimic Manager screens"
+msgstr ""
+
+#: assets/js/common.js:204
 msgid "Previous"
 msgstr ""
 
 #. translators: 1: current page, 2: number of pages.
-#: assets/js/common.js:170
+#: assets/js/common.js:206
 #, js-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: assets/js/common.js:171
+#: assets/js/common.js:207
 msgid "Next"
 msgstr ""
 
-#: assets/js/files.js:90
-msgid "Close"
-msgstr ""
-
-#: assets/js/files.js:101
-#: assets/js/files.js:425
-msgid "Unlock editing"
-msgstr ""
-
-#: assets/js/files.js:102
-msgid "Unlock"
-msgstr ""
-
-#: assets/js/files.js:108
-msgid "Enter your WordPress password. File changes are then allowed for 15 minutes, only for you and only in this browser."
-msgstr ""
-
-#: assets/js/files.js:109
-msgid "Password"
-msgstr ""
-
-#: assets/js/files.js:122
-msgid "Owner"
-msgstr ""
-
-#: assets/js/files.js:122
-msgid "Group"
-msgstr ""
-
-#: assets/js/files.js:122
-msgid "Everyone"
-msgstr ""
-
-#: assets/js/files.js:123
-msgid "Read"
-msgstr ""
-
-#: assets/js/files.js:123
-msgid "Write"
-msgstr ""
-
-#: assets/js/files.js:123
-#: assets/js/files.js:611
-msgid "Open"
-msgstr ""
-
-#: assets/js/files.js:123
-msgid "Run"
-msgstr ""
-
-#. translators: %s: file name.
-#: assets/js/files.js:127
-#, js-format
-msgid "Permissions of %s"
-msgstr ""
-
-#: assets/js/files.js:128
-msgid "Save permissions"
-msgstr ""
-
-#. translators: %s: octal mode such as 644.
-#: assets/js/files.js:149
-#, js-format
-msgid "Mode %s. Usual values are 644 for files and 755 for folders."
-msgstr ""
-
-#: assets/js/files.js:157
-msgid "Location"
-msgstr ""
-
-#: assets/js/files.js:158
-#: assets/js/files.js:706
-msgid "Modified"
-msgstr ""
-
-#: assets/js/files.js:159
-#: assets/js/files.js:627
-msgid "Permissions"
-msgstr ""
-
-#: assets/js/files.js:162
-#: assets/js/files.js:706
-msgid "Size"
-msgstr ""
-
-#: assets/js/files.js:164
-msgid "Contains"
-msgstr ""
-
-#. translators: 1: number of files, 2: number of folders.
-#: assets/js/files.js:166
-#, js-format
-msgid "%1$d files, %2$d folders"
-msgstr ""
-
-#: assets/js/files.js:175
-msgid "Open public address"
-msgstr ""
-
-#. translators: %s: folder name.
-#: assets/js/files.js:212
-#, js-format
-msgid "Show folders in %s"
-msgstr ""
-
 #. translators: %d: number of items.
-#: assets/js/files.js:239
-#, js-format
-msgid "Move or copy %d item"
-msgid_plural "Move or copy %d items"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/js/files.js:244
-msgid "To:"
-msgstr ""
-
-#: assets/js/files.js:247
-msgid "Copy here"
-msgstr ""
-
-#: assets/js/files.js:248
-msgid "Move here"
-msgstr ""
-
-#: assets/js/files.js:255
-msgid "Saved. Your site was loaded afterwards and still works."
-msgstr ""
-
-#: assets/js/files.js:256
-msgid "Saved, but the server could not load your site to check it. Open your site to make sure it works."
-msgstr ""
-
-#: assets/js/files.js:257
-msgid "Saved. Your site was already showing a fatal error before this change, and still is."
-msgstr ""
-
-#: assets/js/files.js:258
-#: assets/js/seo.js:29
-msgid "Saved."
-msgstr ""
-
-#: assets/js/files.js:320
-#: assets/js/files.js:338
-msgid "Discard your edits?"
-msgstr ""
-
-#: assets/js/files.js:320
-msgid "Restoring a backup replaces what is in the editor."
-msgstr ""
-
-#: assets/js/files.js:320
-msgid "Discard and restore"
-msgstr ""
-
-#: assets/js/files.js:333
-msgid "Backup restored. The version it replaced was backed up too."
-msgstr ""
-
-#: assets/js/files.js:338
-msgid "This file has changes that are not saved."
-msgstr ""
-
-#: assets/js/files.js:338
-msgid "Discard"
-msgstr ""
-
-#. translators: %d: number of backups.
-#: assets/js/files.js:358
-#, js-format
-msgid "Backups (%d)"
-msgstr ""
-
-#: assets/js/files.js:359
-#: assets/js/images.js:36
-#: assets/js/seo.js:43
-#: assets/js/speed.js:63
-#: assets/js/speed.js:68
-msgid "Save"
-msgstr ""
-
-#: assets/js/files.js:366
-msgid "Backups"
-msgstr ""
-
-#: assets/js/files.js:370
-msgid "Compare"
-msgstr ""
-
-#: assets/js/files.js:371
-#: assets/js/files.js:816
-msgid "Restore"
-msgstr ""
-
-#: assets/js/files.js:376
-msgid "Compare with backup"
-msgstr ""
-
-#: assets/js/files.js:378
-msgid "This backup is the same as the saved file."
-msgstr ""
-
-#: assets/js/files.js:403
-msgid "Some files already exist"
-msgstr ""
-
-#: assets/js/files.js:405
-msgid "Replacing keeps a backup of the old version."
-msgstr ""
-
-#: assets/js/files.js:408
-msgid "Keep both"
-msgstr ""
-
-#: assets/js/files.js:409
-msgid "Replace"
-msgstr ""
-
-#: assets/js/files.js:422
-msgid "Read-only: file changes are turned off in wp-config.php"
-msgstr ""
-
-#. translators: %s: time left as minutes:seconds.
-#: assets/js/files.js:430
-#, js-format
-msgid "Editing unlocked, %s left"
-msgstr ""
-
-#: assets/js/files.js:431
-msgid "Lock now"
-msgstr ""
-
-#: assets/js/files.js:496
-msgid "This is a link to a place outside wp-content, so it cannot be opened here."
-msgstr ""
-
-#. translators: %d: number of items.
-#: assets/js/files.js:511
+#: assets/js/files.js:66
 #, js-format
 msgid "%d item moved to the trash."
 msgid_plural "%d items moved to the trash."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/files.js:512
+#: assets/js/files.js:67
 msgid "Undo"
 msgstr ""
 
-#: assets/js/files.js:521
+#: assets/js/files.js:114
+msgid "Close"
+msgstr ""
+
+#: assets/js/files.js:125
+#: assets/js/files.js:454
+msgid "Unlock editing"
+msgstr ""
+
+#: assets/js/files.js:126
+msgid "Unlock"
+msgstr ""
+
+#: assets/js/files.js:132
+msgid "Enter your WordPress password. File changes are then allowed for 15 minutes, only for you and only in this browser."
+msgstr ""
+
+#: assets/js/files.js:133
+msgid "Password"
+msgstr ""
+
+#: assets/js/files.js:146
+msgid "Owner"
+msgstr ""
+
+#: assets/js/files.js:146
+msgid "Group"
+msgstr ""
+
+#: assets/js/files.js:146
+msgid "Everyone"
+msgstr ""
+
+#: assets/js/files.js:147
+msgid "Read"
+msgstr ""
+
+#: assets/js/files.js:147
+msgid "Write"
+msgstr ""
+
+#: assets/js/files.js:147
+#: assets/js/files.js:664
+msgid "Open"
+msgstr ""
+
+#: assets/js/files.js:147
+msgid "Run"
+msgstr ""
+
+#. translators: %s: file name.
+#: assets/js/files.js:151
+#, js-format
+msgid "Permissions of %s"
+msgstr ""
+
+#: assets/js/files.js:152
+msgid "Save permissions"
+msgstr ""
+
+#. translators: %s: octal mode such as 644.
+#: assets/js/files.js:173
+#, js-format
+msgid "Mode %s. Usual values are 644 for files and 755 for folders."
+msgstr ""
+
+#: assets/js/files.js:181
+msgid "Location"
+msgstr ""
+
+#: assets/js/files.js:182
+#: assets/js/files.js:783
+msgid "Modified"
+msgstr ""
+
+#: assets/js/files.js:183
+#: assets/js/files.js:678
+msgid "Permissions"
+msgstr ""
+
+#: assets/js/files.js:186
+#: assets/js/files.js:783
+msgid "Size"
+msgstr ""
+
+#: assets/js/files.js:188
+msgid "Contains"
+msgstr ""
+
+#. translators: 1: number of files, 2: number of folders.
+#: assets/js/files.js:190
+#, js-format
+msgid "%1$d files, %2$d folders"
+msgstr ""
+
+#: assets/js/files.js:199
+msgid "Open public address"
+msgstr ""
+
+#. translators: %s: folder name.
+#: assets/js/files.js:236
+#, js-format
+msgid "Show folders in %s"
+msgstr ""
+
+#. translators: %d: number of items.
+#: assets/js/files.js:263
+#, js-format
+msgid "Move or copy %d item"
+msgid_plural "Move or copy %d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/files.js:268
+msgid "To:"
+msgstr ""
+
+#: assets/js/files.js:271
+msgid "Copy here"
+msgstr ""
+
+#: assets/js/files.js:272
+msgid "Move here"
+msgstr ""
+
+#. translators: %d: number of files.
+#: assets/js/files.js:281
+#, js-format
+msgid "%d protected file was left out."
+msgid_plural "%d protected files were left out."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/files.js:284
+msgid "Saved. Your site was loaded afterwards and still works."
+msgstr ""
+
+#: assets/js/files.js:285
+msgid "Saved, but the server could not load your site to check it. Open your site to make sure it works."
+msgstr ""
+
+#: assets/js/files.js:286
+msgid "Saved. Your site was already showing a fatal error before this change, and still is."
+msgstr ""
+
+#: assets/js/files.js:287
+#: assets/js/seo.js:48
+msgid "Saved."
+msgstr ""
+
+#: assets/js/files.js:349
+#: assets/js/files.js:367
+msgid "Discard your edits?"
+msgstr ""
+
+#: assets/js/files.js:349
+msgid "Restoring a backup replaces what is in the editor."
+msgstr ""
+
+#: assets/js/files.js:349
+msgid "Discard and restore"
+msgstr ""
+
+#: assets/js/files.js:362
+msgid "Backup restored. The version it replaced was backed up too."
+msgstr ""
+
+#: assets/js/files.js:367
+msgid "This file has changes that are not saved."
+msgstr ""
+
+#: assets/js/files.js:367
+msgid "Discard"
+msgstr ""
+
+#. translators: %d: number of backups.
+#: assets/js/files.js:387
+#, js-format
+msgid "Backups (%d)"
+msgstr ""
+
+#: assets/js/files.js:388
+#: assets/js/images.js:36
+#: assets/js/seo.js:67
+#: assets/js/speed.js:63
+#: assets/js/speed.js:68
+msgid "Save"
+msgstr ""
+
+#: assets/js/files.js:395
+msgid "Backups"
+msgstr ""
+
+#: assets/js/files.js:399
+msgid "Compare"
+msgstr ""
+
+#: assets/js/files.js:400
+#: assets/js/files.js:892
+msgid "Restore"
+msgstr ""
+
+#: assets/js/files.js:405
+msgid "Compare with backup"
+msgstr ""
+
+#: assets/js/files.js:407
+msgid "This backup is the same as the saved file."
+msgstr ""
+
+#: assets/js/files.js:432
+msgid "Some files already exist"
+msgstr ""
+
+#: assets/js/files.js:434
+msgid "Replacing keeps a backup of the old version."
+msgstr ""
+
+#: assets/js/files.js:437
+msgid "Keep both"
+msgstr ""
+
+#: assets/js/files.js:438
+msgid "Replace"
+msgstr ""
+
+#: assets/js/files.js:451
+msgid "Read-only: file changes are turned off in wp-config.php"
+msgstr ""
+
+#. translators: %s: time left as minutes:seconds.
+#: assets/js/files.js:459
+#, js-format
+msgid "Editing unlocked, %s left"
+msgstr ""
+
+#: assets/js/files.js:460
+msgid "Lock now"
+msgstr ""
+
+#: assets/js/files.js:467
+#: assets/js/files.js:767
+msgid "Search this folder"
+msgstr ""
+
+#: assets/js/files.js:467
+#: assets/js/files.js:782
+msgid "Select all"
+msgstr ""
+
+#: assets/js/files.js:467
+msgid "Copy"
+msgstr ""
+
+#: assets/js/files.js:468
+msgid "Cut"
+msgstr ""
+
+#: assets/js/files.js:468
+msgid "Paste"
+msgstr ""
+
+#: assets/js/files.js:468
+#: assets/js/files.js:669
+#: assets/js/files.js:845
+msgid "Rename"
+msgstr ""
+
+#: assets/js/files.js:469
+#: assets/js/files.js:689
+msgid "Move to trash"
+msgstr ""
+
+#: assets/js/files.js:469
+#: assets/js/files.js:825
+msgid "Clear selection"
+msgstr ""
+
+#: assets/js/files.js:469
+msgid "Save file"
+msgstr ""
+
+#: assets/js/files.js:469
+msgid "Show this list"
+msgstr ""
+
+#: assets/js/files.js:471
+#: assets/js/files.js:770
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: assets/js/files.js:537
+msgid "This is a link to a place outside wp-content, so it cannot be opened here."
+msgstr ""
+
+#: assets/js/files.js:555
 #, js-format
 msgid "%d item moved."
 msgid_plural "%d items moved."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/files.js:523
+#: assets/js/files.js:557
 #, js-format
 msgid "%d item copied."
 msgid_plural "%d items copied."
@@ -730,399 +794,473 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of files.
-#: assets/js/files.js:555
+#: assets/js/files.js:589
 #, js-format
 msgid "%d file uploaded."
 msgid_plural "%d files uploaded."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/files.js:573
+#: assets/js/files.js:607
 msgid "Folders cannot be dropped here. Zip the folder, upload the ZIP, then extract it."
 msgstr ""
 
-#: assets/js/files.js:612
+#: assets/js/files.js:665
+#: assets/js/seo.js:24
 msgid "Preview"
 msgstr ""
 
-#: assets/js/files.js:613
+#: assets/js/files.js:666
+#: assets/js/files.js:821
 msgid "Download"
 msgstr ""
 
-#: assets/js/files.js:613
+#: assets/js/files.js:666
 msgid "Download as ZIP"
 msgstr ""
 
-#: assets/js/files.js:616
-#: assets/js/files.js:767
-msgid "Rename"
-msgstr ""
-
-#: assets/js/files.js:617
+#: assets/js/files.js:670
 msgid "Move or copy to…"
 msgstr ""
 
-#: assets/js/files.js:618
+#: assets/js/files.js:671
 msgid "Duplicate"
 msgstr ""
 
-#: assets/js/files.js:619
-#: assets/js/files.js:770
+#: assets/js/files.js:672
+#: assets/js/files.js:848
 msgid "Compress to ZIP"
 msgstr ""
 
-#: assets/js/files.js:620
+#: assets/js/files.js:673
 msgid "Extract"
 msgstr ""
 
 #. translators: 1: number of files, 2: folder name.
-#: assets/js/files.js:623
+#: assets/js/files.js:676
 #, js-format
 msgid "%1$d files extracted to %2$s."
 msgstr ""
 
-#. translators: %d: number of files.
-#: assets/js/files.js:625
-#: assets/js/files.js:775
-#, js-format
-msgid "%d protected file was left out."
-msgid_plural "%d protected files were left out."
-msgstr[0] ""
-msgstr[1] ""
+#: assets/js/files.js:681
+msgid "Unpin"
+msgstr ""
 
-#: assets/js/files.js:630
+#: assets/js/files.js:681
+msgid "Pin to sidebar"
+msgstr ""
+
+#: assets/js/files.js:682
 msgid "Details"
 msgstr ""
 
-#: assets/js/files.js:631
+#: assets/js/files.js:683
 msgid "Copy path"
 msgstr ""
 
-#: assets/js/files.js:631
+#: assets/js/files.js:683
 msgid "Path copied."
 msgstr ""
 
-#: assets/js/files.js:632
+#: assets/js/files.js:684
 msgid "Show in folder"
 msgstr ""
 
-#: assets/js/files.js:634
-msgid "Move to trash"
+#. translators: %s: file name.
+#: assets/js/files.js:706
+#, js-format
+msgid "Select %s"
 msgstr ""
 
-#: assets/js/files.js:651
+#. translators: %s: file name.
+#: assets/js/files.js:712
+#, js-format
+msgid "Actions for %s"
+msgstr ""
+
+#: assets/js/files.js:729
 msgid "Folders"
 msgstr ""
 
-#: assets/js/files.js:659
+#: assets/js/files.js:730
+msgid "Pinned"
+msgstr ""
+
+#: assets/js/files.js:740
 msgid "Current folder"
 msgstr ""
 
 #. translators: %d: number of items.
-#: assets/js/files.js:667
+#: assets/js/files.js:748
 #, js-format
 msgid "Paste %d item"
 msgid_plural "Paste %d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/files.js:676
+#: assets/js/files.js:757
 msgid "New"
 msgstr ""
 
-#: assets/js/files.js:677
+#: assets/js/files.js:758
 msgid "File"
 msgstr ""
 
-#: assets/js/files.js:678
+#: assets/js/files.js:759
+#: assets/js/files.js:805
 msgid "Folder"
 msgstr ""
 
-#: assets/js/files.js:679
-#: assets/js/files.js:769
+#: assets/js/files.js:760
+#: assets/js/files.js:847
 msgid "Import from URL"
 msgstr ""
 
-#: assets/js/files.js:681
+#: assets/js/files.js:762
 msgid "Upload"
 msgstr ""
 
-#: assets/js/files.js:686
-msgid "Search this folder"
-msgstr ""
-
-#: assets/js/files.js:687
+#: assets/js/files.js:768
 msgid "Look inside files"
 msgstr ""
 
+#: assets/js/files.js:769
+msgid "Layout"
+msgstr ""
+
+#: assets/js/files.js:769
+msgid "List"
+msgstr ""
+
+#: assets/js/files.js:769
+msgid "Thumbnails"
+msgstr ""
+
+#: assets/js/files.js:777
+msgid "Go to wp-content"
+msgstr ""
+
+#: assets/js/files.js:778
+msgid "There are more matches than shown. Search a smaller folder or a longer word."
+msgstr ""
+
+#: assets/js/files.js:783
+#: assets/js/files.js:846
+msgid "Name"
+msgstr ""
+
+#: assets/js/files.js:783
+msgid "Mode"
+msgstr ""
+
+#: assets/js/files.js:790
+msgid "Protected"
+msgstr ""
+
+#: assets/js/files.js:791
+msgid "Outside link"
+msgstr ""
+
+#. translators: %d: number of items not shown.
+#: assets/js/files.js:811
+#, js-format
+msgid "Show more (%d left)"
+msgstr ""
+
+#: assets/js/files.js:813
+msgid "Nothing matches your search."
+msgstr ""
+
+#: assets/js/files.js:814
+msgid "This folder is empty."
+msgstr ""
+
+#: assets/js/files.js:814
+msgid "Drop files here to upload them."
+msgstr ""
+
+#: assets/js/files.js:817
+msgid "Drop to upload"
+msgstr ""
+
+#: assets/js/files.js:818
+msgid "Selected items"
+msgstr ""
+
 #. translators: %d: number of items.
-#: assets/js/files.js:690
+#: assets/js/files.js:820
 #, js-format
 msgid "%d selected"
 msgid_plural "%d selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/files.js:691
-msgid "Actions"
+#: assets/js/files.js:822
+msgid "Move or copy"
 msgstr ""
 
-#: assets/js/files.js:692
-msgid "Clear"
-msgstr ""
-
-#: assets/js/files.js:700
-msgid "Go to wp-content"
-msgstr ""
-
-#: assets/js/files.js:701
-msgid "There are more matches than shown. Search a smaller folder or a longer word."
-msgstr ""
-
-#: assets/js/files.js:705
-msgid "Select all"
-msgstr ""
-
-#: assets/js/files.js:706
-#: assets/js/files.js:768
-msgid "Name"
-msgstr ""
-
-#: assets/js/files.js:706
-msgid "Mode"
-msgstr ""
-
-#. translators: %s: file name.
-#: assets/js/files.js:721
-#, js-format
-msgid "Select %s"
-msgstr ""
-
-#: assets/js/files.js:726
-msgid "Protected"
-msgstr ""
-
-#: assets/js/files.js:727
-msgid "Outside link"
-msgstr ""
-
-#. translators: %s: file name.
-#: assets/js/files.js:737
-#, js-format
-msgid "Actions for %s"
-msgstr ""
-
-#. translators: %d: number of items not shown.
-#: assets/js/files.js:744
-#, js-format
-msgid "Show more (%d left)"
-msgstr ""
-
-#: assets/js/files.js:746
-msgid "Nothing matches your search."
-msgstr ""
-
-#: assets/js/files.js:746
-msgid "This folder is empty."
-msgstr ""
-
-#: assets/js/files.js:747
-msgid "Drop files here to upload them."
-msgstr ""
-
-#: assets/js/files.js:767
-msgid "New name"
-msgstr ""
-
-#: assets/js/files.js:768
-msgid "New folder"
-msgstr ""
-
-#: assets/js/files.js:768
-msgid "New file"
-msgstr ""
-
-#: assets/js/files.js:768
-msgid "Create"
-msgstr ""
-
-#: assets/js/files.js:769
-msgid "File address"
-msgstr ""
-
-#: assets/js/files.js:769
-msgid "Your server downloads the file into this folder. Only file types allowed in the media library, up to 200 MB."
-msgstr ""
-
-#: assets/js/files.js:769
-msgid "Import"
-msgstr ""
-
-#: assets/js/files.js:770
-msgid "Archive name"
-msgstr ""
-
-#: assets/js/files.js:770
+#: assets/js/files.js:823
+#: assets/js/files.js:848
 msgid "Compress"
 msgstr ""
 
+#: assets/js/files.js:824
+#: assets/js/files.js:999
+msgid "Trash"
+msgstr ""
+
+#: assets/js/files.js:845
+msgid "New name"
+msgstr ""
+
+#: assets/js/files.js:846
+msgid "New folder"
+msgstr ""
+
+#: assets/js/files.js:846
+msgid "New file"
+msgstr ""
+
+#: assets/js/files.js:846
+msgid "Create"
+msgstr ""
+
+#: assets/js/files.js:847
+msgid "File address"
+msgstr ""
+
+#: assets/js/files.js:847
+msgid "Your server downloads the file into this folder. Only file types allowed in the media library, up to 200 MB."
+msgstr ""
+
+#: assets/js/files.js:847
+msgid "Import"
+msgstr ""
+
+#: assets/js/files.js:848
+msgid "Archive name"
+msgstr ""
+
 #. translators: %s: archive name.
-#: assets/js/files.js:773
+#: assets/js/files.js:851
 #, js-format
 msgid "%s created."
 msgstr ""
 
 #. translators: %s: path.
-#: assets/js/files.js:786
+#: assets/js/files.js:862
 #, js-format
 msgid "Restored to %s."
 msgstr ""
 
-#: assets/js/files.js:790
+#: assets/js/files.js:866
 msgid "Delete for good?"
 msgstr ""
 
-#: assets/js/files.js:790
-#: assets/js/files.js:818
+#: assets/js/files.js:866
+#: assets/js/files.js:894
 msgid "Delete for good"
 msgstr ""
 
 #. translators: %d: number of days.
-#: assets/js/files.js:807
+#: assets/js/files.js:883
 #, js-format
 msgid "Items are deleted for good after %d day."
 msgid_plural "Items are deleted for good after %d days."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/files.js:807
+#: assets/js/files.js:883
 msgid "Items stay here until you delete them."
 msgstr ""
 
-#: assets/js/files.js:808
+#: assets/js/files.js:884
 msgid "Everything in the trash will be deleted. This cannot be undone."
 msgstr ""
 
-#: assets/js/files.js:808
+#: assets/js/files.js:884
 msgid "Empty trash"
 msgstr ""
 
-#: assets/js/files.js:811
+#: assets/js/files.js:887
 msgid "Was at"
 msgstr ""
 
-#: assets/js/files.js:811
-#: assets/js/files.js:830
+#: assets/js/files.js:887
+#: assets/js/files.js:906
 msgid "Trashed"
 msgstr ""
 
-#: assets/js/files.js:811
+#: assets/js/files.js:887
 msgid "By"
 msgstr ""
 
 #. translators: %s: path.
-#: assets/js/files.js:818
+#: assets/js/files.js:894
 #, js-format
 msgid "%s will be deleted. This cannot be undone."
 msgstr ""
 
-#: assets/js/files.js:821
+#: assets/js/files.js:897
 msgid "The trash is empty."
 msgstr ""
 
-#: assets/js/files.js:828
+#: assets/js/files.js:904
 msgid "Unlocked editing"
 msgstr ""
 
-#: assets/js/files.js:828
+#: assets/js/files.js:904
 msgid "Entered a wrong password"
 msgstr ""
 
-#: assets/js/files.js:828
+#: assets/js/files.js:904
 msgid "Saved"
 msgstr ""
 
-#: assets/js/files.js:829
+#: assets/js/files.js:905
 msgid "Created"
 msgstr ""
 
-#: assets/js/files.js:829
+#: assets/js/files.js:905
 msgid "Renamed"
 msgstr ""
 
-#: assets/js/files.js:829
+#: assets/js/files.js:905
 msgid "Moved"
 msgstr ""
 
-#: assets/js/files.js:829
+#: assets/js/files.js:905
 msgid "Copied"
 msgstr ""
 
-#: assets/js/files.js:830
+#: assets/js/files.js:906
 msgid "Restored from trash"
 msgstr ""
 
-#: assets/js/files.js:830
+#: assets/js/files.js:906
 msgid "Deleted for good"
 msgstr ""
 
-#: assets/js/files.js:831
+#: assets/js/files.js:907
 msgid "Restored a backup of"
 msgstr ""
 
-#: assets/js/files.js:831
+#: assets/js/files.js:907
 msgid "Changed permissions of"
 msgstr ""
 
-#: assets/js/files.js:831
+#: assets/js/files.js:907
 msgid "Uploaded"
 msgstr ""
 
-#: assets/js/files.js:832
+#: assets/js/files.js:908
 msgid "Compressed to"
 msgstr ""
 
-#: assets/js/files.js:832
+#: assets/js/files.js:908
 msgid "Extracted"
 msgstr ""
 
-#: assets/js/files.js:832
+#: assets/js/files.js:908
 msgid "Change undone after a fatal error"
 msgstr ""
 
-#: assets/js/files.js:833
+#: assets/js/files.js:909
 msgid "Could not move old data"
 msgstr ""
 
-#: assets/js/files.js:838
+#: assets/js/files.js:914
 msgid "File changes will be listed here."
 msgstr ""
 
-#: assets/js/files.js:839
+#: assets/js/files.js:915
 msgid "When"
 msgstr ""
 
-#: assets/js/files.js:839
+#: assets/js/files.js:915
 msgid "Who"
 msgstr ""
 
-#: assets/js/files.js:839
+#: assets/js/files.js:915
 msgid "What"
 msgstr ""
 
-#: assets/js/files.js:859
-msgid "Editing is still locked, so nothing was changed."
+#: assets/js/files.js:926
+msgid "Measuring wp-content…"
 msgstr ""
 
-#: assets/js/files.js:879
+#: assets/js/files.js:931
+msgid "Database copy. Anyone who guesses its address may be able to download it."
+msgstr ""
+
+#: assets/js/files.js:932
+msgid "Log file. Safe to remove once you have read it."
+msgstr ""
+
+#: assets/js/files.js:933
+msgid "Large archive, often a leftover backup or upload."
+msgstr ""
+
+#: assets/js/files.js:936
+msgid "Files directly in wp-content"
+msgstr ""
+
+#. translators: %s: file name.
+#: assets/js/files.js:946
+#, js-format
+msgid "Move %s to the trash"
+msgstr ""
+
+#: assets/js/files.js:949
+msgid "This site is too large to measure completely in one go, so these numbers are too low."
+msgstr ""
+
+#: assets/js/files.js:951
+msgid "wp-content"
+msgstr ""
+
+#: assets/js/files.js:952
+#: assets/js/files.js:999
 msgid "Files"
 msgstr ""
 
-#: assets/js/files.js:879
-msgid "Trash"
+#: assets/js/files.js:953
+msgid "Trash and backups"
 msgstr ""
 
-#: assets/js/files.js:879
+#: assets/js/files.js:954
+msgid "Measure again"
+msgstr ""
+
+#: assets/js/files.js:956
+msgid "Worth a look"
+msgstr ""
+
+#: assets/js/files.js:958
+msgid "No leftover backups, database copies or log files were found."
+msgstr ""
+
+#: assets/js/files.js:959
+msgid "By area"
+msgstr ""
+
+#: assets/js/files.js:959
+msgid "Largest folders"
+msgstr ""
+
+#: assets/js/files.js:960
+msgid "Largest files"
+msgstr ""
+
+#: assets/js/files.js:979
+msgid "Editing is still locked, so nothing was changed."
+msgstr ""
+
+#: assets/js/files.js:999
+msgid "Storage"
+msgstr ""
+
+#: assets/js/files.js:999
 msgid "Activity"
 msgstr ""
 
@@ -1153,7 +1291,7 @@ msgid "Already small"
 msgstr ""
 
 #: assets/js/images.js:41
-#: assets/js/images.js:110
+#: assets/js/images.js:112
 msgid "Not converted"
 msgstr ""
 
@@ -1218,48 +1356,49 @@ msgstr ""
 msgid "Conversion progress"
 msgstr ""
 
-#. translators: 1: number of images, 2: size such as 12 MB, 3: percentage.
-#: assets/js/images.js:105
-#, js-format
-msgid "%1$d image converted, %2$s (%3$d%%) less to download."
-msgid_plural "%1$d images converted, %2$s (%3$d%%) less to download."
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/js/images.js:108
-#: assets/js/seo.js:66
-msgid "Show"
-msgstr ""
-
-#: assets/js/images.js:109
-msgid "All JPEG and PNG"
-msgstr ""
-
-#: assets/js/images.js:111
+#: assets/js/images.js:104
+#: assets/js/images.js:113
 msgid "Converted"
 msgstr ""
 
-#: assets/js/images.js:112
-msgid "Missing alt text"
+#: assets/js/images.js:105
+msgid "Less to download"
+msgstr ""
+
+#: assets/js/images.js:106
+msgid "Average saving"
+msgstr ""
+
+#: assets/js/images.js:110
+#: assets/js/seo.js:90
+msgid "Show"
+msgstr ""
+
+#: assets/js/images.js:111
+msgid "All JPEG and PNG"
 msgstr ""
 
 #: assets/js/images.js:114
+msgid "Missing alt text"
+msgstr ""
+
+#: assets/js/images.js:116
 msgid "Search images"
 msgstr ""
 
-#: assets/js/images.js:119
+#: assets/js/images.js:121
 msgid "Image"
 msgstr ""
 
-#: assets/js/images.js:119
+#: assets/js/images.js:121
 msgid "Alt text"
 msgstr ""
 
-#: assets/js/images.js:123
+#: assets/js/images.js:125
 msgid "No images match."
 msgstr ""
 
-#: assets/js/images.js:123
+#: assets/js/images.js:125
 msgid "There are no JPEG or PNG images in the media library yet."
 msgstr ""
 
@@ -1341,65 +1480,73 @@ msgstr ""
 msgid "%1$d of about %2$d characters"
 msgstr ""
 
-#: assets/js/seo.js:37
+#: assets/js/seo.js:23
+msgid "Search result preview"
+msgstr ""
+
+#: assets/js/seo.js:27
+msgid "Search engines will pick some text from the page."
+msgstr ""
+
+#: assets/js/seo.js:56
 msgid "(no title)"
 msgstr ""
 
-#: assets/js/seo.js:38
+#: assets/js/seo.js:57
 msgid "View"
 msgstr ""
 
-#: assets/js/seo.js:40
+#: assets/js/seo.js:61
 msgid "Search title"
 msgstr ""
 
-#: assets/js/seo.js:41
+#: assets/js/seo.js:62
 msgid "Search description"
 msgstr ""
 
-#: assets/js/seo.js:44
+#: assets/js/seo.js:68
 msgid "Use opening text"
 msgstr ""
 
-#: assets/js/seo.js:58
+#: assets/js/seo.js:82
 msgid "Finds published pages without a search description, and lets you write one without opening each page."
 msgstr ""
 
-#: assets/js/seo.js:61
+#: assets/js/seo.js:85
 msgid "Your SEO plugin keeps titles and descriptions in its own place, so edit them there. This screen works with Yoast SEO, Rank Math, SEOPress, or no SEO plugin."
 msgstr ""
 
-#: assets/js/seo.js:62
+#: assets/js/seo.js:86
 msgid "No SEO plugin was found, so Mimic Manager adds these to your pages itself."
 msgstr ""
 
 #. translators: %s: SEO plugin name.
-#: assets/js/seo.js:64
+#: assets/js/seo.js:88
 #, js-format
 msgid "Read from and saved to %s."
 msgstr ""
 
-#: assets/js/seo.js:67
+#: assets/js/seo.js:91
 msgid "Missing description"
 msgstr ""
 
-#: assets/js/seo.js:67
+#: assets/js/seo.js:91
 msgid "All published pages"
 msgstr ""
 
-#: assets/js/seo.js:69
+#: assets/js/seo.js:93
 msgid "Search pages"
 msgstr ""
 
-#: assets/js/seo.js:73
+#: assets/js/seo.js:97
 msgid "No pages match."
 msgstr ""
 
-#: assets/js/seo.js:73
+#: assets/js/seo.js:97
 msgid "Every published page has a search description."
 msgstr ""
 
-#: assets/js/seo.js:73
+#: assets/js/seo.js:97
 msgid "Nothing is published yet."
 msgstr ""
 

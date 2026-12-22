@@ -7,7 +7,7 @@
 	const { createElement: h, Fragment, useState, useEffect, useRef, useMemo } = wp.element;
 	const { Button, CheckboxControl, DropdownMenu, MenuGroup, MenuItem, Modal, Notice, Popover, SearchControl, Spinner, TextControl } = wp.components;
 	const { __, _n, sprintf } = wp.i18n;
-	const { api, size, date, toast, fail, ask, setPrompt, Layer, Page, useLoad, useDelayed } = ui;
+	const { icon, useStored, api, size, date, toast, fail, ask, setPrompt, Layer, Page, useLoad, useDelayed } = ui;
 	const config = window.mimicManager;
 
 	const IMAGE = /\.(jpe?g|png|gif|webp|avif|svg|ico|bmp)$/i;
@@ -19,34 +19,58 @@
 	};
 	const PAGE_ROWS = 500;
 
-	// Icon fonts add a stray character to button names, so hide them from screen readers.
-	const glyph = ( name ) => h( 'span', { className: 'dashicons dashicons-' + name, 'aria-hidden': true } );
 	const extension = ( name ) => ( name.includes( '.' ) ? name.split( '.' ).pop().toLowerCase() : '' );
 	const parentOf = ( path ) => path.split( '/' ).slice( 0, -1 ).join( '/' );
 	const pathFromUrl = () => decodeURIComponent( window.location.hash.replace( /^#\/?/, '' ) );
 	const openable = ( item ) => ! item.outside && ! item.protected;
 
-	function icon( item ) {
+	function kind( item ) {
+		const ext = extension( item.name );
 		if ( item.outside || item.link ) {
-			return 'admin-links';
+			return 'link';
 		}
 		if ( item.protected ) {
 			return 'lock';
 		}
 		if ( item.dir ) {
-			return 'category';
+			return 'folder';
 		}
-		const ext = extension( item.name );
 		if ( IMAGE.test( item.name ) ) {
-			return 'format-image';
+			return 'file-image';
 		}
-		if ( [ 'zip', 'gz', 'tar', 'rar', '7z' ].includes( ext ) ) {
-			return 'media-archive';
+		if ( [ 'zip', 'gz', 'tar', 'tgz', 'rar', '7z' ].includes( ext ) ) {
+			return 'file-archive';
 		}
 		if ( [ 'mp4', 'mov', 'webm', 'mp3', 'wav', 'ogg' ].includes( ext ) ) {
-			return 'media-video';
+			return 'film';
 		}
-		return MODES[ ext ] ? 'media-code' : 'media-default';
+		return MODES[ ext ] ? 'file-code' : 'file';
+	}
+
+	const FileIcon = ( { item, large } ) => h( 'span', { className: 'mm-file is-' + kind( item ) + ( large ? ' is-large' : '' ) }, icon( kind( item ), large ? 36 : 18 ) );
+
+	// Larger pictures would make a folder slow to open, so they get an icon.
+	const hasThumb = ( item ) => ! item.dir && item.url && openable( item ) && IMAGE.test( item.name ) && item.size < 1.5 * 1024 * 1024;
+
+	function Empty( { name, title, children } ) {
+		return h( 'div', { className: 'mm-empty' }, h( 'span', { className: 'mm-empty-icon' }, icon( name, 28 ) ), h( 'p', null, title ), children );
+	}
+
+	/**
+	 * Moves items to the trash and offers to undo it.
+	 */
+	async function trashItems( items, guarded, after ) {
+		try {
+			const { ids } = await guarded( () => api( 'POST', '/files/trash', { items: items.map( ( item ) => item.path ) } ) );
+			/* translators: %d: number of items. */
+			toast( sprintf( _n( '%d item moved to the trash.', '%d items moved to the trash.', ids.length, 'mimic-manager' ), ids.length ), [ {
+				label: __( 'Undo', 'mimic-manager' ),
+				onClick: () => guarded( () => api( 'POST', '/files/trash/restore', { ids } ) ).then( after, fail ),
+			} ] );
+		} catch ( e ) {
+			fail( e );
+		}
+		after();
 	}
 
 	function download( paths ) {
@@ -212,8 +236,8 @@
 					'aria-label': sprintf( __( 'Show folders in %s', 'mimic-manager' ), name ),
 					disabled: folders[ path ] && ! folders[ path ].length,
 					onClick: () => toggle( path ),
-				}, h( 'span', { className: 'dashicons dashicons-arrow-' + ( open[ path ] ? 'down' : 'right' ) } ) ),
-				h( 'button', { type: 'button', className: 'mm-tree-name', 'aria-current': path === current ? 'true' : undefined, onClick: () => onSelect( path ) }, name )
+				}, icon( open[ path ] ? 'chevron-down' : 'chevron-right', 14 ) ),
+				h( 'button', { type: 'button', className: 'mm-tree-name', 'aria-current': path === current ? 'true' : undefined, onClick: () => onSelect( path ) }, h( 'span', { className: 'mm-file is-folder' }, icon( path === current ? 'folder-open' : 'folder', 16 ) ), name )
 			),
 			open[ path ] && folders[ path ] && folders[ path ].length > 0 && h( 'ul', null, folders[ path ].map( ( child ) => node( path ? path + '/' + child : child, child ) ) )
 		);
@@ -250,6 +274,11 @@
 			h( Layer )
 		);
 	}
+
+	// Says how many protected files a ZIP operation left out.
+	const leftOut = ( count ) => ( count ? ' ' + sprintf(
+		/* translators: %d: number of files. */
+		_n( '%d protected file was left out.', '%d protected files were left out.', count, 'mimic-manager' ), count ) : '' );
 
 	const GUARD_NOTE = {
 		passed: () => __( 'Saved. Your site was loaded afterwards and still works.', 'mimic-manager' ),
@@ -419,17 +448,27 @@
 		}, [] );
 		const left = Math.max( 0, Math.round( ( until - Date.now() ) / 1000 ) );
 		if ( config.disabled ) {
-			return h( 'span', { className: 'mm-badge' }, __( 'Read-only: file changes are turned off in wp-config.php', 'mimic-manager' ) );
+			return h( 'span', { className: 'mm-badge' }, icon( 'lock', 14 ), __( 'Read-only: file changes are turned off in wp-config.php', 'mimic-manager' ) );
 		}
 		if ( ! left ) {
-			return h( Button, { variant: 'secondary', icon: glyph( 'lock' ), onClick: onUnlock }, __( 'Unlock editing', 'mimic-manager' ) );
+			return h( Button, { variant: 'secondary', icon: icon( 'lock' ), onClick: onUnlock }, __( 'Unlock editing', 'mimic-manager' ) );
 		}
 		return h( Fragment, null,
-			h( 'span', { className: 'mm-badge is-on' },
+			h( 'span', { className: 'mm-badge is-on' }, icon( 'lock-open', 14 ),
 				/* translators: %s: time left as minutes:seconds. */
 				sprintf( __( 'Editing unlocked, %s left', 'mimic-manager' ), Math.floor( left / 60 ) + ':' + String( left % 60 ).padStart( 2, '0' ) ) ),
 			h( Button, { variant: 'secondary', onClick: onLock }, __( 'Lock now', 'mimic-manager' ) )
 		);
+	}
+
+	function KeysDialog( { onClose } ) {
+		const command = /Mac|iPhone|iPad/.test( window.navigator.platform ) ? '⌘' : 'Ctrl';
+		const rows = [
+			[ [ '/' ], __( 'Search this folder', 'mimic-manager' ) ], [ [ command, 'A' ], __( 'Select all', 'mimic-manager' ) ], [ [ command, 'C' ], __( 'Copy', 'mimic-manager' ) ],
+			[ [ command, 'X' ], __( 'Cut', 'mimic-manager' ) ], [ [ command, 'V' ], __( 'Paste', 'mimic-manager' ) ], [ [ 'F2' ], __( 'Rename', 'mimic-manager' ) ],
+			[ [ 'Delete' ], __( 'Move to trash', 'mimic-manager' ) ], [ [ 'Esc' ], __( 'Clear selection', 'mimic-manager' ) ], [ [ command, 'S' ], __( 'Save file', 'mimic-manager' ) ], [ [ '?' ], __( 'Show this list', 'mimic-manager' ) ],
+		];
+		return h( Dialog, { title: __( 'Keyboard shortcuts', 'mimic-manager' ), onClose }, h( 'dl', { className: 'mm-keys' }, rows.map( ( [ keys, label ] ) => h( 'div', { key: label }, h( 'dt', null, label ), h( 'dd', null, keys.map( ( key ) => h( 'kbd', { key }, key ) ) ) ) ) ) );
 	}
 
 	function Browser( { guarded } ) {
@@ -445,6 +484,8 @@
 		const [ uploads, setUploads ] = useState( [] );
 		const [ dragging, setDragging ] = useState( false );
 		const [ version, setVersion ] = useState( 0 );
+		const [ layout, setLayout ] = useStored( 'layout', 'list' );
+		const [ pins, setPins ] = useStored( 'pins', [] );
 		const picker = useRef();
 		const search = useDelayed( query.trim() );
 		const searching = search.length > 1;
@@ -505,14 +546,7 @@
 			}
 		};
 
-		const trash = ( list_ ) => act( async () => {
-			const { ids } = await api( 'POST', '/files/trash', { items: list_.map( ( item ) => item.path ) } );
-			/* translators: %d: number of items. */
-			toast( sprintf( _n( '%d item moved to the trash.', '%d items moved to the trash.', ids.length, 'mimic-manager' ), ids.length ), [ {
-				label: __( 'Undo', 'mimic-manager' ),
-				onClick: () => act( () => api( 'POST', '/files/trash/restore', { ids } ) ),
-			} ] );
-		} );
+		const trash = ( targets ) => trashItems( targets, guarded, refresh );
 
 		const place = ( action, paths ) => async ( target ) => {
 			const result = await api( 'POST', '/files/' + action, { items: paths, path: target } );
@@ -600,40 +634,84 @@
 			}
 		};
 
+		useEffect( () => {
+			const shortcuts = ( event ) => {
+				if ( dialog || menu || event.ctrlKey || event.metaKey || event.altKey || event.target.closest( 'input, textarea, select, [role=dialog]' ) ) {
+					return;
+				}
+				if ( event.key === '/' ) {
+					event.preventDefault();
+					document.querySelector( '.mm-searchbar input[type=search]' ).focus();
+				} else if ( event.key === '?' ) {
+					setDialog( { type: 'keys' } );
+				}
+			};
+			document.addEventListener( 'keydown', shortcuts );
+			return () => document.removeEventListener( 'keydown', shortcuts );
+		}, [ dialog, menu ] );
+
 		const canWrite = ! config.disabled;
+		const zipName = ( targets ) => ( targets.length === 1 ? targets[ 0 ].name.replace( /\.[^.]+$/, '' ) : 'archive' ) + '.zip';
 		const actionsFor = ( targets ) => {
 			const one = targets.length === 1 ? targets[ 0 ] : null;
 			const ok = targets.every( openable );
 			const free = targets.every( ( item ) => ! item.locked );
 			const paths = targets.map( ( item ) => item.path );
+			const pinned = one && pins.includes( one.path );
+			// Each action: label, what it does, icon, whether it is destructive.
 			return [
 				[
-					one && ok && [ __( 'Open', 'mimic-manager' ), () => open( one ) ],
-					one && ok && ! one.dir && extension( one.name ) === 'svg' && [ __( 'Preview', 'mimic-manager' ), () => setDialog( { type: 'image', item: one } ) ],
-					ok && ( one && ! one.dir || config.zip ) && [ one && ! one.dir ? __( 'Download', 'mimic-manager' ) : __( 'Download as ZIP', 'mimic-manager' ), () => download( paths ) ],
+					one && ok && [ __( 'Open', 'mimic-manager' ), () => open( one ), one.dir ? 'folder-open' : 'file' ],
+					one && ok && ! one.dir && extension( one.name ) === 'svg' && [ __( 'Preview', 'mimic-manager' ), () => setDialog( { type: 'image', item: one } ), 'file-image' ],
+					ok && ( ( one && ! one.dir ) || config.zip ) && [ one && ! one.dir ? __( 'Download', 'mimic-manager' ) : __( 'Download as ZIP', 'mimic-manager' ), () => download( paths ), 'download' ],
 				],
 				canWrite && [
-					one && ok && free && [ __( 'Rename', 'mimic-manager' ), () => setDialog( { type: 'rename', item: one } ) ],
-					ok && [ __( 'Move or copy to…', 'mimic-manager' ), () => setDialog( { type: 'place', paths } ) ],
-					ok && [ __( 'Duplicate', 'mimic-manager' ), () => act( () => api( 'POST', '/files/copy', { items: paths, path: parentOf( paths[ 0 ] ) } ) ) ],
-					ok && config.zip && [ __( 'Compress to ZIP', 'mimic-manager' ), () => setDialog( { type: 'zip', paths, name: ( one ? one.name.replace( /\.[^.]+$/, '' ) : 'archive' ) + '.zip' } ) ],
+					one && ok && free && [ __( 'Rename', 'mimic-manager' ), () => setDialog( { type: 'rename', item: one } ), 'pencil' ],
+					ok && [ __( 'Move or copy to…', 'mimic-manager' ), () => setDialog( { type: 'place', paths } ), 'folder-input' ],
+					ok && [ __( 'Duplicate', 'mimic-manager' ), () => act( () => api( 'POST', '/files/copy', { items: paths, path: parentOf( paths[ 0 ] ) } ) ), 'copy' ],
+					ok && config.zip && [ __( 'Compress to ZIP', 'mimic-manager' ), () => setDialog( { type: 'zip', paths, name: zipName( targets ) } ), 'file-archive' ],
 					one && ok && config.zip && extension( one.name ) === 'zip' && [ __( 'Extract', 'mimic-manager' ), () => act( async () => {
 						const result = await api( 'POST', '/files/extract', { path: one.path } );
 						/* translators: 1: number of files, 2: folder name. */
-						toast( sprintf( __( '%1$d files extracted to %2$s.', 'mimic-manager' ), result.count, result.name ) + ( result.skipped ? ' ' + sprintf(
-							/* translators: %d: number of files. */
-							_n( '%d protected file was left out.', '%d protected files were left out.', result.skipped, 'mimic-manager' ), result.skipped ) : '' ) );
-					} ) ],
-					one && ok && ! one.link && [ __( 'Permissions', 'mimic-manager' ), () => setDialog( { type: 'mode', item: one } ) ],
+						toast( sprintf( __( '%1$d files extracted to %2$s.', 'mimic-manager' ), result.count, result.name ) + leftOut( result.skipped ) );
+					} ), 'folder-open' ],
+					one && ok && ! one.link && [ __( 'Permissions', 'mimic-manager' ), () => setDialog( { type: 'mode', item: one } ), 'shield-check' ],
 				],
 				[
-					one && ok && [ __( 'Details', 'mimic-manager' ), () => setDialog( { type: 'details', item: one } ) ],
-					one && [ __( 'Copy path', 'mimic-manager' ), () => window.navigator.clipboard ? window.navigator.clipboard.writeText( 'wp-content/' + one.path ).then( () => toast( __( 'Path copied.', 'mimic-manager' ) ) ) : toast( 'wp-content/' + one.path ) ],
-					searching && one && [ __( 'Show in folder', 'mimic-manager' ), () => { setQuery( '' ); go( parentOf( one.path ) ); } ],
+					one && ok && one.dir && [ pinned ? __( 'Unpin', 'mimic-manager' ) : __( 'Pin to sidebar', 'mimic-manager' ), () => setPins( pinned ? pins.filter( ( pin ) => pin !== one.path ) : [ ...pins, one.path ] ), 'pin' ],
+					one && ok && [ __( 'Details', 'mimic-manager' ), () => setDialog( { type: 'details', item: one } ), 'info' ],
+					one && [ __( 'Copy path', 'mimic-manager' ), () => ( window.navigator.clipboard ? window.navigator.clipboard.writeText( 'wp-content/' + one.path ).then( () => toast( __( 'Path copied.', 'mimic-manager' ) ) ) : toast( 'wp-content/' + one.path ) ), 'link' ],
+					searching && one && [ __( 'Show in folder', 'mimic-manager' ), () => {
+						setQuery( '' );
+						go( parentOf( one.path ) );
+					}, 'folder' ],
 				],
-				canWrite && free && [ [ __( 'Move to trash', 'mimic-manager' ), () => trash( targets ), true ] ],
+				canWrite && free && [ [ __( 'Move to trash', 'mimic-manager' ), () => trash( targets ), 'trash-2', true ] ],
 			].map( ( group ) => ( group || [] ).filter( Boolean ) ).filter( ( group ) => group.length );
 		};
+		const canPlace = chosen.length > 0 && canWrite && chosen.every( openable );
+		const toggle = ( item ) => setSelected( selected.includes( item.path ) ? selected.filter( ( path_ ) => path_ !== item.path ) : [ ...selected, item.path ] );
+		const itemProps = ( item ) => ( {
+			key: item.path,
+			className: ( selected.includes( item.path ) ? 'is-selected' : '' ) + ( openable( item ) ? '' : ' is-closed' ) + ( clipboard && clipboard.action === 'move' && clipboard.paths.includes( item.path ) ? ' is-cut' : '' ),
+			onContextMenu: ( event ) => {
+				event.preventDefault();
+				const box = new window.DOMRect( event.clientX, event.clientY, 0, 0 );
+				openMenu( item, { getBoundingClientRect: () => box, ownerDocument: document } );
+			},
+		} );
+		const itemCheck = ( item ) => h( 'input', {
+			type: 'checkbox', checked: selected.includes( item.path ),
+			/* translators: %s: file name. */
+			'aria-label': sprintf( __( 'Select %s', 'mimic-manager' ), item.name ),
+			onChange: () => toggle( item ),
+		} );
+		const itemMenu = ( item ) => h( Button, {
+			icon: icon( 'ellipsis-vertical', 16 ), size: 'small', 'aria-haspopup': 'menu',
+			/* translators: %s: file name. */
+			label: sprintf( __( 'Actions for %s', 'mimic-manager' ), item.name ),
+			onClick: ( event ) => openMenu( item, event.currentTarget ),
+		} );
 
 		const openMenu = ( item, anchor ) => {
 			const targets = selected.includes( item.path ) ? chosen : [ item ];
@@ -644,11 +722,14 @@
 		};
 		const heading = ( by, label ) => h( 'th', { scope: 'col', className: 'mm-col-' + by, 'aria-sort': sort.by === by ? ( sort.down ? 'descending' : 'ascending' ) : undefined },
 			h( 'button', { type: 'button', onClick: () => setSort( { by, down: sort.by === by && ! sort.down } ) }, label,
-				sort.by === by && h( 'span', { className: 'dashicons dashicons-arrow-' + ( sort.down ? 'down' : 'up' ) } ) ) );
+				sort.by === by && icon( sort.down ? 'chevron-down' : 'chevron-up', 14 ) ) );
 		const crumbs = path ? path.split( '/' ) : [];
 
 		return h( 'div', { className: 'mm-browser' },
-			h( 'nav', { className: 'mm-side', 'aria-label': __( 'Folders', 'mimic-manager' ) }, h( Tree, { current: path, onSelect: go, version } ) ),
+			h( 'nav', { className: 'mm-side', 'aria-label': __( 'Folders', 'mimic-manager' ) },
+				pins.length > 0 && h( 'div', { className: 'mm-pins' }, h( 'h2', null, __( 'Pinned', 'mimic-manager' ) ), pins.map( ( pin ) => h( 'button', { key: pin, type: 'button', title: pin, 'aria-current': pin === path ? 'true' : undefined, onClick: () => go( pin ) }, icon( 'pin', 14 ), pin.split( '/' ).pop() ) ) ),
+				h( Tree, { current: path, onSelect: go, version } )
+			),
 			h( 'section', {
 				className: 'mm-list' + ( dragging ? ' is-dragging' : '' ), onKeyDown: keys,
 				onDragOver: canWrite ? ( event ) => { event.preventDefault(); setDragging( true ); } : undefined,
@@ -673,24 +754,20 @@
 									upload( files );
 								}
 							} } ),
-							h( DropdownMenu, { icon: glyph( 'plus-alt2' ), text: __( 'New', 'mimic-manager' ), label: __( 'New', 'mimic-manager' ), toggleProps: { variant: 'secondary' }, controls: [
-								{ title: __( 'File', 'mimic-manager' ), icon: glyph( 'media-default' ), onClick: () => setDialog( { type: 'create', dir: false } ) },
-								{ title: __( 'Folder', 'mimic-manager' ), icon: glyph( 'category' ), onClick: () => setDialog( { type: 'create', dir: true } ) },
-								{ title: __( 'Import from URL', 'mimic-manager' ), icon: glyph( 'admin-site' ), onClick: () => setDialog( { type: 'import' } ) },
+							h( DropdownMenu, { icon: icon( 'plus' ), text: __( 'New', 'mimic-manager' ), label: __( 'New', 'mimic-manager' ), toggleProps: { variant: 'secondary' }, controls: [
+								{ title: __( 'File', 'mimic-manager' ), icon: icon( 'file-plus' ), onClick: () => setDialog( { type: 'create', dir: false } ) },
+								{ title: __( 'Folder', 'mimic-manager' ), icon: icon( 'folder-plus' ), onClick: () => setDialog( { type: 'create', dir: true } ) },
+								{ title: __( 'Import from URL', 'mimic-manager' ), icon: icon( 'link' ), onClick: () => setDialog( { type: 'import' } ) },
 							] } ),
-							h( Button, { variant: 'primary', icon: glyph( 'upload' ), disabled: uploads.length > 0, onClick: () => picker.current.click() }, __( 'Upload', 'mimic-manager' ) )
+							h( Button, { variant: 'primary', icon: icon( 'upload' ), disabled: uploads.length > 0, onClick: () => picker.current.click() }, __( 'Upload', 'mimic-manager' ) )
 						)
 					)
 				),
 				h( 'div', { className: 'mm-bar mm-searchbar' },
 					h( SearchControl, { label: __( 'Search this folder', 'mimic-manager' ), placeholder: __( 'Search this folder', 'mimic-manager' ), value: query, onChange: setQuery, __nextHasNoMarginBottom: true } ),
 					h( CheckboxControl, { label: __( 'Look inside files', 'mimic-manager' ), checked: contents, onChange: setContents, __nextHasNoMarginBottom: true } ),
-					chosen.length > 0 && h( 'div', { className: 'mm-selection' },
-						/* translators: %d: number of items. */
-						h( 'span', null, sprintf( _n( '%d selected', '%d selected', chosen.length, 'mimic-manager' ), chosen.length ) ),
-						h( Button, { variant: 'secondary', size: 'compact', 'aria-haspopup': 'menu', onClick: ( event ) => setMenu( { targets: chosen, anchor: event.currentTarget } ) }, __( 'Actions', 'mimic-manager' ) ),
-						h( Button, { variant: 'tertiary', size: 'compact', onClick: () => setSelected( [] ) }, __( 'Clear', 'mimic-manager' ) )
-					)
+					h( 'div', { className: 'mm-switch', role: 'group', 'aria-label': __( 'Layout', 'mimic-manager' ) }, [ [ 'list', __( 'List', 'mimic-manager' ), 'list' ], [ 'grid', __( 'Thumbnails', 'mimic-manager' ), 'layout-grid' ] ].map( ( [ id, label, name ] ) => h( Button, { key: id, label, icon: icon( name, 16 ), size: 'compact', 'aria-pressed': layout === id, onClick: () => setLayout( id ) } ) ) ),
+					h( Button, { label: __( 'Keyboard shortcuts', 'mimic-manager' ), icon: icon( 'keyboard' ), size: 'compact', onClick: () => setDialog( { type: 'keys' } ) } )
 				),
 				uploads.map( ( job ) => h( 'div', { key: 'upload', className: 'mm-upload', role: 'status' },
 					h( 'span', null, job.name, job.total > 1 && ` (${ job.done + 1 }/${ job.total })` ),
@@ -700,29 +777,16 @@
 				list.error && h( Notice, { status: 'error', isDismissible: false }, list.error, ' ', path && h( Button, { variant: 'link', onClick: () => go( '' ) }, __( 'Go to wp-content', 'mimic-manager' ) ) ),
 				list.data && list.data.partial && h( Notice, { status: 'warning', isDismissible: false }, __( 'There are more matches than shown. Search a smaller folder or a longer word.', 'mimic-manager' ) ),
 				h( 'div', { className: 'mm-scroll' + ( list.loading ? ' is-loading' : '' ), 'aria-busy': list.loading },
-					items.length > 0 && h( 'table', { className: 'mm-table' },
+					items.length > 0 && layout !== 'grid' && h( 'table', { className: 'mm-table' },
 						h( 'thead', null, h( 'tr', null,
 							h( 'td', { className: 'mm-col-check' }, h( 'input', { type: 'checkbox', 'aria-label': __( 'Select all', 'mimic-manager' ), checked: chosen.length === items.length, onChange: ( event ) => setSelected( event.target.checked ? items.map( ( item ) => item.path ) : [] ) } ) ),
 							heading( 'name', __( 'Name', 'mimic-manager' ) ), heading( 'size', __( 'Size', 'mimic-manager' ) ), heading( 'modified', __( 'Modified', 'mimic-manager' ) ), heading( 'mode', __( 'Mode', 'mimic-manager' ) ),
 							h( 'td', { className: 'mm-col-menu' } )
 						) ),
-						h( 'tbody', null, items.slice( 0, rows ).map( ( item ) => h( 'tr', {
-							key: item.path,
-							className: ( selected.includes( item.path ) ? 'is-selected' : '' ) + ( openable( item ) ? '' : ' is-closed' ) + ( clipboard && clipboard.action === 'move' && clipboard.paths.includes( item.path ) ? ' is-cut' : '' ),
-							onContextMenu: ( event ) => {
-								event.preventDefault();
-								const box = new window.DOMRect( event.clientX, event.clientY, 0, 0 );
-								openMenu( item, { getBoundingClientRect: () => box, ownerDocument: document } );
-							},
-						},
-							h( 'td', { className: 'mm-col-check' }, h( 'input', {
-								type: 'checkbox', checked: selected.includes( item.path ),
-								/* translators: %s: file name. */
-								'aria-label': sprintf( __( 'Select %s', 'mimic-manager' ), item.name ),
-								onChange: () => setSelected( selected.includes( item.path ) ? selected.filter( ( p ) => p !== item.path ) : [ ...selected, item.path ] ),
-							} ) ),
+						h( 'tbody', null, items.slice( 0, rows ).map( ( item ) => h( 'tr', itemProps( item ),
+							h( 'td', { className: 'mm-col-check' }, itemCheck( item ) ),
 							h( 'td', { className: 'mm-col-name' },
-								h( 'button', { type: 'button', className: 'mm-name', onClick: () => open( item ) }, h( 'span', { className: 'dashicons dashicons-' + icon( item ) + ( item.dir ? ' is-folder' : '' ), 'aria-hidden': true } ), h( 'span', null, item.name ) ),
+								h( 'button', { type: 'button', className: 'mm-name', onClick: () => open( item ) }, h( FileIcon, { item } ), h( 'span', null, item.name ) ),
 								item.protected && h( 'span', { className: 'mm-tag' }, __( 'Protected', 'mimic-manager' ) ),
 								item.outside && h( 'span', { className: 'mm-tag' }, __( 'Outside link', 'mimic-manager' ) ),
 								searching && h( 'div', { className: 'mm-muted' }, item.path, item.line && `:${ item.line }` ),
@@ -731,34 +795,48 @@
 							h( 'td', { className: 'mm-col-size' }, item.dir ? '—' : size( item.size ) ),
 							h( 'td', { className: 'mm-col-modified' }, item.modified ? date( item.modified ) : '—' ),
 							h( 'td', { className: 'mm-col-mode' }, item.mode ),
-							h( 'td', { className: 'mm-col-menu' }, h( Button, {
-								icon: glyph( 'ellipsis' ), size: 'small', 'aria-haspopup': 'menu',
-								/* translators: %s: file name. */
-								label: sprintf( __( 'Actions for %s', 'mimic-manager' ), item.name ),
-								onClick: ( event ) => openMenu( item, event.currentTarget ),
-							} ) )
+							h( 'td', { className: 'mm-col-menu' }, itemMenu( item ) )
 						) ) )
 					),
+					items.length > 0 && layout === 'grid' && h( 'ul', { className: 'mm-grid' }, items.slice( 0, rows ).map( ( item ) => h( 'li', itemProps( item ),
+						h( 'button', { type: 'button', className: 'mm-tile', onClick: () => open( item ) },
+							h( 'span', { className: 'mm-tile-view' }, hasThumb( item ) ? h( 'img', { src: item.url + '?' + item.modified, alt: '', loading: 'lazy' } ) : h( FileIcon, { item, large: true } ) ),
+							h( 'span', { className: 'mm-tile-name' }, item.name ),
+							h( 'span', { className: 'mm-muted' }, item.dir ? __( 'Folder', 'mimic-manager' ) : size( item.size ) )
+						),
+						itemCheck( item ), itemMenu( item )
+					) ) ),
 					items.length > rows && h( Button, { variant: 'secondary', className: 'mm-more', onClick: () => setRows( rows + PAGE_ROWS ) },
 						/* translators: %d: number of items not shown. */
 						sprintf( __( 'Show more (%d left)', 'mimic-manager' ), items.length - rows ) ),
-					! items.length && ( list.loading ? h( Spinner ) : ! list.error && h( 'div', { className: 'mm-empty' },
-						h( 'p', null, searching ? __( 'Nothing matches your search.', 'mimic-manager' ) : __( 'This folder is empty.', 'mimic-manager' ) ),
-						! searching && canWrite && h( 'p', { className: 'mm-muted' }, __( 'Drop files here to upload them.', 'mimic-manager' ) )
+					! items.length && ( list.loading ? h( 'div', { className: 'mm-skeleton', role: 'status' }, h( 'span', { className: 'screen-reader-text' }, __( 'Loading…', 'mimic-manager' ) ), [ 1, 2, 3, 4, 5, 6 ].map( ( n ) => h( 'span', { key: n } ) ) ) : ! list.error && ( searching
+						? h( Empty, { name: 'search', title: __( 'Nothing matches your search.', 'mimic-manager' ) } )
+						: h( Empty, { name: 'folder-open', title: __( 'This folder is empty.', 'mimic-manager' ) }, canWrite && h( 'p', { className: 'mm-muted' }, __( 'Drop files here to upload them.', 'mimic-manager' ) ) )
 					) )
+				),
+				dragging && h( 'div', { className: 'mm-drop' }, icon( 'upload', 32 ), h( 'strong', null, __( 'Drop to upload', 'mimic-manager' ) ), h( 'span', null, 'wp-content/' + path ) ),
+				chosen.length > 0 && h( 'div', { className: 'mm-selection', role: 'region', 'aria-label': __( 'Selected items', 'mimic-manager' ) },
+					/* translators: %d: number of items. */
+					h( 'strong', null, sprintf( _n( '%d selected', '%d selected', chosen.length, 'mimic-manager' ), chosen.length ) ),
+					chosen.every( openable ) && config.zip && h( Button, { icon: icon( 'download', 16 ), onClick: () => download( chosen.map( ( item ) => item.path ) ) }, __( 'Download', 'mimic-manager' ) ),
+					canPlace && h( Button, { icon: icon( 'folder-input', 16 ), onClick: () => setDialog( { type: 'place', paths: chosen.map( ( item ) => item.path ) } ) }, __( 'Move or copy', 'mimic-manager' ) ),
+					canPlace && config.zip && h( Button, { icon: icon( 'file-archive', 16 ), onClick: () => setDialog( { type: 'zip', paths: chosen.map( ( item ) => item.path ), name: zipName( chosen ) } ) }, __( 'Compress', 'mimic-manager' ) ),
+					canWrite && chosen.every( ( item ) => ! item.locked ) && h( Button, { icon: icon( 'trash-2', 16 ), onClick: () => trash( chosen ) }, __( 'Trash', 'mimic-manager' ) ),
+					h( Button, { icon: icon( 'x', 16 ), label: __( 'Clear selection', 'mimic-manager' ), onClick: () => setSelected( [] ) } )
 				)
 			),
 			menu && h( Popover, { anchor: menu.anchor, placement: 'bottom-start', onClose: () => setMenu( null ), focusOnMount: 'firstElement' },
-				h( 'div', { className: 'mm-menu', role: 'menu' }, actionsFor( menu.targets ).map( ( group, index ) => h( MenuGroup, { key: index }, group.map( ( [ label, action, danger ] ) => h( MenuItem, {
+				h( 'div', { className: 'mm-menu', role: 'menu' }, actionsFor( menu.targets ).map( ( group, index ) => h( MenuGroup, { key: index }, group.map( ( [ label, action, name, danger ] ) => h( MenuItem, {
 					key: label, isDestructive: !! danger,
 					onClick: () => {
 						setMenu( null );
 						action();
 					},
-				}, label ) ) ) ),
+				}, h( 'span', { className: 'mm-menu-row' }, icon( name, 16 ), label ) ) ) ) ),
 				menu.targets.length === 1 && menu.targets[ 0 ].locked && h( 'p', { className: 'mm-muted' }, menu.targets[ 0 ].locked )
 				)
 			),
+			dialog && dialog.type === 'keys' && h( KeysDialog, { onClose: close } ),
 			dialog && dialog.type === 'editor' && h( Editor, { item: dialog.item, guarded, onClose: () => { close(); list.reload(); } } ),
 			dialog && dialog.type === 'image' && h( Modal, { title: dialog.item.name, onRequestClose: close, size: 'large' }, h( 'img', { className: 'mm-preview', src: dialog.item.url + '?' + dialog.item.modified, alt: dialog.item.name } ), h( 'p', { className: 'mm-muted' }, size( dialog.item.size ) ) ),
 			dialog && dialog.type === 'conflict' && h( ConflictDialog, { names: dialog.names, onChoose: dialog.resolve } ),
@@ -770,9 +848,7 @@
 			dialog && dialog.type === 'zip' && h( TextDialog, { title: __( 'Compress to ZIP', 'mimic-manager' ), label: __( 'Archive name', 'mimic-manager' ), submit: __( 'Compress', 'mimic-manager' ), value: dialog.name, onClose: close, onSubmit: submit( async ( name ) => {
 				const result = await api( 'POST', '/files/compress', { items: dialog.paths, path, name } );
 				/* translators: %s: archive name. */
-				toast( sprintf( __( '%s created.', 'mimic-manager' ), result.name ) + ( result.skipped ? ' ' + sprintf(
-					/* translators: %d: number of files. */
-					_n( '%d protected file was left out.', '%d protected files were left out.', result.skipped, 'mimic-manager' ), result.skipped ) : '' ) );
+				toast( sprintf( __( '%s created.', 'mimic-manager' ), result.name ) + leftOut( result.skipped ) );
 			} ) } ),
 			dialog && dialog.type === 'place' && h( PlaceDialog, { count: dialog.paths.length, start: path, onClose: close, onMove: submit( place( 'move', dialog.paths ) ), onCopy: submit( place( 'copy', dialog.paths ) ) } )
 		);
@@ -810,7 +886,7 @@
 			data.length ? h( 'table', { className: 'mm-table' },
 				h( 'thead', null, h( 'tr', null, h( 'th', { scope: 'col' }, __( 'Was at', 'mimic-manager' ) ), h( 'th', { scope: 'col' }, __( 'Trashed', 'mimic-manager' ) ), h( 'th', { scope: 'col' }, __( 'By', 'mimic-manager' ) ), h( 'td' ) ) ),
 				h( 'tbody', null, data.map( ( item ) => h( 'tr', { key: item.id },
-					h( 'td', { className: 'mm-col-name' }, h( 'span', { className: 'dashicons dashicons-' + ( item.dir ? 'category is-folder' : 'media-default' ), 'aria-hidden': true } ), ' ', item.path ),
+					h( 'td', { className: 'mm-col-name' }, h( 'span', { className: 'mm-name' }, h( FileIcon, { item: { ...item, name: item.path } } ), item.path ) ),
 					h( 'td', null, date( item.time ) ), h( 'td', null, item.user ),
 					h( 'td', { className: 'mm-row-actions' }, ! config.disabled && h( Fragment, null,
 						h( Button, { variant: 'link', onClick: () => restore( item ) }, __( 'Restore', 'mimic-manager' ) ),
@@ -818,7 +894,7 @@
 						h( Button, { variant: 'link', isDestructive: true, onClick: () => destroy( [ item.id ], sprintf( __( '%s will be deleted. This cannot be undone.', 'mimic-manager' ), item.path ) ) }, __( 'Delete for good', 'mimic-manager' ) )
 					) )
 				) ) )
-			) : h( 'div', { className: 'mm-empty' }, h( 'p', null, __( 'The trash is empty.', 'mimic-manager' ) ) )
+			) : h( Empty, { name: 'trash-2', title: __( 'The trash is empty.', 'mimic-manager' ) } )
 		);
 	}
 
@@ -835,10 +911,54 @@
 		if ( error ) {
 			return h( Notice, { status: 'error', isDismissible: false }, error );
 		}
-		return h( 'div', { className: 'mm-card' }, ! data ? h( Spinner ) : ! data.length ? h( 'div', { className: 'mm-empty' }, h( 'p', null, __( 'File changes will be listed here.', 'mimic-manager' ) ) ) : h( 'table', { className: 'mm-table' },
+		return h( 'div', { className: 'mm-card' }, ! data ? h( Spinner ) : ! data.length ? h( Empty, { name: 'history', title: __( 'File changes will be listed here.', 'mimic-manager' ) } ) : h( 'table', { className: 'mm-table' },
 			h( 'thead', null, h( 'tr', null, h( 'th', { scope: 'col' }, __( 'When', 'mimic-manager' ) ), h( 'th', { scope: 'col' }, __( 'Who', 'mimic-manager' ) ), h( 'th', { scope: 'col' }, __( 'What', 'mimic-manager' ) ) ) ),
 			h( 'tbody', null, data.map( ( entry, index ) => h( 'tr', { key: index }, h( 'td', null, date( entry.time ) ), h( 'td', null, entry.user ), h( 'td', { className: 'mm-wrap' }, ( labels[ entry.action ] || entry.action ) + ' ' + entry.detail ) ) ) )
 		) );
+	}
+
+	function StorageView( { guarded, onOpen } ) {
+		const { data, loading, error, reload } = useLoad( () => api( 'GET', '/files/usage' ), [] );
+		if ( error ) {
+			return h( Notice, { status: 'error', isDismissible: false }, error );
+		}
+		if ( ! data ) {
+			return h( 'div', { className: 'mm-card mm-empty', role: 'status' }, h( Spinner ), h( 'p', null, __( 'Measuring wp-content…', 'mimic-manager' ) ) );
+		}
+		const share = ( bytes ) => ( data.total ? ( 100 * bytes ) / data.total : 0 );
+		const percent = ( bytes ) => ( share( bytes ) > 0 && share( bytes ) < 1 ? '<1' : Math.round( share( bytes ) ) ) + '%';
+		const reasons = {
+			database: __( 'Database copy. Anyone who guesses its address may be able to download it.', 'mimic-manager' ),
+			log: __( 'Log file. Safe to remove once you have read it.', 'mimic-manager' ),
+			archive: __( 'Large archive, often a leftover backup or upload.', 'mimic-manager' ),
+		};
+		const Bars = ( { rows, title } ) => h( 'section', { className: 'mm-card' }, h( 'h2', null, title ), h( 'ul', { className: 'mm-bars' }, rows.map( ( row ) => h( 'li', { key: row.path },
+			h( 'button', { type: 'button', onClick: () => onOpen( row.path ) }, row.path || __( 'Files directly in wp-content', 'mimic-manager' ) ),
+			h( 'span', { className: 'mm-num' }, size( row.size ) ), h( 'span', { className: 'mm-num mm-muted' }, percent( row.size ) ),
+			h( 'span', { className: 'mm-bar-track', 'aria-hidden': true }, h( 'span', { style: { width: Math.max( 0.5, share( row.size ) ) + '%' } } ) )
+		) ) ) );
+		const Files = ( { items, why } ) => h( 'ul', { className: 'mm-files' }, items.map( ( item ) => h( 'li', { key: item.path },
+			h( FileIcon, { item } ),
+			h( 'div', null, h( 'button', { type: 'button', onClick: () => onOpen( parentOf( item.path ) ) }, item.path ), why && h( 'p', { className: 'mm-muted' }, reasons[ item.reason ] ) ),
+			h( 'span', { className: 'mm-num' }, size( item.size ) ),
+			! config.disabled && ! item.locked && h( Button, { size: 'compact', icon: icon( 'trash-2', 16 ),
+				/* translators: %s: file name. */
+				label: sprintf( __( 'Move %s to the trash', 'mimic-manager' ), item.name ), onClick: () => trashItems( [ item ], guarded, reload ) } )
+		) ) );
+		return h( 'div', { className: 'mm-storage' + ( loading ? ' is-loading' : '' ) },
+			data.partial && h( Notice, { status: 'warning', isDismissible: false }, __( 'This site is too large to measure completely in one go, so these numbers are too low.', 'mimic-manager' ) ),
+			h( 'div', { className: 'mm-stats' },
+				h( 'div', null, h( 'span', null, __( 'wp-content', 'mimic-manager' ) ), h( 'strong', null, size( data.total ) ) ),
+				h( 'div', null, h( 'span', null, __( 'Files', 'mimic-manager' ) ), h( 'strong', null, data.files.toLocaleString() ) ),
+				h( 'div', null, h( 'span', null, __( 'Trash and backups', 'mimic-manager' ) ), h( 'strong', null, size( data.private ) ) ),
+				h( Button, { variant: 'secondary', icon: icon( 'refresh-cw', 16 ), isBusy: loading, disabled: loading, onClick: reload }, __( 'Measure again', 'mimic-manager' ) )
+			),
+			h( 'section', { className: 'mm-card' }, h( 'h2', null, __( 'Worth a look', 'mimic-manager' ) ), data.review.length
+				? h( Files, { items: data.review, why: true } )
+				: h( 'p', { className: 'mm-ok' }, icon( 'check' ), __( 'No leftover backups, database copies or log files were found.', 'mimic-manager' ) ) ),
+			h( 'div', { className: 'mm-columns is-even' }, h( Bars, { rows: data.areas, title: __( 'By area', 'mimic-manager' ) } ), data.folders.length > 0 && h( Bars, { rows: data.folders, title: __( 'Largest folders', 'mimic-manager' ) } ) ),
+			h( 'section', { className: 'mm-card' }, h( 'h2', null, __( 'Largest files', 'mimic-manager' ) ), h( Files, { items: data.largest } ) )
+		);
 	}
 
 	function App() {
@@ -876,14 +996,18 @@
 			}
 		};
 		const manualUnlock = () => requestUnlock().catch( () => {} );
-		const tabs = [ [ 'files', __( 'Files', 'mimic-manager' ) ], [ 'trash', __( 'Trash', 'mimic-manager' ) ], [ 'log', __( 'Activity', 'mimic-manager' ) ] ];
+		const tabs = [ [ 'files', __( 'Files', 'mimic-manager' ), 'folder' ], [ 'storage', __( 'Storage', 'mimic-manager' ), 'hard-drive' ], [ 'trash', __( 'Trash', 'mimic-manager' ), 'trash-2' ], [ 'log', __( 'Activity', 'mimic-manager' ), 'history' ] ];
 
 		return h( Page, {
 			title: __( 'File Manager', 'mimic-manager' ),
+			tabs: h( 'div', { className: 'mm-tabs' }, tabs.map( ( [ id, label, name ] ) => h( 'button', { key: id, type: 'button', 'aria-pressed': view === id, onClick: () => setView( id ) }, icon( name, 16 ), label ) ) ),
 			actions: h( LockButton, { until, onUnlock: manualUnlock, onLock: () => api( 'POST', '/files/lock' ).then( () => setUntil( 0 ), fail ) } ),
 		},
-			h( 'div', { className: 'mm-tabs' }, tabs.map( ( [ id, label ] ) => h( 'button', { key: id, type: 'button', 'aria-pressed': view === id, onClick: () => setView( id ) }, label ) ) ),
 			view === 'files' && h( Browser, { guarded } ),
+			view === 'storage' && h( StorageView, { guarded, onOpen: ( path ) => {
+				window.location.hash = '/' + path.split( '/' ).map( encodeURIComponent ).join( '/' );
+				setView( 'files' );
+			} } ),
 			view === 'trash' && h( TrashView, { guarded } ),
 			view === 'log' && h( LogView )
 		);

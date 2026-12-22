@@ -191,8 +191,7 @@ await step( 'files: rename, permissions, details, duplicate', async () => {
 await step( 'files: compress, extract, move, cut and paste', async () => {
 	await row( 'notes.txt' ).getByRole( 'checkbox' ).check();
 	await row( 'renamed.php' ).getByRole( 'checkbox' ).check();
-	await button( 'Actions' ).click();
-	await page.getByRole( 'menuitem', { name: 'Compress to ZIP' } ).click();
+	await page.getByRole( 'region', { name: 'Selected items' } ).getByRole( 'button', { name: 'Compress' } ).click();
 	await fill( 'Archive name', 'pack.zip', 'Compress' );
 	await row( 'pack.zip' ).waitFor();
 	await menu( 'pack.zip', 'Extract' );
@@ -233,6 +232,51 @@ await step( 'files: right-click menu, trash, undo, trash tab', async () => {
 	await button( 'Activity' ).click();
 	await page.getByText( `Deleted for good ${ stamp }/big.bin` ).first().waitFor();
 	await button( 'Files' ).click();
+} );
+
+await step( 'files: thumbnails, pins and shortcuts', async () => {
+	fs.copyFileSync( new URL( '../apps/pwa/public/icon-192.png', import.meta.url ), path.join( work, 'logo.png' ) );
+	await page.locator( 'input[type=file]' ).setInputFiles( path.join( work, 'logo.png' ) );
+	await row( 'logo.png' ).waitFor();
+	await button( 'Thumbnails' ).click();
+	const image = page.locator( '.mm-grid li', { hasText: 'logo.png' } ).locator( 'img' );
+	await image.scrollIntoViewIfNeeded();
+	await page.waitForFunction( ( el ) => el.complete && el.naturalWidth > 0, await image.elementHandle() );
+	await page.locator( '.mm-grid li', { hasText: 'pack' } ).first().getByRole( 'button', { name: 'Actions for pack', exact: true } ).click();
+	await page.getByRole( 'menuitem', { name: 'Pin to sidebar' } ).click();
+	await page.locator( '.mm-grid' ).getByRole( 'checkbox', { name: 'Select logo.png' } ).check();
+	await shot( 'thumbnails' );
+	await page.reload();
+	await page.locator( '.mm-grid' ).waitFor();
+	await page.locator( '.mm-pins' ).getByRole( 'button', { name: 'pack' } ).click();
+	await page.locator( '.mm-grid li', { hasText: 'notes-2.txt' } ).waitFor();
+	await page.goBack();
+	await button( 'List' ).click();
+	await row( 'logo.png' ).waitFor();
+	await page.locator( 'h1' ).click();
+	await page.keyboard.press( '?' );
+	await page.getByRole( 'dialog', { name: 'Keyboard shortcuts' } ).waitFor();
+	await shot( 'shortcuts' );
+	await page.keyboard.press( 'Escape' );
+	await page.getByRole( 'dialog' ).waitFor( { state: 'hidden' } );
+	await page.locator( 'h1' ).click();
+	await page.keyboard.press( '/' );
+	assert.equal( await page.evaluate( () => document.activeElement.type ), 'search' );
+} );
+
+await step( 'files: storage finds large and leftover files', async () => {
+	fs.writeFileSync( path.join( work, 'old-backup.zip' ), Buffer.alloc( 3 * 1024 * 1024, 'x' ) );
+	await page.locator( 'input[type=file]' ).setInputFiles( path.join( work, 'old-backup.zip' ) );
+	await row( 'old-backup.zip' ).waitFor();
+	await button( 'Storage' ).click();
+	const found = page.locator( '.mm-card', { hasText: 'Worth a look' } ).locator( 'li', { hasText: 'old-backup.zip' } );
+	await found.waitFor();
+	await shot( 'storage' );
+	await found.getByRole( 'button', { name: /Move .* to the trash/ } ).click();
+	await toast( '1 item moved to the trash.' );
+	await found.waitFor( { state: 'hidden' } );
+	await page.locator( '.mm-card', { hasText: 'By area' } ).getByRole( 'button', { name: stamp } ).first().click();
+	await row( 'logo.png' ).waitFor();
 } );
 
 await step( 'files: search names and contents', async () => {
@@ -308,6 +352,7 @@ await step( 'seo: fill a description', async () => {
 	await button( 'Use opening text', card ).click();
 	assert.ok( ( await card.getByLabel( 'Search description' ).inputValue() ).length > 20 );
 	await card.getByLabel( 'Search title' ).fill( stamp );
+	await card.locator( '.mm-preview-title', { hasText: stamp } ).waitFor();
 	await button( 'Save', card ).click();
 	await toast( 'Saved.' );
 	await shot( 'seo' );

@@ -202,3 +202,16 @@ OK (39 tests, 119 assertions)
 | WordPress 7.2, PHP 8.5 | php | OK (34 tests, 384 assertions) |
 
 Also run: `pnpm test` (11 of 11 tasks), `e2e/roundtrip.test.ts`, WordPress coding standards with PHP 8.0+ compatibility (no findings), and the manual checks named in `docs/product/PLUGIN_FEATURE_MATRIX.md`.
+
+---
+
+## Run: 2026-12-22: plugin 1.1.0, built ZIP
+
+| Environment | Groups | Result |
+|---|---|---|
+| WordPress 7.2, PHP 8.3 | files, site, check | All 16 browser steps passed; Plugin Check found no errors |
+| WordPress 7.2, PHP 8.5 | php | OK (35 tests, 418 assertions) |
+| WordPress 7.2, PHP 8.3, multisite | php | OK (35 tests, 425 assertions) |
+| WordPress 6.4.1, PHP 8.0 | php, files, site | OK (35 tests, 418 assertions); all 16 browser steps passed |
+
+The small-screen group passed on WordPress 7.2 on the build just before the version change. Text colours were measured at 4.7:1 or better against their backgrounds.

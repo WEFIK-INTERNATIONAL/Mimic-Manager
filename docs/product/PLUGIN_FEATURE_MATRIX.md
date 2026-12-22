@@ -1,7 +1,7 @@
 # Plugin feature matrix
 
 **Last-reviewed:** 2026-12-22
-**Applies-to-version:** 1.0.0
+**Applies-to-version:** 1.1.0
 
 Every row was exercised on a real WordPress install. "Browser" means `e2e/plugin.e2e.mjs`; "PHP" means `connectors/wordpress/tests`.
 
@@ -18,6 +18,9 @@ Every row was exercised on a real WordPress install. "Browser" means `e2e/plugin
 | Undo changes that crash the site | PHP |
 | ZIP create and extract, unsafe archives refused | Browser, PHP |
 | Search names and contents | Browser, PHP |
+| Storage view | Browser, PHP |
+| Thumbnails, pinned folders, shortcuts | Browser |
+| Search result preview | Browser |
 | Import from URL | Manual check with a live address, 2026-12-22 |
 | WebP convert, deliver, remove; alt text | Browser, PHP |
 | Speed switches with measurement and undo | Browser, PHP |

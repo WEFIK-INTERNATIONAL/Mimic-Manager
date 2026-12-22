@@ -4,7 +4,7 @@ Tags: file manager, code editor, backup, webp, seo
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,8 @@ Most file managers make it easy to break a site. Mimic Manager is built so that 
 * **Active code is protected.** Active plugins, the active theme and WordPress's own folders cannot be renamed, moved or trashed.
 * **Uploads of any size.** Files are sent in pieces, so your host's upload limit does not get in the way.
 * Create, rename, move, copy, duplicate, compress, extract, download, change permissions, preview images, and search by name or by text inside files.
+* **See what takes up space.** The Storage view shows your largest folders and files, and points out leftover backups, database copies and log files you may want to remove.
+* Browse as a list or as thumbnails, pin the folders you use most, and work with keyboard shortcuts.
 * Every change is listed with who made it and when.
 
 Everything stays inside `wp-content`. WordPress core files are out of reach.
@@ -38,7 +40,7 @@ Switches that remove work browsers do not need: defer scripts, remove jQuery Mig
 
 = SEO =
 
-Lists published pages without a search description and lets you write them in one place. Works with Yoast SEO, Rank Math and SEOPress, saving where they keep their own data. Without an SEO plugin, Mimic Manager adds the title and description itself.
+Lists published pages without a search description and lets you write them in one place, with a live preview of the search result. Works with Yoast SEO, Rank Math and SEOPress, saving where they keep their own data. Without an SEO plugin, Mimic Manager adds the title and description itself.
 
 = UI Replicator =
 
@@ -47,6 +49,10 @@ Rebuilds the text, images and structure of a page you own as editable blocks, fr
 = No strings attached =
 
 No account, no paid version, no ads and no tracking. Everything runs on your own server.
+
+= Bundled resources =
+
+Inter and JetBrains Mono are included under the SIL Open Font License 1.1 (see assets/fonts/OFL.txt). Icons are from Lucide, ISC License. Both load from your own site.
 
 == Installation ==
 
@@ -96,13 +102,21 @@ The site you name receives a normal web request from your server, including its 
 == Screenshots ==
 
 1. The file manager, unlocked for 15 minutes.
-2. The editor, with earlier versions of the file.
-3. Comparing the current file with a backup.
-4. WebP copies and alt text.
-5. Speed switches with a before and after check of your home page.
-6. Writing search titles and descriptions in one list.
+2. Folders as thumbnails, with pinned folders and actions for the selection.
+3. Storage: what takes up space, and what may be left over.
+4. The editor, with earlier versions of the file.
+5. Comparing the current file with a backup.
+6. WebP copies and alt text.
+7. Speed switches with a before and after check of your home page.
+8. Writing search titles and descriptions with a live preview.
 
 == Changelog ==
+
+= 1.1.0 =
+* New look: its own colors, icons and fonts, all loaded from your site.
+* New Storage view: largest folders and files, and leftover backups, database copies and logs.
+* New thumbnail layout, pinned folders, direct actions for selected items, and keyboard shortcuts.
+* SEO: live preview of the search result.
 
 = 1.0.0 =
 * First stable release.
@@ -114,6 +128,9 @@ The site you name receives a normal web request from your server, including its 
 * Removed: pairing with an external backend, which had no function.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+A new interface, a Storage view and thumbnails.
 
 = 1.0.0 =
 Fixes serious security problems in 1.0.0-rc.1. Update right away.

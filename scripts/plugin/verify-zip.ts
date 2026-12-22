@@ -10,7 +10,7 @@ const version = JSON.parse(fs.readFileSync('package.json', 'utf-8')).version;
 const problems: string[] = [];
 const check = (ok: boolean, message: string) => ok || problems.push(message);
 
-const allowed = /^mimic-manager\/((mimic-manager|uninstall)\.php|readme\.txt|includes\/Brand\.php|src\/[\w/]+\.php|assets\/(js|css)\/\w+\.(js|css)|assets\/icon-20\.svg|languages\/mimic-manager\.pot)$/;
+const allowed = /^mimic-manager\/((mimic-manager|uninstall)\.php|readme\.txt|includes\/Brand\.php|src\/[\w/]+\.php|assets\/(js|css)\/\w+\.(js|css)|assets\/icon-20\.svg|assets\/fonts\/([\w-]+\.woff2|OFL\.txt)|languages\/mimic-manager\.pot)$/;
 entries.forEach((entry) => check(allowed.test(entry), `unexpected file: ${entry}`));
 for (const file of ['mimic-manager.php', 'uninstall.php', 'readme.txt', 'src/Plugin.php', 'assets/js/files.js', 'languages/mimic-manager.pot']) {
   check(entries.includes(`mimic-manager/${file}`), `missing file: ${file}`);

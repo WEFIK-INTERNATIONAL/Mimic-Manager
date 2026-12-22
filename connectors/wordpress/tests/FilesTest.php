@@ -383,6 +383,22 @@ final class FilesTest extends TestCase {
 		$this->assertSame( [ 3, 1 ], [ $details['files'], $details['folders'] ] );
 	}
 
+	public function test_usage_counts_and_flags_leftovers(): void {
+		$this->put( "$this->dir/dump.sql", str_repeat( 'x', 1000 ) );
+		$this->put( "$this->dir/backup.zip", str_repeat( 'x', 2 * MB_IN_BYTES ) );
+		$this->put( "$this->dir/small.zip" );
+		$report = $this->ok( 'GET', '/files/usage' );
+		$found  = array_column( $report['review'], 'reason', 'path' );
+		$this->assertSame( [ 'database', 'archive' ], [ $found[ "$this->dir/dump.sql" ], $found[ "$this->dir/backup.zip" ] ] );
+		$this->assertArrayNotHasKey( "$this->dir/small.zip", $found );
+		$this->assertContains( "$this->dir/backup.zip", array_column( $report['largest'], 'path' ) );
+		$this->assertSame( $report['total'], array_sum( array_column( $report['areas'], 'size' ) ) );
+		$this->assertFalse( $report['partial'] );
+		foreach ( array_merge( $report['review'], $report['largest'] ) as $item ) {
+			$this->assertStringNotContainsString( basename( Storage::path() ), $item['path'] );
+		}
+	}
+
 	/** Audit A-26. */
 	public function test_private_addresses_are_refused(): void {
 		foreach ( [ '127.0.0.1', '10.1.2.3', '169.254.169.254', '172.16.0.1', '192.168.1.1', '100.64.0.1', '0.0.0.0', '224.0.0.1', '192.0.0.192', '198.18.0.1', '168.63.129.16', '::1', 'fe80::1', 'fd00::1', '::ffff:127.0.0.1', '64:ff9b::7f00:1' ] as $ip ) {

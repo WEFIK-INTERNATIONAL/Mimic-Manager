@@ -311,3 +311,4 @@
   - `docs/project/AUDIT_1_0_0.md`: 35 findings against 1.0.0-rc.1
   - `ADR-0017: WordPress plugin 1.0 is local-only and uses the native admin UI`
   - `ADR-0018: File manager safety model`
+  - `ADR-0019: Own visual identity on WordPress components, and a storage view` (1.1.0)

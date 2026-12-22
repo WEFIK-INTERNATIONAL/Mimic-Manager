@@ -10,7 +10,7 @@
     "shortName": "Mimic",
     "tagline": "Optimize media, speed, and SEO for every site you manage, with proof and undo.",
     "description": "Free and Secure platform for image optimization, PageSpeed and SEO fixes, UI section replication, and visual file management, with a WordPress connector and a PWA command center.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "creator": {
     "name": "SK SAHINUR ISLAM",
@@ -63,7 +63,7 @@
     "dataAttrPrefix": "data-mm-",
     "idempotencyMarkerPrefix": "mm-",
     "httpHeaderPrefix": "X-MimicManager-",
-    "userAgent": "MimicManager/1.0.0 (+https://www.wefik.in)",
+    "userAgent": "MimicManager/1.1.0 (+https://www.wefik.in)",
     "pwaStartUrl": "/",
     "cookiePrefix": "mm_"
   },

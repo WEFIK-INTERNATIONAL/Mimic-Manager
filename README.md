@@ -19,7 +19,7 @@ Mimic Manager lets WordPress administrators manage files without the usual risk.
 
 | Part | State | What it is |
 |---|---|---|
-| [`connectors/wordpress`](connectors/wordpress) | **1.0.0, stable** | The WordPress plugin. Works on its own, on your server, with no account. |
+| [`connectors/wordpress`](connectors/wordpress) | **1.1.0, stable** | The WordPress plugin. Works on its own, on your server, with no account. |
 | [`apps/api`](apps/api), [`apps/worker`](apps/worker) | Preview | NestJS API and image worker. Sites and jobs are kept in memory and are lost on restart. |
 | [`apps/pwa`](apps/pwa) | Prototype | Web dashboard. The Speed and UI Replicator pages show sample data with simulated actions. |
 | [`packages`](packages) | Preview | Shared TypeScript libraries: SSRF guard, HMAC signing, block compiler, design tokens. |

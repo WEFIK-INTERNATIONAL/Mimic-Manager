@@ -18,3 +18,8 @@ The following open-source libraries and components are used within Mimic Manager
 | **JetBrains Mono** | OFL-1.1 | Self-hosted monospaced code typography | https://github.com/JetBrains/JetBrainsMono |
 
 All third-party licenses are compatible with AGPL-3.0-or-later for the core server and GPL-2.0-or-later for the WordPress plugin.
+
+## WordPress plugin
+
+- Inter and JetBrains Mono: SIL Open Font License 1.1 (`connectors/wordpress/assets/fonts/OFL.txt`)
+- Lucide icons: ISC License (`connectors/wordpress/assets/js/icons.js`)

@@ -8,10 +8,29 @@
 	const { Button, Notice, SearchControl, SelectControl, Spinner, TextareaControl, TextControl } = wp.components;
 	const { __, sprintf } = wp.i18n;
 	const { decodeEntities } = wp.htmlEntities;
-	const { api, toast, fail, Page, Pager, useLoad, useDelayed } = ui;
+	const { icon, api, toast, fail, Page, Pager, useLoad, useDelayed } = ui;
 
 	/* translators: 1: characters typed, 2: recommended maximum. */
 	const count = ( text, max ) => sprintf( __( '%1$d of about %2$d characters', 'mimic-manager' ), Array.from( text ).length, max );
+
+	const cut = ( text, max ) => ( Array.from( text ).length > max ? Array.from( text ).slice( 0, max ).join( '' ).trimEnd() + ' …' : text );
+
+	/**
+	 * Roughly what a search result looks like. Search engines may choose other text.
+	 */
+	function Preview( { item, title, description } ) {
+		const url = new URL( item.url );
+		return h( 'div', { className: 'mm-preview-card', role: 'group', 'aria-label': __( 'Search result preview', 'mimic-manager' ) },
+			h( 'span', { className: 'mm-preview-label' }, __( 'Preview', 'mimic-manager' ) ),
+			h( 'div', { className: 'mm-preview-site' }, h( 'span', { className: 'mm-preview-icon' }, icon( 'globe', 14 ) ), h( 'span', null, decodeEntities( window.mimicManager.site ) || url.host, h( 'small', null, url.host + ( url.pathname === '/' ? '' : url.pathname.replace( /\/$/, '' ).split( '/' ).join( ' › ' ) ) ) ) ),
+			h( 'div', { className: 'mm-preview-title' }, cut( title || decodeEntities( item.name ), 60 ) ),
+			h( 'p', null, cut( description || item.suggestion || __( 'Search engines will pick some text from the page.', 'mimic-manager' ), 155 ) )
+		);
+	}
+
+	function Meter( { length, max } ) {
+		return h( 'span', { className: 'mm-meter' + ( length > max ? ' is-over' : '' ), 'aria-hidden': true }, h( 'span', { style: { width: Math.min( 100, ( 100 * length ) / max ) + '%' } } ) );
+	}
 
 	function Item( { item, onSaved } ) {
 		const [ title, setTitle ] = useState( item.title );
@@ -37,8 +56,13 @@
 				h( 'h2', null, h( 'a', { href: item.edit }, decodeEntities( item.name ) || __( '(no title)', 'mimic-manager' ) ), ' ', h( 'span', { className: 'mm-tag' }, item.type ) ),
 				h( 'a', { href: item.url, target: '_blank', rel: 'noreferrer' }, __( 'View', 'mimic-manager' ) )
 			),
-			h( TextControl, { label: __( 'Search title', 'mimic-manager' ), help: count( title, 60 ), placeholder: decodeEntities( item.name ), value: title, onChange: setTitle, __nextHasNoMarginBottom: true, __next40pxDefaultSize: true } ),
-			h( TextareaControl, { label: __( 'Search description', 'mimic-manager' ), help: count( description, 155 ), rows: 2, value: description, onChange: setDescription, __nextHasNoMarginBottom: true } ),
+			h( 'div', { className: 'mm-seo-body' },
+				h( 'div', { className: 'mm-stack' },
+					h( 'div', null, h( TextControl, { label: __( 'Search title', 'mimic-manager' ), help: count( title, 60 ), placeholder: decodeEntities( item.name ), value: title, onChange: setTitle, __nextHasNoMarginBottom: true, __next40pxDefaultSize: true } ), h( Meter, { length: Array.from( title ).length, max: 60 } ) ),
+					h( 'div', null, h( TextareaControl, { label: __( 'Search description', 'mimic-manager' ), help: count( description, 155 ), rows: 3, value: description, onChange: setDescription, __nextHasNoMarginBottom: true } ), h( Meter, { length: Array.from( description ).length, max: 155 } ) )
+				),
+				h( Preview, { item, title, description } )
+			),
 			h( 'div', { className: 'mm-actions' },
 				h( Button, { variant: 'primary', type: 'submit', isBusy: busy, disabled: busy || ! changed }, __( 'Save', 'mimic-manager' ) ),
 				! description && item.suggestion && h( Button, { variant: 'tertiary', onClick: () => setDescription( item.suggestion ) }, __( 'Use opening text', 'mimic-manager' ) )

@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.0] - 2026-12-22
+
+### Added
+
+- Storage view: size by area, largest folders and files, and a list of leftover backups, database copies and log files, each with a way to trash it.
+- Thumbnail layout, pinned folders, keyboard shortcuts with a list (`?`), and direct actions for selected items.
+- Live preview of the search result on the SEO screen.
+- Navigation between the plugin's screens at the top of each page.
+
+### Changed
+
+- New visual identity ([ADR-0019](docs/architecture/adr/0019-premium-interface-and-storage-view.md)): brand violet and amber, Inter and JetBrains Mono bundled with the plugin, line icons.
+- Only the latest message is shown, so messages no longer pile up.
+
 ## [1.0.0] - 2026-12-22
 
 First stable release of the WordPress plugin. The plugin was audited and rebuilt; see [the audit](docs/project/AUDIT_1_0_0.md).

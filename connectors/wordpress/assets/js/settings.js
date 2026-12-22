@@ -34,23 +34,23 @@
 
 		return h( Page, { title: __( 'Settings', 'mimic-manager' ) },
 			h( 'form', { onSubmit: save },
-				config.files && h( 'div', { className: 'mm-card' },
+				config.files && h( 'section', { className: 'mm-card mm-setting' },
 					h( 'h2', null, __( 'File Manager', 'mimic-manager' ) ),
 					toggle( 'crash_guard', __( 'Undo changes that break the site', 'mimic-manager' ), __( 'After you change PHP in an active plugin or theme, your site is loaded. If it shows a fatal error, the old version is put back.', 'mimic-manager' ) ),
 					number( 'trash_days', __( 'Days to keep trashed items', 'mimic-manager' ), __( 'Enter 0 to keep them until you delete them.', 'mimic-manager' ), 0, 365 ),
 					number( 'backups_per_file', __( 'Backups to keep for each file', 'mimic-manager' ), '', 1, 100 )
 				),
-				h( 'div', { className: 'mm-card' },
+				h( 'section', { className: 'mm-card mm-setting' },
 					h( 'h2', null, __( 'Images', 'mimic-manager' ) ),
 					toggle( 'webp_auto', __( 'Convert new uploads', 'mimic-manager' ), __( 'Makes WebP copies when you upload a JPEG or PNG.', 'mimic-manager' ) ),
 					toggle( 'webp_deliver', __( 'Show WebP copies to visitors', 'mimic-manager' ), __( 'Turn this off to serve only the originals. The copies stay.', 'mimic-manager' ) ),
 					h( RangeControl, { label: __( 'WebP quality', 'mimic-manager' ), help: __( 'Lower means smaller files. Applies to images converted from now on.', 'mimic-manager' ), min: 40, max: 100, value: form.webp_quality, onChange: set( 'webp_quality' ), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true } )
 				),
-				h( 'div', { className: 'mm-card' },
+				h( 'section', { className: 'mm-card mm-setting' },
 					h( 'h2', null, __( 'SEO', 'mimic-manager' ) ),
 					toggle( 'seo_output', __( 'Add saved titles and descriptions to pages', 'mimic-manager' ), __( 'Only used while no SEO plugin is active.', 'mimic-manager' ) )
 				),
-				h( 'div', { className: 'mm-card' },
+				h( 'section', { className: 'mm-card mm-setting' },
 					h( 'h2', null, __( 'Removing the plugin', 'mimic-manager' ) ),
 					toggle( 'delete_on_uninstall', __( 'Delete all data with the plugin', 'mimic-manager' ), __( 'Also deletes the trash, file backups and WebP copies. Your original images and files stay.', 'mimic-manager' ) )
 				),

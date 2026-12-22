@@ -33,6 +33,7 @@ final class FilesApi {
 		Rest::route( 'GET', '/files/details', $read, static fn( $r ) => FileManager::details( $str( $r, 'path' ) ) );
 		Rest::route( 'GET', '/files/search', $read, static fn( $r ) => FileManager::search( $str( $r, 'path' ), $str( $r, 'query' ), rest_sanitize_boolean( $str( $r, 'contents' ) ) ) );
 		Rest::route( 'GET', '/files/diff', $read, static fn( $r ) => FileManager::diff( $str( $r, 'path' ), $str( $r, 'backup' ) ) );
+		Rest::route( 'GET', '/files/usage', $read, static fn() => Usage::report() );
 		Rest::route( 'GET', '/files/trash', $read, static fn() => Trash::all() );
 		Rest::route( 'GET', '/files/log', $read, static fn() => Log::all() );
 

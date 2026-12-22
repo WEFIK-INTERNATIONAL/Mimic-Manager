@@ -1,7 +1,7 @@
 # WordPress.org guideline checklist
 
 **Last-reviewed:** 2026-12-22
-**Applies-to-version:** 1.1.1
+**Applies-to-version:** 1.1.2
 
 | Guideline | Result | Evidence |
 |---|---|---|
@@ -15,6 +15,6 @@
 | Unique prefixes | Pass | Namespace `Wefik\\MimicManager`, options and hooks `mimic_manager_` |
 | Data only where allowed | Pass | Options, post meta, and a folder in uploads |
 | Permissions, nonces, escaping | Pass | REST nonce and capability on every route; coding standards run clean |
-| Plugin Check | Pass | No errors on the 1.1.1 ZIP, WordPress 7.2 |
+| Plugin Check | Pass | No errors on the 1.1.2 ZIP, WordPress 7.2 |
 | Uninstall | Pass | Keeps data by default; removes all of it when asked (checked on a real install) |
 | Contributors are real accounts | **Owner to confirm** | See the submission guide |

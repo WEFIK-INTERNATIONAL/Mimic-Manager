@@ -17,7 +17,6 @@
 ## 2. Maintainers & Roles
 
 - **Project Owner:** Wefik (https://www.wefik.in)
-- **Creator and Lead Author:** SK Sahinur Islam (https://www.genioussonu.me/plugin/mimic-manager)
 - **Core Maintainers:** Responsible for reviewing ADRs, managing security releases, ensuring test suite integrity, and maintaining documentation accuracy.
 - **Security Lead:** Oversees vulnerability triage, SSRF defense updates, and coordinates security audits (`security@wefik.in`).
 - **Design Lead:** Enforces Design System consistency, accessibility standards (WCAG 2.2 AA), and contrast compliance.

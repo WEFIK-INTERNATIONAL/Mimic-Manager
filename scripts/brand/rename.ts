@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/*! Mimic Manager | (c) 2026 Wefik | Created by SK Sahinur Islam | AGPL-3.0-or-later */
+/*! Mimic Manager | (c) 2026 Wefik | AGPL-3.0-or-later */
 
 import fs from 'node:fs';
 import path from 'node:path';

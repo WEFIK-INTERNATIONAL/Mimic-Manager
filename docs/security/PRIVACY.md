@@ -24,7 +24,7 @@ Mimic Manager is 100% self-hosted and privacy-respecting:
 
 ## 3. Data Controller Designation
 
-- **Self-Hosted Instances:** For all self-hosted instances of Mimic Manager, **the instance operator (the organization or individual running the hub) is the sole Data Controller**. Neither Wefik nor SK Sahinur Islam processes, receives, or controls any data from self-hosted installations.
+- **Self-Hosted Instances:** For all self-hosted instances of Mimic Manager, **the instance operator (the organization or individual running the hub) is the sole Data Controller**. Wefik does not process, receive, or control any data from self-hosted installations.
 - **Hosted-by-Wefik Services:** Only in cases where an agency or user explicitly utilizes an official hosted service provided by Wefik does Wefik act as a data processor or controller as specified in that service's agreement.
 
 ---

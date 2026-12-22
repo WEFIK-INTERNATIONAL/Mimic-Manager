@@ -1,4 +1,4 @@
-/*! Mimic Manager | (c) 2026 Wefik | Created by SK Sahinur Islam | AGPL-3.0-or-later */
+/*! Mimic Manager | (c) 2026 Wefik | AGPL-3.0-or-later */
 
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
@@ -121,7 +121,7 @@ export async function bootstrap(port = 3000): Promise<NestFastifyApplication> {
   const config = new DocumentBuilder()
     .setTitle('Mimic Manager API')
     .setDescription('Unified Open-Source Site Optimization Platform')
-    .setVersion('1.1.1')
+    .setVersion('1.1.2')
     .addApiKey(
       {
         type: 'apiKey',

@@ -21,7 +21,7 @@ Deploying Mimic Manager to Render takes under 3 minutes using the root [render.y
 2. **Connect to Render:**
    - Log into [Render Dashboard](https://dashboard.render.com/).
    - Click **Blueprints > New Blueprint Instance**.
-   - Select your GitHub repository: `GeniousSonu/Mimic-Manager`.
+   - Select your GitHub repository: `WEFIK-INTERNATIONAL/Mimic-Manager`.
    - Branch: `main`.
 
 3. **Paste Secrets into Render UI:**

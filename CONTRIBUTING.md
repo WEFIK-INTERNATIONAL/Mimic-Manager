@@ -22,7 +22,7 @@ Every contribution that modifies system behavior, APIs, or user interfaces must 
 2. Clone and install:
 
    ```bash
-   git clone https://github.com/GeniousSonu/Mimic-Manager.git
+   git clone https://github.com/WEFIK-INTERNATIONAL/Mimic-Manager.git
    cd Mimic-Manager
    pnpm install
    cd connectors/wordpress && composer install && cd ../..

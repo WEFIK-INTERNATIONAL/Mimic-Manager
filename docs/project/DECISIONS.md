@@ -254,7 +254,7 @@
 
 ### GATE APPROVAL: Identity & Spelling Confirmation (Master Prompt Addendum H)
 - **Status:** APPROVED: 2026-10-29
-- **Decision:** Product name confirmed as "Mimic Manager" (NOT "Mimic Manger"). Creator website confirmed as `www.genioussonu.me` (NOT `.em`). Both endpoints verified reachable via HTTP/2 200. Database prefix `mmgr_`, constant prefix `MIMIC_MANAGER_`, and legacy placeholder/typo checks enforced.
+- **Decision:** Product name confirmed as "Mimic Manager" (NOT "Mimic Manger"). Owner website `www.wefik.in` verified reachable via HTTP/2 200. Database prefix `mmgr_`, constant prefix `MIMIC_MANAGER_`, and legacy placeholder/typo checks enforced.
 
 ---
 

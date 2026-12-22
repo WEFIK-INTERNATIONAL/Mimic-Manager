@@ -1,7 +1,6 @@
 # Trademark and Brand Policy: Mimic Manager
 
 **Owner:** Wefik  
-**Creator:** SK Sahinur Islam  
 **Last-reviewed:** 2026-10-29  
 
 ---
@@ -28,4 +27,4 @@ You MAY:
 If you create a modified version, commercial fork, or hosted multi-tenant software-as-a-service based on this repository:
 1. You **MUST rename** the product to a distinct, non-confusing name (e.g. via `pnpm brand:rename "<Your Brand>"`).
 2. You **MUST remove** the official Mimic Manager and Wefik visual logos from user interfaces and marketing materials.
-3. You **MUST retain** the underlying copyright notices and license headers crediting Wefik and SK Sahinur Islam in all source files and the `NOTICE` file in accordance with AGPL-3.0 and GPL-2.0+.
+3. You **MUST retain** the underlying copyright notices and license headers crediting Wefik in all source files and the `NOTICE` file in accordance with AGPL-3.0 and GPL-2.0+.

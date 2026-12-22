@@ -1,4 +1,4 @@
-/*! Mimic Manager | (c) 2026 Wefik | Created by SK Sahinur Islam | AGPL-3.0-or-later */
+/*! Mimic Manager | (c) 2026 Wefik | AGPL-3.0-or-later */
 
 import { Controller, Get, Res, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
@@ -20,7 +20,7 @@ export class HealthController {
       status: 'ok',
       service: 'mimic-manager-api',
       timestamp: Math.floor(Date.now() / 1000),
-      version: '1.1.1',
+      version: '1.1.2',
       uptime: process.uptime(),
       memory: {
         rssMb: Math.round(process.memoryUsage().rss / 1024 / 1024),

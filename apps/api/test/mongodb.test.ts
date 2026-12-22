@@ -1,4 +1,4 @@
-/*! Mimic Manager | (c) 2026 Wefik | Created by SK Sahinur Islam | AGPL-3.0-or-later */
+/*! Mimic Manager | (c) 2026 Wefik | AGPL-3.0-or-later */
 
 import { describe, it, expect, vi } from 'vitest';
 import { client, connectToMongoDB, disconnectFromMongoDB } from '../src/common/mongodb.js';

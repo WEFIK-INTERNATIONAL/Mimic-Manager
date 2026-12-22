@@ -228,3 +228,7 @@ A new browser step breaks a theme file on purpose, once for the public site and 
 | Plugin ZIP, WordPress 6.4.1, PHP 8.0: files | All 12 browser steps passed |
 | Plugin ZIP, WordPress 7.2 multisite: php | OK (35 tests, 425 assertions) |
 | Website, `e2e/site.e2e.mjs` | Page, redirects, live demo and small screens passed |
+
+## Run: 2026-12-22: plugin 1.1.2 (credited to Wefik only)
+
+Only names, links and version numbers changed. Tested the built ZIP (sha256 `7bbd9ca399386fab059b4b6d64fc688e13d94e617cf2f26b8c912afc7098fe30`) on WordPress 7.2 with PHP 8.3: PHPUnit 35 tests and 418 assertions, all 18 browser steps, and Plugin Check without errors. `pnpm test`, `pnpm build`, `pnpm lint:php`, `pnpm version:check` and `pnpm brand:check --release` passed. WordPress 6.4 and multisite were not run again for this version.

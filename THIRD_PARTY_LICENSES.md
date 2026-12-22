@@ -1,6 +1,6 @@
 # Third-Party Open Source Licenses
 
-The following open-source libraries and components are used within Mimic Manager (a Wefik project, created by SK Sahinur Islam):
+The following open-source libraries and components are used within Mimic Manager (a Wefik project):
 
 | Dependency | License | Primary Purpose | Link |
 |---|---|---|---|

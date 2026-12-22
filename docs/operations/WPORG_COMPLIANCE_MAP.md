@@ -59,7 +59,7 @@ The following items cannot be automated via code and must be supplied or perform
 
 | ID | Item | Current State | Required Owner Action |
 |---|---|---|---|
-| **OWNER-01** | **WordPress.org Username** | Placeholder `wefik, genioussonu` | Confirm official WP.org profile username for `Contributors:` in `readme.txt`. |
+| **OWNER-01** | **WordPress.org Username** | `wefik` | Confirm official WP.org profile username for `Contributors:` in `readme.txt`. |
 | **OWNER-02** | **SVN Credentials** | Pending | Add `WPORG_SVN_USERNAME` and `WPORG_SVN_PASSWORD` as GitHub Secrets for CI deployment. |
 | **OWNER-03** | **Submission Upload** | Prepared | Log in to `wordpress.org/plugins/developers/add/` and upload the built zip bundle. |
 | **OWNER-04** | **Slug Reservation** | `mimic-manager` | Reviewers will confirm slug `mimic-manager` upon approval of initial zip. |

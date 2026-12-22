@@ -3,7 +3,7 @@
 **Date:** 2026-10-30  
 **Release Tag:** `v1.0.0-rc.1` (PLUGIN-REPAIR)  
 **Identity:** Mimic Manager (`brand.config.json`)  
-**Owner:** Wefik | **Lead Developer:** SK Sahinur Islam  
+**Owner:** Wefik  
 
 ---
 

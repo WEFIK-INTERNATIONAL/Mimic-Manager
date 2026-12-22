@@ -19,7 +19,7 @@ The frontend of Mimic Manager is a standalone Next.js PWA located in `apps/pwa`.
 ### Step 1: Import Project
 1. Log in to your [Vercel Dashboard](https://vercel.com).
 2. Click **Add New... > Project**.
-3. Select the `Mimic-Manager` repository from GitHub (`GeniousSonu/Mimic-Manager`).
+3. Select the `Mimic-Manager` repository from GitHub (`WEFIK-INTERNATIONAL/Mimic-Manager`).
 
 ### Step 2: Configure Project Settings
 - **Project Name:** `mimic-manager`

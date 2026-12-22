@@ -1,4 +1,4 @@
-/*! Mimic Manager | (c) 2026 Wefik | Created by SK Sahinur Islam | AGPL-3.0-or-later */
+/*! Mimic Manager | (c) 2026 Wefik | AGPL-3.0-or-later */
 import tokens from '../tokens/tokens.json' with { type: 'json' };
 
 function parseHex(hex: string): [number, number, number] {

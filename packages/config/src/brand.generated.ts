@@ -1,4 +1,4 @@
-/*! Mimic Manager | (c) 2026 Wefik | Created by SK Sahinur Islam | AGPL-3.0-or-later */
+/*! Mimic Manager | (c) 2026 Wefik | AGPL-3.0-or-later */
 // DO NOT EDIT - Generated automatically by pnpm brand:apply from brand.config.json
 
 export const BRAND = {
@@ -13,21 +13,13 @@ export const BRAND = {
     "shortName": "Mimic",
     "tagline": "Optimize media, speed, and SEO for every site you manage, with proof and undo.",
     "description": "Free and Secure platform for image optimization, PageSpeed and SEO fixes, UI section replication, and visual file management, with a WordPress connector and a PWA command center.",
-    "version": "1.1.1"
-  },
-  "creator": {
-    "name": "SK SAHINUR ISLAM",
-    "displayName": "SK Sahinur Islam",
-    "role": "Creator and Lead Author",
-    "website": "www.genioussonu.me",
-    "websiteVerified": true,
-    "websiteUrl": "https://www.genioussonu.me"
+    "version": "1.1.2"
   },
   "owner": {
     "organization": "Wefik",
     "website": "https://www.wefik.in",
     "websiteVerified": true,
-    "legalNotice": "Copyright (c) 2026 Wefik. Created by SK Sahinur Islam."
+    "legalNotice": "Copyright (c) 2026 Wefik."
   },
   "copyright": {
     "holder": "Wefik",
@@ -66,7 +58,7 @@ export const BRAND = {
     "dataAttrPrefix": "data-mm-",
     "idempotencyMarkerPrefix": "mm-",
     "httpHeaderPrefix": "X-MimicManager-",
-    "userAgent": "MimicManager/1.1.1 (+https://www.wefik.in)",
+    "userAgent": "MimicManager/1.1.2 (+https://www.wefik.in)",
     "pwaStartUrl": "/",
     "cookiePrefix": "mm_"
   },
@@ -87,8 +79,6 @@ export const BRAND = {
 export const PRODUCT_NAME = BRAND.product.name;
 export const PRODUCT_SLUG = BRAND.product.slug;
 export const PRODUCT_VERSION = BRAND.product.version;
-export const CREATOR_NAME = BRAND.creator.displayName;
-export const CREATOR_WEBSITE = BRAND.creator.websiteUrl;
 export const OWNER_ORGANIZATION = BRAND.owner.organization;
 export const OWNER_WEBSITE = BRAND.owner.website;
 

@@ -2,11 +2,11 @@
 
 **Status:** READY TO SUBMIT. The plugin has not been submitted yet.
 **Last-reviewed:** 2026-12-22
-**Applies-to-version:** 1.1.1
+**Applies-to-version:** 1.1.2
 
 ## Before you submit
 
-- [ ] **Contributors.** `readme.txt` lists `wefik` and `genioussonu`. Both profiles exist on WordPress.org, but only you can confirm they are yours. The account that submits must be one of them.
+- [ ] **Contributors.** `readme.txt` lists only `wefik`. That profile exists on WordPress.org, but only you can confirm it is yours. Submit from that account.
 - [ ] Two-factor authentication is on for that account.
 - [ ] `security@wefik.in` and `support@wefik.in` receive mail.
 
@@ -21,7 +21,7 @@ The slug `mimic-manager` was free on 2026-12-22.
 
 ## After approval
 
-You receive a Subversion repository. Put the unpacked ZIP in `trunk/` and in `tags/1.1.1/`, and the contents of `connectors/wordpress/.wordpress-org/` in `assets/`.
+You receive a Subversion repository. Put the unpacked ZIP in `trunk/` and in `tags/1.1.2/`, and the contents of `connectors/wordpress/.wordpress-org/` in `assets/`.
 
 ## Answers reviewers may need
 

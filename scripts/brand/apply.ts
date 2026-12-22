@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/*! Mimic Manager | (c) 2026 Wefik | Created by SK Sahinur Islam | AGPL-3.0-or-later */
+/*! Mimic Manager | (c) 2026 Wefik | AGPL-3.0-or-later */
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ console.log(`[brand:apply] Applying brand configuration for "${brand.product.nam
 
 // 1. Generate packages/config/src/brand.generated.ts
 const tsBrandGeneratedPath = path.join(ROOT_DIR, 'packages/config/src/brand.generated.ts');
-const tsContent = `/*! Mimic Manager | (c) 2026 Wefik | Created by SK Sahinur Islam | AGPL-3.0-or-later */
+const tsContent = `/*! Mimic Manager | (c) 2026 Wefik | AGPL-3.0-or-later */
 // DO NOT EDIT - Generated automatically by pnpm brand:apply from brand.config.json
 
 export const BRAND = ${JSON.stringify(brand, null, 2)} as const;
@@ -26,8 +26,6 @@ export const BRAND = ${JSON.stringify(brand, null, 2)} as const;
 export const PRODUCT_NAME = BRAND.product.name;
 export const PRODUCT_SLUG = BRAND.product.slug;
 export const PRODUCT_VERSION = BRAND.product.version;
-export const CREATOR_NAME = BRAND.creator.displayName;
-export const CREATOR_WEBSITE = BRAND.creator.websiteUrl;
 export const OWNER_ORGANIZATION = BRAND.owner.organization;
 export const OWNER_WEBSITE = BRAND.owner.website;
 
@@ -75,9 +73,8 @@ if (fs.existsSync(composerJsonPath)) {
   composer.homepage = brand.owner.website;
   composer.authors = [
     {
-      name: brand.creator.displayName,
-      homepage: brand.creator.websiteUrl,
-      role: brand.creator.role,
+      name: brand.owner.organization,
+      homepage: brand.owner.website,
     },
   ];
   composer.license = brand.licenses.wordpressPlugin;
@@ -112,7 +109,6 @@ if (fs.existsSync(manifestPath)) {
 const noticePath = path.join(ROOT_DIR, 'NOTICE');
 const noticeContent = `Mimic Manager
 Copyright (c) 2026 Wefik
-Created by SK Sahinur Islam (https://www.genioussonu.me/plugin/mimic-manager)
 Official Website: https://www.wefik.in
 
 This product includes software developed by Wefik and its contributors.
@@ -133,7 +129,6 @@ const trademarksPath = path.join(ROOT_DIR, 'TRADEMARKS.md');
 const trademarksContent = `# Trademark and Brand Policy: Mimic Manager
 
 **Owner:** Wefik  
-**Creator:** SK Sahinur Islam  
 **Last-reviewed:** 2026-10-29  
 
 ---
@@ -160,7 +155,7 @@ You MAY:
 If you create a modified version, commercial fork, or hosted multi-tenant software-as-a-service based on this repository:
 1. You **MUST rename** the product to a distinct, non-confusing name (e.g. via \`pnpm brand:rename "<Your Brand>"\`).
 2. You **MUST remove** the official Mimic Manager and Wefik visual logos from user interfaces and marketing materials.
-3. You **MUST retain** the underlying copyright notices and license headers crediting Wefik and SK Sahinur Islam in all source files and the \`NOTICE\` file in accordance with AGPL-3.0 and GPL-2.0+.
+3. You **MUST retain** the underlying copyright notices and license headers crediting Wefik in all source files and the \`NOTICE\` file in accordance with AGPL-3.0 and GPL-2.0+.
 `;
 fs.writeFileSync(trademarksPath, trademarksContent, 'utf-8');
 console.log(`[brand:apply] Updated: TRADEMARKS.md`);

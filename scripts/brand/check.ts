@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/*! Mimic Manager | (c) 2026 Wefik | Created by SK Sahinur Islam | AGPL-3.0-or-later */
+/*! Mimic Manager | (c) 2026 Wefik | AGPL-3.0-or-later */
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,20 +28,20 @@ if (isReleaseGate) {
     console.error('[FAIL] Release Gate: product.verified is false. Product name must be confirmed!');
     process.exit(1);
   }
-  if (!brand.creator.websiteVerified) {
-    console.error('[FAIL] Release Gate: creator.websiteVerified is false. Creator website must be confirmed!');
+  if (!brand.owner.websiteVerified) {
+    console.error('[FAIL] Release Gate: owner.websiteVerified is false. Owner website must be confirmed!');
     process.exit(1);
   }
 }
 
 // 3. Legacy Name & Typo Scan (Addendum H)
-console.log('[brand:check] Scanning codebase for forbidden legacy placeholders and typos (OptiForge, Manger, genioussonu.em, etc.)...');
+console.log('[brand:check] Scanning codebase for forbidden legacy placeholders and typos (OptiForge, Manger, etc.)...');
 
 let legacyViolationsCount = 0;
 
 try {
   // Use git grep to scan non-ignored source files
-  const grepPattern = "OptiForge|optiforge|OPTIFORGE|optiforge_|Manger|manger|MANGER|mimic-manger|mimic_manger|MimicManger|genioussonu\\.em";
+  const grepPattern = "OptiForge|optiforge|OPTIFORGE|optiforge_|Manger|manger|MANGER|mimic-manger|mimic_manger|MimicManger";
   const grepCmd = `git grep -inE "${grepPattern}" -- ":!pnpm-lock.yaml" ":!scripts/brand/check.ts" ":!docs/architecture/adr/" ":!docs/project/SESSION_LOG.md" ":!docs/project/DECISIONS.md" || true`;
   const output = execSync(grepCmd, { cwd: ROOT_DIR, encoding: 'utf-8' }).trim();
 

@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.2] - 2026-12-22
+
+### Changed
+
+- Mimic Manager is credited to Wefik only: the plugin author, license notices, API contact and documentation. No change in how the plugin works.
+
 ## [1.1.1] - 2026-12-22
 
 ### Fixed

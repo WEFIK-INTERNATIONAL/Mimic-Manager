@@ -51,7 +51,6 @@ This section replaces anything below that contradicts it.
 
 All identity fields confirmed by owner and verified reachable via HTTP/2 200:
 - **Product Name:** `Mimic Manager` (confirmed by owner)
-- **Creator Domain:** `www.genioussonu.me` (verified reachable HTTP/2 200)
 - **Owner Domain:** `www.wefik.in` (verified reachable HTTP/2 200)
 - Zero open identity gaps.
 

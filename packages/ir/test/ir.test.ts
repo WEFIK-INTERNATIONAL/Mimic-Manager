@@ -1,4 +1,4 @@
-/*! Mimic Manager | (c) 2026 Wefik | Created by SK Sahinur Islam | AGPL-3.0-or-later */
+/*! Mimic Manager | (c) 2026 Wefik | AGPL-3.0-or-later */
 import { describe, it, expect } from 'vitest';
 import { GutenbergCompiler, IRDocument, IRDocumentSchema } from '../src/index.js';
 
@@ -52,7 +52,7 @@ describe('UI Replicator Intermediate Representation (IR) & Gutenberg Compiler', 
           type: 'button',
           text: 'Get Started Free',
           attributes: {
-            href: 'https://github.com/GeniousSonu/Mimic-Manager',
+            href: 'https://github.com/WEFIK-INTERNATIONAL/Mimic-Manager',
           },
           styles: {
             desktop: {},

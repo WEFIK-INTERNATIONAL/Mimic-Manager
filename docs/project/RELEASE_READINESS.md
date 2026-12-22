@@ -65,8 +65,7 @@ Mimic Manager (*Mimic Manager*) has completed all development phases (P-1 throug
 - **Legacy Placeholder Scan:** 0 violations found across active codebase (`pnpm brand:check` PASS).
 - **Product Name:** `Mimic Manager`
 - **Owner Organization:** `Wefik` (https://www.wefik.in - verified)
-- **Creator and Lead Author:** `SK Sahinur Islam` (https://www.genioussonu.me/plugin/mimic-manager)
 - **Release Gate Status:** `BLOCKED-ON-OWNER-INPUT`
   - Item 1: `product.verified` is marked `false` in `brand.config.json` per C0 pending final owner confirmation.
-  - Item 2: `creator.websiteVerified` is marked `false` in `brand.config.json` per C0 pending final owner confirmation.
+  - Item 2: `owner.websiteVerified` is marked `false` in `brand.config.json` per C0 pending final owner confirmation.
   - Verification: `pnpm brand:check` passes 100%; `pnpm brand:check --release` correctly halts until owner sets flags to `true`.

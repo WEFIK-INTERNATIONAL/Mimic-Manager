@@ -26,7 +26,7 @@
 
 ### Option A: Via Render Blueprint (Dashboard Click)
 - [ ] In Render dashboard, click **Blueprints > New Blueprint Instance**.
-- [ ] Connect repository `https://github.com/GeniousSonu/Mimic-Manager.git`.
+- [ ] Connect repository `https://github.com/WEFIK-INTERNATIONAL/Mimic-Manager.git`.
 - [ ] Service name will auto-populate as `mimic-manager` with Dockerfile `./apps/api/Dockerfile`.
 - [ ] In the environment variables prompt, paste the values:
   - `MONGODB_URI`

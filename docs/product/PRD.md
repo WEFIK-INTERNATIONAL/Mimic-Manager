@@ -223,7 +223,6 @@ Refer to [PERSONAS_AND_JTBD.md](file:///home/dayshift/Pictures/Mimic%20Manager/d
 1. *Should PDF rasterization be bundled in Phase 1 or deferred?* **Decision:** Deferred to Phase 7 due to Ghostscript licensing and container weight; focus on raster images and SVGs.
 2. *Will WooCommerce checkout preview test require mocked payment gateways?* **Decision:** Yes, Playwright preview runs will detect WooCommerce and test with Stripe test tokens or standard cash-on-delivery mode to prevent live transactions.
 3. *Product Name Confirmation:* Product name given as "Mimic Manager". Status: `UNVERIFIED: owner must confirm` before final release tag.
-4. *Creator Domain Confirmation:* Creator domain given as `www.genioussonu.me`. Status: `UNVERIFIED: owner must confirm` before final release tag.
 
 ---
 

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { DOWNLOAD, REPO, SITE_URL, SUMMARY, VERSION } from '../site';
 import files from '../images/files.webp';
 import images from '../images/images.webp';
+import logo from '../images/logo.webp';
 import seo from '../images/seo.webp';
 import storage from '../images/storage.webp';
 import thumbnails from '../images/thumbnails.webp';
@@ -49,7 +50,7 @@ export default function Home() {
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
         <a className="brand" href="/">
-          <Image src="/icon-192.png" alt="" width={32} height={32} priority />
+          <Image src={logo} alt="" width={32} height={32} priority />
           Mimic Manager
         </a>
         <nav aria-label="Main">
@@ -163,7 +164,7 @@ export default function Home() {
         </section>
 
         <section className="close">
-          <Image src="/icon-512.png" alt="" width={120} height={120} />
+          <Image src={logo} alt="" width={120} height={120} />
           <h2>Install it in a minute</h2>
           <p>Download the ZIP, then upload it in WordPress under Plugins, Add New Plugin, Upload Plugin.</p>
           <a className="button" href={DOWNLOAD}>Download free</a>

@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: ['@mimic-manager/ui', '@mimic-manager/types'],
+  // The images are already sized and compressed. Vercel answers /_next/image with 404 in a multi-service project.
+  images: { unoptimized: true },
   async headers() {
     return [
       // WordPress Playground downloads the plugin from here.

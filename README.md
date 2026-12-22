@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>A WordPress file manager that keeps your site safe.</strong><br>
-  Created by <strong>SK Sahinur Islam</strong> (<a href="https://www.genioussonu.me">www.genioussonu.me</a>) · A <a href="https://www.wefik.in">Wefik</a> product
+  Created by & A <a href="https://www.wefik.in">Wefik</a> product
 </p>
 
 Mimic Manager lets WordPress administrators manage files without the usual risk. Editing is locked behind a password, deleted files go to a trash, every overwrite is backed up, and a PHP change that breaks the site is undone automatically. It also converts images to WebP, trims front-end bloat, fills SEO gaps and rebuilds pages as blocks.

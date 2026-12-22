@@ -2,10 +2,12 @@
 
 **Status:** READY TO SUBMIT. The plugin has not been submitted yet.
 **Last-reviewed:** 2026-12-22
-**Applies-to-version:** 1.1.2
+**Applies-to-version:** 1.1.3
 
 ## Before you submit
 
+- [ ] **Address.** WordPress.org makes the plugin's address from its name and never changes it after approval. It must be `mimic-manager`; if the confirmation email says something else, reply to it at once.
+- [ ] **Name, after approval only.** The title counts most in the directory search. Once the address is fixed, release an update named “Mimic Manager – File Manager with Undo & Backups” in both `mimic-manager.php` and `readme.txt`. Doing this earlier would produce a long address that does not match the text domain.
 - [ ] **Contributors.** `readme.txt` lists only `wefik`. That profile exists on WordPress.org, but only you can confirm it is yours. Submit from that account.
 - [ ] Two-factor authentication is on for that account.
 - [ ] `security@wefik.in` and `support@wefik.in` receive mail.
@@ -21,7 +23,7 @@ The slug `mimic-manager` was free on 2026-12-22.
 
 ## After approval
 
-You receive a Subversion repository. Put the unpacked ZIP in `trunk/` and in `tags/1.1.2/`, and the contents of `connectors/wordpress/.wordpress-org/` in `assets/`.
+You receive a Subversion repository. Put the unpacked ZIP in `trunk/` and in `tags/1.1.3/`, and the contents of `connectors/wordpress/.wordpress-org/` in `assets/`.
 
 ## Answers reviewers may need
 

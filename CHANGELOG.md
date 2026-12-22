@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.3] - 2026-12-22
+
+### Changed
+
+- Plugin listing: tags, short description and FAQ now use the words people search for. No change in how the plugin works.
+- Website: five guides to WordPress files, page titles and descriptions for search, structured data and a complete sitemap.
+
 ## [1.1.2] - 2026-12-22
 
 ### Changed

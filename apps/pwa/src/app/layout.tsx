@@ -9,12 +9,11 @@ const mono = localFont({ src: '../fonts/jetbrains-mono-latin.woff2', variable: '
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Mimic Manager: a WordPress file manager that keeps your site safe',
+  title: 'Mimic Manager: WordPress File Manager with Undo and Backups',
   description: SUMMARY,
-  alternates: { canonical: '/' },
   manifest: '/manifest.json',
   icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
-  openGraph: { type: 'website', url: '/', siteName: 'Mimic Manager', title: 'Edit WordPress files without breaking your site', description: SUMMARY },
+  openGraph: { type: 'website', siteName: 'Mimic Manager', title: 'Edit WordPress files without breaking your site', description: SUMMARY },
   twitter: { card: 'summary_large_image' }
 };
 

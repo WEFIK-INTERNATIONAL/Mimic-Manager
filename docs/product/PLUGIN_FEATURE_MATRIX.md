@@ -1,7 +1,7 @@
 # Plugin feature matrix
 
 **Last-reviewed:** 2026-12-22
-**Applies-to-version:** 1.1.2
+**Applies-to-version:** 1.1.3
 
 Every row was exercised on a real WordPress install. "Browser" means `e2e/plugin.e2e.mjs`; "PHP" means `connectors/wordpress/tests`.
 

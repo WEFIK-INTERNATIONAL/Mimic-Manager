@@ -1,20 +1,20 @@
 === Mimic Manager ===
 Contributors: wefik
-Tags: file manager, code editor, backup, webp, seo
+Tags: file manager, file editor, code editor, disk usage, webp
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A file manager that keeps your site safe: locked editing, trash, backups, and PHP saves that undo themselves if they break the site.
+File manager with undo: locked editing, trash, backups, disk usage, and PHP edits that reverse themselves if they break your site.
 
 == Description ==
 
-Most file managers make it easy to break a site. Mimic Manager is built so that a wrong click or a bad edit can be taken back.
+Mimic Manager is a free WordPress file manager and code editor for people who do not want to break their site. Browse, upload, edit and organize the files in `wp-content` without FTP, and take back a wrong click or a bad edit.
 
-= File manager =
+= File manager and code editor =
 
 * **Locked until you need it.** You can look around freely. Changing anything asks for your password and stays unlocked for 15 minutes, only for you and only in that browser.
 * **Edits that undo themselves.** When you change PHP in an active plugin or theme, Mimic Manager loads your site. If the change causes a fatal error, the old version is put back. PHP with syntax errors is not saved at all.
@@ -24,13 +24,13 @@ Most file managers make it easy to break a site. Mimic Manager is built so that 
 * **Active code is protected.** Active plugins, the active theme and WordPress's own folders cannot be renamed, moved or trashed.
 * **Uploads of any size.** Files are sent in pieces, so your host's upload limit does not get in the way.
 * Create, rename, move, copy, duplicate, compress, extract, download, change permissions, preview images, and search by name or by text inside files.
-* **See what takes up space.** The Storage view shows your largest folders and files, and points out leftover backups, database copies and log files you may want to remove.
+* **See your disk usage.** The Storage view shows your largest folders and files, and points out leftover backups, database copies and log files you may want to remove.
 * Browse as a list or as thumbnails, pin the folders you use most, and work with keyboard shortcuts.
 * Every change is listed with who made it and when.
 
 Everything stays inside `wp-content`. WordPress core files are out of reach.
 
-= Images =
+= WebP images and alt text =
 
 Makes smaller WebP copies of JPEG and PNG images, thumbnails included, and shows them to visitors. Copies that would not be smaller are not kept. Your originals are never changed. You can also fill in missing alt text from one list.
 
@@ -38,7 +38,7 @@ Makes smaller WebP copies of JPEG and PNG images, thumbnails included, and shows
 
 Switches that remove work browsers do not need: defer scripts, remove jQuery Migrate, the emoji script or the embed script, and show text before Google Fonts load. After each change your home page is loaded and compared with before. If it answers with a server error, the change is undone.
 
-= SEO =
+= Search titles and descriptions =
 
 Lists published pages without a search description and lets you write them in one place, with a live preview of the search result. Works with Yoast SEO, Rank Math and SEOPress, saving where they keep their own data. Without an SEO plugin, Mimic Manager adds the title and description itself.
 
@@ -69,6 +69,22 @@ Administrators. On a multisite network only network administrators can use the f
 = I cannot change any files. Why? =
 
 Your wp-config.php probably contains `DISALLOW_FILE_EDIT` or `DISALLOW_FILE_MODS`. Mimic Manager respects both and stays read-only. If one file cannot be changed, its permissions on the server do not allow it.
+
+= What happens if a PHP edit causes a critical error? =
+
+After you save PHP in an active plugin or theme, Mimic Manager loads your front page and dashboard. If either hits a fatal error, the previous version of the file is restored. Other pages are not checked, but the backup of the old version stays available.
+
+= Do I still need FTP? =
+
+Not for everyday work in `wp-content`. Keep your FTP or hosting access for emergencies: when WordPress itself cannot load, no plugin can help.
+
+= Can I upload files larger than the WordPress upload limit? =
+
+Yes. Files are sent in pieces, so `upload_max_filesize` does not apply. Files uploaded this way do not appear in the Media Library.
+
+= How do I find what is using my disk space? =
+
+Open **Storage**. It lists the largest folders and files in `wp-content` and points out leftover backups, database copies and logs. You can move them to the trash from there.
 
 = Can I edit wp-config.php or .htaccess? =
 
@@ -112,6 +128,9 @@ The site you name receives a normal web request from your server, including its 
 
 == Changelog ==
 
+= 1.1.3 =
+* Clearer plugin description and more answers in the FAQ. Nothing else changed.
+
 = 1.1.2 =
 * The plugin author is now Wefik. Nothing else changed.
 
@@ -134,6 +153,9 @@ The site you name receives a normal web request from your server, including its 
 * Removed: pairing with an external backend, which had no function.
 
 == Upgrade Notice ==
+
+= 1.1.3 =
+Clearer description and FAQ. Nothing else changed.
 
 = 1.1.2 =
 The plugin author is now Wefik. Nothing else changed.

@@ -3,7 +3,7 @@
  * Plugin Name: Mimic Manager
  * Plugin URI: https://github.com/WEFIK-INTERNATIONAL/Mimic-Manager
  * Description: A file manager built to keep your site safe: password-locked editing, trash, automatic backups and PHP saves that undo themselves if they break the site. Also converts images to WebP, trims front-end bloat and fills SEO gaps.
- * Version: 1.1.2
+ * Version: 1.1.3
  * Requires at least: 6.4
  * Requires PHP: 8.0
  * Author: Wefik

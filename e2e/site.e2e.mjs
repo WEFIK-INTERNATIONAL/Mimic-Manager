@@ -52,6 +52,53 @@ for ( const file of [ '/manifest.json', '/icon-192.png', '/icon-512.png', '/site
 }
 console.log( 'ok   old addresses, demo file, metadata files' );
 
+const sitemap = await ( await page.request.get( base + '/sitemap.xml' ) ).text();
+const listed = [ ...sitemap.matchAll( /<loc>(.*?)<\/loc>/g ) ].map( ( m ) => m[ 1 ] );
+assert.ok( listed.length >= 7, 'the sitemap lists every page' );
+const seen = new Set();
+const links = new Set();
+for ( const url of listed ) {
+	const { pathname, origin } = new URL( url );
+	await page.goto( base + pathname );
+	const seo = await page.evaluate( () => ( {
+		title: document.title,
+		description: document.querySelector( 'meta[name=description]' )?.content,
+		canonical: document.querySelector( 'link[rel=canonical]' )?.href,
+		image: document.querySelector( 'meta[property="og:image"]' )?.content,
+		ogUrl: document.querySelector( 'meta[property="og:title"]' )?.content,
+		noindex: !! document.querySelector( 'meta[name=robots][content*=noindex]' ),
+		h1: document.querySelectorAll( 'h1' ).length,
+		data: [ ...document.querySelectorAll( 'script[type="application/ld+json"]' ) ].map( ( el ) => JSON.parse( el.textContent )[ '@context' ] ),
+		links: [ ...document.querySelectorAll( 'a[href^="/"]' ) ].map( ( a ) => a.getAttribute( 'href' ) ),
+	} ) );
+	assert.ok( seo.title.length >= 25 && seo.title.length <= 62, `title length on ${ pathname }: ${ seo.title.length }` );
+	assert.ok( seo.description.length >= 110 && seo.description.length <= 160, `description length on ${ pathname }: ${ seo.description.length }` );
+	assert.equal( seo.canonical.replace( /\/$/, '' ), ( origin + pathname ).replace( /\/$/, '' ) );
+	assert.ok( seo.image?.startsWith( origin ) && seo.ogUrl, 'share preview on ' + pathname );
+	assert.equal( seo.h1, 1, 'one main heading on ' + pathname );
+	assert.ok( ! seo.noindex, pathname + ' may be indexed' );
+	assert.ok( pathname === '/guides' || seo.data.length, 'structured data on ' + pathname );
+	assert.ok( ! seen.has( seo.title ) && ! seen.has( seo.description ), 'unique title and description on ' + pathname );
+	seen.add( seo.title ).add( seo.description );
+	seo.links.forEach( ( link ) => links.add( link.split( '#' )[ 0 ] || '/' ) );
+	await settle();
+	await shot( 'page' + pathname.replaceAll( '/', '-' ), { fullPage: true } );
+}
+for ( const link of links ) {
+	assert.equal( ( await page.request.get( base + link ) ).status(), 200, 'link ' + link );
+}
+const missing = await page.request.get( base + '/no-such-page' );
+assert.equal( missing.status(), 404 );
+assert.match( await missing.text(), /noindex/ );
+await page.setViewportSize( { width: 320, height: 844 } );
+for ( const url of listed ) {
+	await page.goto( base + new URL( url ).pathname );
+	assert.ok( await page.evaluate( () => document.documentElement.scrollWidth <= window.innerWidth ), 'no sideways scrolling on ' + url );
+}
+await page.setViewportSize( { width: 1440, height: 900 } );
+console.log( `ok   search: ${ listed.length } pages, ${ links.size } internal links` );
+
+await page.goto( base );
 await page.getByRole( 'button', { name: 'Start the demo' } ).click();
 let plugin;
 for ( let i = 0; i < 60 && ! plugin; i++ ) {

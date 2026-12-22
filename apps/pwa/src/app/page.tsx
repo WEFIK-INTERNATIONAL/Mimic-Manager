@@ -1,5 +1,6 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
-import { DOWNLOAD, REPO, SITE_URL, SUMMARY, VERSION } from '../site';
+import { DOWNLOAD, ORGANIZATION, REPO, SITE_URL, SUMMARY, VERSION } from '../site';
 import files from '../images/files.webp';
 import images from '../images/images.webp';
 import logo from '../images/logo.webp';
@@ -8,7 +9,11 @@ import storage from '../images/storage.webp';
 import thumbnails from '../images/thumbnails.webp';
 import undone from '../images/undone.webp';
 import { Demo } from './Demo';
+import { GUIDES, GUIDE_SLUGS } from './guides/guides';
+import { JsonLd, Shell } from './Shell';
 import { Undo } from './Undo';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const SAFETY = [
   ['Locked until you need it', 'Look around freely. Changing anything asks for your password, then stays unlocked for 15 minutes, only for you and only in that browser.'],
@@ -28,17 +33,25 @@ const QUESTIONS = [
 
 const data = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Mimic Manager',
-  description: SUMMARY,
-  url: SITE_URL,
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'WordPress 6.4 or newer',
-  softwareVersion: VERSION,
-  downloadUrl: DOWNLOAD,
-  license: 'https://www.gnu.org/licenses/gpl-2.0.html',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  author: { '@type': 'Organization', name: 'Wefik', url: 'https://www.wefik.in' }
+  '@graph': [
+    { '@type': 'WebSite', name: 'Mimic Manager', url: SITE_URL, publisher: ORGANIZATION },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Mimic Manager',
+      description: SUMMARY,
+      url: SITE_URL,
+      image: `${SITE_URL}/opengraph-image.png`,
+      applicationCategory: 'DeveloperApplication',
+      applicationSubCategory: 'WordPress plugin',
+      operatingSystem: 'WordPress 6.4 or newer',
+      softwareVersion: VERSION,
+      downloadUrl: DOWNLOAD,
+      license: 'https://www.gnu.org/licenses/gpl-2.0.html',
+      sameAs: REPO,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: ORGANIZATION
+    }
+  ]
 };
 
 const WIDE = '(max-width: 1240px) 100vw, 1200px';
@@ -46,23 +59,7 @@ const HALF = '(max-width: 960px) 100vw, 720px';
 
 export default function Home() {
   return (
-    <>
-      <a className="skip" href="#main">Skip to content</a>
-      <header className="top">
-        <a className="brand" href="/">
-          <Image src={logo} alt="" width={32} height={32} priority />
-          Mimic Manager
-        </a>
-        <nav aria-label="Main">
-          <a href="#safety">Safety</a>
-          <a href="#demo">Live demo</a>
-          <a href="#questions">Questions</a>
-          <a href={REPO}>GitHub</a>
-        </nav>
-        <a className="button is-small" href={DOWNLOAD}>Download</a>
-      </header>
-
-      <main id="main">
+    <Shell>
         <section className="hero">
           <div>
             <h1>Edit WordPress files without breaking your site</h1>
@@ -163,23 +160,22 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="block">
+          <h2>Guides to WordPress files</h2>
+          <ul className="guide-links">
+            {GUIDE_SLUGS.map((slug) => (
+              <li key={slug}><a href={`/guides/${slug}`}>{GUIDES[slug].title}</a></li>
+            ))}
+          </ul>
+        </section>
+
         <section className="close">
           <Image src={logo} alt="" width={120} height={120} />
           <h2>Install it in a minute</h2>
           <p>Download the ZIP, then upload it in WordPress under Plugins, Add New Plugin, Upload Plugin.</p>
           <a className="button" href={DOWNLOAD}>Download free</a>
         </section>
-      </main>
-
-      <footer className="foot">
-        <p>A <a href="https://www.wefik.in">Wefik</a> product.</p>
-        <nav aria-label="Project">
-          <a href={`${REPO}/releases`}>Releases</a>
-          <a href={`${REPO}/issues`}>Report a problem</a>
-          <a href={`${REPO}/security/policy`}>Security</a>
-        </nav>
-      </footer>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
-    </>
+      <JsonLd data={data} />
+    </Shell>
   );
 }

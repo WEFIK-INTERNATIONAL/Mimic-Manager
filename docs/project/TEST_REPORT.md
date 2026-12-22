@@ -232,3 +232,7 @@ A new browser step breaks a theme file on purpose, once for the public site and 
 ## Run: 2026-12-22: plugin 1.1.2 (credited to Wefik only)
 
 Only names, links and version numbers changed. Tested the built ZIP (sha256 `7bbd9ca399386fab059b4b6d64fc688e13d94e617cf2f26b8c912afc7098fe30`) on WordPress 7.2 with PHP 8.3: PHPUnit 35 tests and 418 assertions, all 18 browser steps, and Plugin Check without errors. `pnpm test`, `pnpm build`, `pnpm lint:php`, `pnpm version:check` and `pnpm brand:check --release` passed. WordPress 6.4 and multisite were not run again for this version.
+
+## Run: 2026-12-22: plugin 1.1.3 and search visibility
+
+Built ZIP (sha256 `badfbb2bcb2c89669c0597d3f86d1ca3e7dc3f6105aa3aa8dbd1ea183d749729`) on WordPress 7.2 with PHP 8.3: PHPUnit 35 tests and 418 assertions, all browser steps, Plugin Check without errors. `pnpm test`, `pnpm build`, `pnpm lint:php` and `pnpm version:check` passed. `e2e/site.e2e.mjs` now also checks titles, descriptions, canonical addresses, share previews, structured data, internal links and the 404 page for all 7 pages in the sitemap; all passed. WordPress 6.4 and multisite were not run again: only the readme and version numbers changed in the plugin.

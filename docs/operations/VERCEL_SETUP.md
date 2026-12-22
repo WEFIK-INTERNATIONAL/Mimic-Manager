@@ -1,5 +1,7 @@
 # Vercel Deployment Guide for Mimic Manager PWA
 
+> **Since 2026-12-22** Vercel publishes only the website in `apps/pwa`; see [ADR-0020](../architecture/adr/0020-public-website-and-live-demo.md). Every push to `main` deploys it. Check it with `SITE_URL=https://mimic-manager.vercel.app node e2e/site.e2e.mjs`. The API steps below are history.
+
 **Status:** PRODUCTION READY  
 **Component:** Next.js 16 (React 19) Progressive Web App (`apps/pwa`)  
 **Target:** Vercel Production Environment  

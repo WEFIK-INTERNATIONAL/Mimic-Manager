@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.1] - 2026-12-22
+
+### Fixed
+
+- The check after a PHP change now reaches wp-admin. In 1.0.0 and 1.1.0 it was sent to the login page instead, so saves were reported as unverified, and a change that broke only wp-admin was not undone. Errors on the public site were undone in all versions.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

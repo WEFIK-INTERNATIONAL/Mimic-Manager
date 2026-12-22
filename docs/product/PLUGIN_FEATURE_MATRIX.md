@@ -1,7 +1,7 @@
 # Plugin feature matrix
 
 **Last-reviewed:** 2026-12-22
-**Applies-to-version:** 1.1.0
+**Applies-to-version:** 1.1.1
 
 Every row was exercised on a real WordPress install. "Browser" means `e2e/plugin.e2e.mjs`; "PHP" means `connectors/wordpress/tests`.
 
@@ -15,7 +15,7 @@ Every row was exercised on a real WordPress install. "Browser" means `e2e/plugin
 | Move, copy, cut, paste | Browser, PHP |
 | Trash, undo, restore, delete for good, expiry | Browser, PHP |
 | Edit, syntax check, conflict check, backups, compare, restore | Browser, PHP |
-| Undo changes that crash the site | PHP |
+| Undo changes that crash the site or wp-admin | Browser, PHP |
 | ZIP create and extract, unsafe archives refused | Browser, PHP |
 | Search names and contents | Browser, PHP |
 | Storage view | Browser, PHP |

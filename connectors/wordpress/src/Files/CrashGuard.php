@@ -101,6 +101,11 @@ final class CrashGuard {
 					$cookies[ $name ] = $value;
 				}
 			}
+			// Browsers send the wp-admin login cookie only to wp-admin, not to this REST request, so make a short-lived one for the same session.
+			$secure = str_starts_with( admin_url(), 'https:' );
+
+			$cookies[ $secure ? SECURE_AUTH_COOKIE : AUTH_COOKIE ] = wp_generate_auth_cookie( get_current_user_id(), time() + MINUTE_IN_SECONDS, $secure ? 'secure_auth' : 'auth', wp_get_session_token() );
+
 			$headers = [ 'Cache-Control' => 'no-cache' ];
 			if ( isset( $_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'] ) ) {
 				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic auth for the loopback request, as core does.

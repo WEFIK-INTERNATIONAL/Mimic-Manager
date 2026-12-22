@@ -4,7 +4,7 @@ Tags: file manager, code editor, backup, webp, seo
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,9 @@ The site you name receives a normal web request from your server, including its 
 
 == Changelog ==
 
+= 1.1.1 =
+* Fixed: changes that break only the dashboard are now undone too. Earlier versions could not check the dashboard and reported saves as unverified.
+
 = 1.1.0 =
 * New look: its own colors, icons and fonts, all loaded from your site.
 * New Storage view: largest folders and files, and leftover backups, database copies and logs.
@@ -128,6 +131,9 @@ The site you name receives a normal web request from your server, including its 
 * Removed: pairing with an external backend, which had no function.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Fixes the automatic undo for errors in the dashboard. Update recommended.
 
 = 1.1.0 =
 A new interface, a Storage view and thumbnails.

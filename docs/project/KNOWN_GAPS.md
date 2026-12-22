@@ -13,7 +13,7 @@ This section replaces anything below that contradicts it.
 - Folders cannot be dropped into the file manager to upload them. They have to be zipped first.
 - On servers that ignore `.htaccess` and `web.config`, such as nginx, trash and backups are kept private only by their random folder name.
 - The crash guard needs the server to be able to request its own pages. Where it cannot, saves are reported as unverified.
-- The crash guard checks the front page and the dashboard. An error that appears only on another page is not noticed.
+- The crash guard checks the front page and the dashboard. (The dashboard check did not work before 1.1.1.) An error that appears only on another page is not noticed.
 - All in One SEO and The SEO Framework keep data in their own format, so the SEO screen points there instead of editing it.
 - UI Replicator reads HTML as sent by the server. Pages built in the browser by JavaScript have to be pasted. Colours and fonts are not copied.
 - Tested with Apache only. Not tested on nginx, LiteSpeed, IIS or Windows.
@@ -22,7 +22,8 @@ This section replaces anything below that contradicts it.
 **API and dashboard**
 
 - Sites, pairing sessions and jobs are kept in memory and are lost on restart.
-- The dashboard's Speed and UI Replicator pages show sample data, and their actions are simulated with timers. `TODO(stub)`
+- The dashboard is a prototype with sample data and simulated actions. `TODO(stub)` It is kept in `apps/pwa/src/dashboard` and is not published (ADR-0020).
+- The API is not deployed on Vercel. It answered every request with error 500 there.
 - Nothing in the plugin connects to them.
 
 ---

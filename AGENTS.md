@@ -106,7 +106,8 @@ Record every architectural decision in `docs/architecture/adr/NNNN-title.md` and
 5. **Cross-Language HMAC Linebreaks:** Canonical string must strictly use `\n` without Windows `\r\n`, and body must be hashed as raw UTF-8 / binary bytes before signing.
 
 6. **WordPress admin functions in REST:** Files in `wp-admin/includes` are not loaded in REST requests. Tests must not load them either, or they hide the resulting fatal errors.
-7. **Nested dialogs:** WordPress closes a dialog when another opens beside it. Prompts are drawn inside the open dialog by `Layer` in `assets/js/common.js`.
+7. **Login cookies in REST:** Browsers send `AUTH_COOKIE` only to wp-admin, never to the REST API. Do not set it in tests; it hid a broken crash check until 1.1.1.
+8. **Nested dialogs:** WordPress closes a dialog when another opens beside it. Prompts are drawn inside the open dialog by `Layer` in `assets/js/common.js`.
 
 ---
 

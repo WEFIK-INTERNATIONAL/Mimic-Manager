@@ -312,3 +312,4 @@
   - `ADR-0017: WordPress plugin 1.0 is local-only and uses the native admin UI`
   - `ADR-0018: File manager safety model`
   - `ADR-0019: Own visual identity on WordPress components, and a storage view` (1.1.0)
+  - `ADR-0020: The Vercel site is the plugin's website, with a live demo`

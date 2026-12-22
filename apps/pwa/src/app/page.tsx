@@ -1,263 +1,184 @@
-'use client';
+import Image from 'next/image';
+import { DOWNLOAD, REPO, SITE_URL, SUMMARY, VERSION } from '../site';
+import files from '../images/files.webp';
+import images from '../images/images.webp';
+import seo from '../images/seo.webp';
+import storage from '../images/storage.webp';
+import thumbnails from '../images/thumbnails.webp';
+import undone from '../images/undone.webp';
+import { Demo } from './Demo';
+import { Undo } from './Undo';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import {
-  ArrowUpRight,
-  Sparkles,
-  Zap,
-  RotateCcw,
-  CheckCircle2,
-  AlertCircle,
-  FileImage,
-  TrendingUp,
-  Clock
-} from 'lucide-react';
-import { Button, ScoreGauge } from '@mimic-manager/ui';
+const SAFETY = [
+  ['Locked until you need it', 'Look around freely. Changing anything asks for your password, then stays unlocked for 15 minutes, only for you and only in that browser.'],
+  ['A backup before every overwrite', 'Compare any earlier version of a file with the current one, line by line, and put it back.'],
+  ['A trash that works', 'Deleted files and whole folders can be restored for 30 days, or as long as you choose.'],
+  ['Secrets stay closed', 'wp-config, .htaccess, database dumps and private keys cannot be opened, copied or downloaded.']
+] as const;
 
-export default function OverviewPage() {
-  const [undoToast, setUndoToast] = useState<{ visible: boolean; action: string }>({
-    visible: false,
-    action: ''
-  });
+const QUESTIONS = [
+  ['Is it really free?', 'Yes. There is no paid version, no account, no ads and no tracking. The code is open source under the GPL.'],
+  ['What do I need?', 'WordPress 6.4 or newer and PHP 8.0 or newer. You have to be an administrator, and on a multisite network a network administrator.'],
+  ['Is it in the WordPress plugin directory?', 'Not yet. Until it is, you install it by uploading the ZIP, and update it the same way: upload the new ZIP and choose “Replace current with uploaded”.'],
+  ['Can it edit WordPress core or wp-config.php?', 'No. It works inside wp-content only. A mistake in those files can take a whole site down, so they are out of reach on purpose.'],
+  ['Will the automatic undo work on my host?', 'It needs a server that can request its own pages, which most can. If yours cannot, your change is still saved and backed up, and you are told that it was not checked.'],
+  ['What happens if I remove it?', 'Your files stay as they are. Trash, backups and settings stay too, unless you choose to delete them with the plugin.']
+] as const;
 
-  const handleUndo = (actionName: string) => {
-    setUndoToast({ visible: true, action: actionName });
-    setTimeout(() => {
-      setUndoToast({ visible: false, action: '' });
-    }, 10000); // 10s undo window per Addendum A §A3.7
-  };
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Mimic Manager',
+  description: SUMMARY,
+  url: SITE_URL,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'WordPress 6.4 or newer',
+  softwareVersion: VERSION,
+  downloadUrl: DOWNLOAD,
+  license: 'https://www.gnu.org/licenses/gpl-2.0.html',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Organization', name: 'Wefik', url: 'https://www.wefik.in' }
+};
 
+const WIDE = '(max-width: 1240px) 100vw, 1200px';
+const HALF = '(max-width: 960px) 100vw, 720px';
+
+export default function Home() {
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Undo Toast Notification */}
-      {undoToast.visible && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center justify-between gap-4 p-4 rounded-lg bg-[#161A23] border border-[#2FBF8F] text-[#E9ECF3] shadow-2xl animate-in slide-in-from-bottom-5">
-          <div className="flex items-center gap-2.5 text-xs font-medium">
-            <CheckCircle2 className="w-4 h-4 text-[#2FBF8F]" />
-            <span>Reverted "{undoToast.action}" back to original state.</span>
-          </div>
-          <button
-            onClick={() => setUndoToast({ visible: false, action: '' })}
-            className="text-xs text-[#A5AEC0] hover:text-white"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
+    <>
+      <a className="skip" href="#main">Skip to content</a>
+      <header className="top">
+        <a className="brand" href="/">
+          <Image src="/icon-192.png" alt="" width={32} height={32} priority />
+          Mimic Manager
+        </a>
+        <nav aria-label="Main">
+          <a href="#safety">Safety</a>
+          <a href="#demo">Live demo</a>
+          <a href="#questions">Questions</a>
+          <a href={REPO}>GitHub</a>
+        </nav>
+        <a className="button is-small" href={DOWNLOAD}>Download</a>
+      </header>
 
-      {/* Hero Welcome & Primary Action */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-[#1F2430]">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#E9ECF3]">Optimization Overview</h1>
-          <p className="text-xs text-[#A5AEC0] mt-0.5">
-            Production Store (WordPress 6.7, PHP 8.2) &bull; All automated guards active
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/media">
-            <Button variant="secondary" size="sm" leftIcon={<FileImage className="w-3.5 h-3.5" />}>
-              Open Media Library
-            </Button>
-          </Link>
-          <Link href="/speed">
-            <Button variant="primary" size="sm" leftIcon={<Zap className="w-3.5 h-3.5" />}>
-              Run Full Audit
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Total Bytes Saved */}
-        <div className="p-4 rounded-lg bg-[#10131A] border border-[#2A3040] hover:border-[#626D85] transition-all">
-          <div className="flex items-center justify-between text-xs text-[#A5AEC0]">
-            <span>Total Bytes Saved</span>
-            <TrendingUp className="w-4 h-4 text-[#2FBF8F]" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-[#E9ECF3]">1.42 GB</span>
-            <span className="text-xs font-medium text-[#2FBF8F] font-mono">-68%</span>
-          </div>
-          <p className="mt-1 text-[11px] text-[#747E92]">Across 8,420 media files</p>
-        </div>
-
-        {/* Card 2: Mobile PageSpeed Score */}
-        <div className="p-4 rounded-lg bg-[#10131A] border border-[#2A3040] hover:border-[#626D85] transition-all">
-          <div className="flex items-center justify-between text-xs text-[#A5AEC0]">
-            <span>Mobile PageSpeed</span>
-            <Zap className="w-4 h-4 text-[#4DA3FF]" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-[#2FBF8F]">94</span>
-            <span className="text-xs font-medium text-[#2FBF8F] font-mono">+26 pts</span>
-          </div>
-          <p className="mt-1 text-[11px] text-[#747E92]">Core Web Vitals passing (LCP 1.4s)</p>
-        </div>
-
-        {/* Card 3: SEO Gap Fill */}
-        <div className="p-4 rounded-lg bg-[#10131A] border border-[#2A3040] hover:border-[#626D85] transition-all">
-          <div className="flex items-center justify-between text-xs text-[#A5AEC0]">
-            <span>SEO Meta Gaps</span>
-            <Sparkles className="w-4 h-4 text-[#F5A524]" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-[#E9ECF3]">12</span>
-            <span className="text-xs font-medium text-[#F5A524] font-mono">Pending</span>
-          </div>
-          <p className="mt-1 text-[11px] text-[#747E92]">Synced with Yoast post-meta</p>
-        </div>
-
-        {/* Card 4: Verification Rate */}
-        <div className="p-4 rounded-lg bg-[#10131A] border border-[#2A3040] hover:border-[#626D85] transition-all">
-          <div className="flex items-center justify-between text-xs text-[#A5AEC0]">
-            <span>Headless Verifications</span>
-            <CheckCircle2 className="w-4 h-4 text-[#2FBF8F]" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-[#E9ECF3]">100%</span>
-            <span className="text-xs font-medium text-[#2FBF8F] font-mono">0 Breakages</span>
-          </div>
-          <p className="mt-1 text-[11px] text-[#747E92]">Automatic rollback active</p>
-        </div>
-      </div>
-
-      {/* Main Two-Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column (2 spans): Next Best Action & Recent Changes */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Next Best Action Card */}
-          <div className="p-5 rounded-lg bg-gradient-to-br from-[#161A23] to-[#10131A] border border-[#7C6CFF]/40 shadow-lg">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#7C6CFF]">
-              <Sparkles className="w-4 h-4" />
-              <span>Recommended Next Best Action</span>
+      <main id="main">
+        <section className="hero">
+          <div>
+            <h1>Edit WordPress files without breaking your site</h1>
+            <p className="lead">Mimic Manager is a free file manager for WordPress. If a PHP change takes your site down, it puts the old version back by itself.</p>
+            <div className="actions">
+              <a className="button" href={DOWNLOAD}>Download free</a>
+              <a className="button is-quiet" href="#demo">Try it in your browser</a>
             </div>
-            <h3 className="mt-2 text-base font-semibold text-[#E9ECF3]">
-              Convert 42 uncompressed hero banners to AVIF
-            </h3>
-            <p className="mt-1 text-xs text-[#A5AEC0] leading-relaxed">
-              Large uncompressed JPEG hero images are currently responsible for 72% of total homepage payload. Converting to AVIF will reduce Largest Contentful Paint (LCP) by an estimated 450ms.
-            </p>
-            <div className="mt-4 flex items-center gap-3">
-              <Link href="/media">
-                <Button variant="primary" size="sm">
-                  Run Bulk Batch Now
-                </Button>
-              </Link>
-              <span className="text-xs font-mono text-[#747E92]">Est. duration: ~18s</span>
-            </div>
+            <p className="fine">For WordPress 6.4 and newer. No account needed.</p>
           </div>
+          <Undo />
+        </section>
 
-          {/* Recent Mutations & Changelog with Undo */}
-          <div className="rounded-lg bg-[#10131A] border border-[#2A3040]">
-            <div className="p-4 border-b border-[#1F2430] flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-semibold text-[#E9ECF3]">Recent Optimizations &amp; Changes</h3>
-                <p className="text-xs text-[#747E92]">Every mutation is recorded with atomic 1-click restore.</p>
+        <section className="shot">
+          <Image src={files} alt="The file manager with a folder tree, a list of theme files, and actions for two selected files" sizes={WIDE} priority />
+        </section>
+
+        <section id="safety" className="block">
+          <h2>Built for the moment something goes wrong</h2>
+          <dl className="safety">
+            {SAFETY.map(([title, text]) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{text}</dd>
               </div>
-              <span className="text-xs font-mono text-[#A5AEC0]">Atomic Rollback Engine</span>
-            </div>
+            ))}
+          </dl>
+          <figure className="shot is-inset">
+            <Image src={undone} alt="The editor after a bad save. A message says the change caused a fatal error, so it was undone and the site is still running." sizes={WIDE} />
+            <figcaption>A real save on a real server. The last line calls a function that does not exist.</figcaption>
+          </figure>
+        </section>
 
-            <div className="divide-y divide-[#1F2430]">
-              <div className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded bg-[#2FBF8F]/10 border border-[#2FBF8F]/20 flex items-center justify-center text-[#2FBF8F]">
-                    <Zap className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-medium text-[#E9ECF3]">
-                      Non-Critical Script Deferral applied
-                    </h4>
-                    <p className="text-[11px] text-[#747E92]">
-                      Lighthouse Mobile Score +6 pts &bull; 0 console errors verified
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleUndo('Non-Critical Script Deferral')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#A5AEC0] hover:text-[#E9ECF3] bg-[#161A23] border border-[#2A3040] hover:border-[#626D85] rounded transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#F5A524]" />
-                  <span>Undo</span>
-                </button>
-              </div>
-
-              <div className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded bg-[#7C6CFF]/10 border border-[#7C6CFF]/20 flex items-center justify-center text-[#7C6CFF]">
-                    <FileImage className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-medium text-[#E9ECF3]">
-                      Media batch conversion (128 products)
-                    </h4>
-                    <p className="text-[11px] text-[#747E92]">
-                      WebP &amp; AVIF variants created &bull; Saved 48.2 MB
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleUndo('Media Batch 128')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#A5AEC0] hover:text-[#E9ECF3] bg-[#161A23] border border-[#2A3040] hover:border-[#626D85] rounded transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#F5A524]" />
-                  <span>Undo</span>
-                </button>
-              </div>
-            </div>
+        <section className="split">
+          <div>
+            <h2>Find out what is filling up your hosting</h2>
+            <p>The Storage view adds up every folder, lists your largest files, and points out what people forget: old backups, database copies and log files. Move them to the trash right there.</p>
           </div>
-        </div>
+          <Image src={storage} alt="The Storage view showing total size, leftover files worth a look, and the largest folders" sizes={HALF} />
+        </section>
 
-        {/* Right Column: Score Gauge & Health Status */}
-        <div className="space-y-6">
-          {/* Lighthouse Score Gauge Card */}
-          <div className="p-6 rounded-lg bg-[#10131A] border border-[#2A3040] flex flex-col items-center text-center">
-            <h3 className="text-xs font-semibold text-[#A5AEC0] uppercase tracking-wider mb-4">
-              Current Mobile Lab Score
-            </h3>
-            <ScoreGauge score={94} delta={26} size={140} strokeWidth={10} />
-            <div className="mt-6 w-full grid grid-cols-2 gap-2 text-left pt-4 border-t border-[#1F2430]">
-              <div className="p-2 rounded bg-[#0A0C10] border border-[#1F2430]">
-                <span className="text-[10px] text-[#747E92] block">LCP</span>
-                <span className="text-xs font-mono font-semibold text-[#2FBF8F]">1.4s</span>
-              </div>
-              <div className="p-2 rounded bg-[#0A0C10] border border-[#1F2430]">
-                <span className="text-[10px] text-[#747E92] block">CLS</span>
-                <span className="text-xs font-mono font-semibold text-[#2FBF8F]">0.01</span>
-              </div>
-              <div className="p-2 rounded bg-[#0A0C10] border border-[#1F2430]">
-                <span className="text-[10px] text-[#747E92] block">INP</span>
-                <span className="text-xs font-mono font-semibold text-[#2FBF8F]">82ms</span>
-              </div>
-              <div className="p-2 rounded bg-[#0A0C10] border border-[#1F2430]">
-                <span className="text-[10px] text-[#747E92] block">Total Blocking</span>
-                <span className="text-xs font-mono font-semibold text-[#2FBF8F]">40ms</span>
-              </div>
-            </div>
+        <section className="split is-flipped">
+          <div>
+            <h2>Everything you expect, without the upload limit</h2>
+            <p>Large files are sent in pieces, so your host’s upload limit does not stop you. Move, copy, rename, zip and extract. Search by name or by the text inside files. Browse photos as thumbnails, pin the folders you use most, and keep your hands on the keyboard.</p>
           </div>
+          <Image src={thumbnails} alt="A folder of photos shown as thumbnails" sizes={HALF} />
+        </section>
 
-          {/* Connected Site Health Summary */}
-          <div className="p-4 rounded-lg bg-[#10131A] border border-[#2A3040] space-y-3">
-            <h4 className="text-xs font-semibold text-[#E9ECF3]">Connection &amp; Circuit Breaker</h4>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-[#A5AEC0]">State:</span>
-              <span className="text-[#2FBF8F] font-medium flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2FBF8F]" />
-                Connected (Healthy)
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-[#A5AEC0]">Circuit Breaker:</span>
-              <span className="text-[#2FBF8F] font-mono">Closed (0 Failures)</span>
-            </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-[#A5AEC0]">Queue Latency:</span>
-              <span className="text-[#E9ECF3] font-mono">14ms</span>
-            </div>
+        <section id="demo" className="demo">
+          <div className="demo-intro">
+            <h2>Use the real plugin, right here</h2>
+            <p>This is not a video. It starts a complete WordPress with Mimic Manager inside your browser.</p>
+            <ol>
+              <li>Open <code>plugins/bakery-hours/bakery-hours.php</code>, delete a semicolon and press Save.</li>
+              <li>Go to Storage and find the leftover backup.</li>
+              <li>Trash a file, then press Undo.</li>
+            </ol>
+            <p>When it asks for a password, enter <code>password</code>.</p>
+            <p className="fine">The demo cannot show the automatic undo, because a site inside a browser cannot request its own pages. On your server it can.</p>
           </div>
-        </div>
-      </div>
-    </div>
+          <Demo />
+        </section>
+
+        <section className="block">
+          <h2>Four more jobs it takes off your hands</h2>
+          <div className="extras">
+            <article>
+              <Image src={images} alt="The Images screen with savings per image and alt text fields" sizes={HALF} />
+              <h3>Lighter images</h3>
+              <p>Makes WebP copies of your JPEG and PNG images, thumbnails included, and shows them to visitors. Originals are never touched.</p>
+            </article>
+            <article>
+              <Image src={seo} alt="The SEO screen with a live search result preview next to the title and description fields" sizes={HALF} />
+              <h3>Search descriptions</h3>
+              <p>Lists pages without one and previews the result while you type. Works with Yoast SEO, Rank Math and SEOPress, or on its own.</p>
+            </article>
+            <article className="is-text">
+              <h3>A quicker front end</h3>
+              <p>Switch off scripts your visitors do not need. Your home page is loaded after each change and compared with before.</p>
+            </article>
+            <article className="is-text">
+              <h3>Pages rebuilt as blocks</h3>
+              <p>Turn the text, images and structure of a page you own into blocks you can edit, from its address or pasted HTML.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="questions" className="block questions">
+          <h2>Questions</h2>
+          <div>
+            {QUESTIONS.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="close">
+          <Image src="/icon-512.png" alt="" width={120} height={120} />
+          <h2>Install it in a minute</h2>
+          <p>Download the ZIP, then upload it in WordPress under Plugins, Add New Plugin, Upload Plugin.</p>
+          <a className="button" href={DOWNLOAD}>Download free</a>
+        </section>
+      </main>
+
+      <footer className="foot">
+        <p>Created by <a href="https://www.genioussonu.me">SK Sahinur Islam</a>. A <a href="https://www.wefik.in">Wefik</a> product.</p>
+        <nav aria-label="Project">
+          <a href={`${REPO}/releases`}>Releases</a>
+          <a href={`${REPO}/issues`}>Report a problem</a>
+          <a href={`${REPO}/security/policy`}>Security</a>
+        </nav>
+      </footer>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+    </>
   );
 }

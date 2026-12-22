@@ -13,15 +13,17 @@
 
 Mimic Manager lets WordPress administrators manage files without the usual risk. Editing is locked behind a password, deleted files go to a trash, every overwrite is backed up, and a PHP change that breaks the site is undone automatically. It also converts images to WebP, trims front-end bloat, fills SEO gaps and rebuilds pages as blocks.
 
+**[Try it in your browser](https://mimic-manager.vercel.app/#demo)**, with nothing to install.
+
 ![The file manager](connectors/wordpress/.wordpress-org/screenshot-1.png)
 
 ## What is in this repository
 
 | Part | State | What it is |
 |---|---|---|
-| [`connectors/wordpress`](connectors/wordpress) | **1.1.0, stable** | The WordPress plugin. Works on its own, on your server, with no account. |
+| [`connectors/wordpress`](connectors/wordpress) | **1.1.1, stable** | The WordPress plugin. Works on its own, on your server, with no account. |
 | [`apps/api`](apps/api), [`apps/worker`](apps/worker) | Preview | NestJS API and image worker. Sites and jobs are kept in memory and are lost on restart. |
-| [`apps/pwa`](apps/pwa) | Prototype | Web dashboard. The Speed and UI Replicator pages show sample data with simulated actions. |
+| [`apps/pwa`](apps/pwa) | Live | The website at [mimic-manager.vercel.app](https://mimic-manager.vercel.app), with a live demo of the plugin. The unpublished dashboard prototype is in `src/dashboard`. |
 | [`packages`](packages) | Preview | Shared TypeScript libraries: SSRF guard, HMAC signing, block compiler, design tokens. |
 
 The plugin does not use the API or the dashboard. See [ADR-0017](docs/architecture/adr/0017-plugin-1-0-local-only-scope.md) for why.

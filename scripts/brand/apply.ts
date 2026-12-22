@@ -102,10 +102,8 @@ console.log(`[brand:apply] Generated: connectors/wordpress/readme.txt`);
 const manifestPath = path.join(ROOT_DIR, 'apps/pwa/public/manifest.json');
 if (fs.existsSync(manifestPath)) {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
-  manifest.name = `${brand.product.name} Command Center`;
+  manifest.name = brand.product.name;
   manifest.short_name = brand.product.shortName;
-  manifest.description = brand.product.description;
-  manifest.theme_color = brand.visual.accent;
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf-8');
   console.log(`[brand:apply] Updated: apps/pwa/public/manifest.json`);
 }

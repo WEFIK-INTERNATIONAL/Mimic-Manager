@@ -17,7 +17,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 		$expires = time() + 3600;
 		$token   = \WP_Session_Tokens::get_instance( 1 )->create( $expires );
 		$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( 1, $expires, 'logged_in', $token );
-		$_COOKIE[ AUTH_COOKIE ]      = wp_generate_auth_cookie( 1, $expires, 'auth', $token );
+		// No AUTH_COOKIE: browsers do not send it to the REST API either.
 		wp_set_current_user( 0 );
 		wp_set_current_user( 1 );
 		delete_site_transient( 'mimic_manager_fail_1' );

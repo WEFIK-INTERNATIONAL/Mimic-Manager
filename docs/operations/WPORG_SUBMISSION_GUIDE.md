@@ -2,7 +2,7 @@
 
 **Status:** READY TO SUBMIT. The plugin has not been submitted yet.
 **Last-reviewed:** 2026-12-22
-**Applies-to-version:** 1.1.0
+**Applies-to-version:** 1.1.1
 
 ## Before you submit
 
@@ -21,7 +21,7 @@ The slug `mimic-manager` was free on 2026-12-22.
 
 ## After approval
 
-You receive a Subversion repository. Put the unpacked ZIP in `trunk/` and in `tags/1.1.0/`, and the contents of `connectors/wordpress/.wordpress-org/` in `assets/`.
+You receive a Subversion repository. Put the unpacked ZIP in `trunk/` and in `tags/1.1.1/`, and the contents of `connectors/wordpress/.wordpress-org/` in `assets/`.
 
 ## Answers reviewers may need
 

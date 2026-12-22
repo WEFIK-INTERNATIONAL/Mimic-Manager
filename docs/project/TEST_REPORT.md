@@ -215,3 +215,16 @@ Also run: `pnpm test` (11 of 11 tasks), `e2e/roundtrip.test.ts`, WordPress codin
 | WordPress 6.4.1, PHP 8.0 | php, files, site | OK (35 tests, 418 assertions); all 16 browser steps passed |
 
 The small-screen group passed on WordPress 7.2 on the build just before the version change. Text colours were measured at 4.7:1 or better against their backgrounds.
+
+---
+
+## Run: 2026-12-22: plugin 1.1.1 and the website
+
+A new browser step breaks a theme file on purpose, once for the public site and once for wp-admin only. It failed on the published 1.1.0 and passes on 1.1.1.
+
+| What | Result |
+|---|---|
+| Plugin ZIP, WordPress 7.2, PHP 8.3: files, check | All 12 browser steps passed; Plugin Check found no errors |
+| Plugin ZIP, WordPress 6.4.1, PHP 8.0: files | All 12 browser steps passed |
+| Plugin ZIP, WordPress 7.2 multisite: php | OK (35 tests, 425 assertions) |
+| Website, `e2e/site.e2e.mjs` | Page, redirects, live demo and small screens passed |

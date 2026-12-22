@@ -234,6 +234,40 @@ await step( 'files: right-click menu, trash, undo, trash tab', async () => {
 	await button( 'Files' ).click();
 } );
 
+await step( 'files: a change that crashes the site is undone', async () => {
+	await page.locator( '.mm-tree' ).getByRole( 'button', { name: 'themes', exact: true } ).click();
+	const theme = await page.evaluate( async () => ( await window.wp.apiFetch( { path: '/wp/v2/themes?status=active' } ) )[ 0 ].stylesheet );
+	await row( theme ).locator( '.mm-name' ).click();
+	await row( 'functions.php' ).locator( '.mm-name' ).click();
+	const editor = page.getByRole( 'dialog' ).first();
+	const code = editor.locator( '.CodeMirror' );
+	const append = ( text ) => code.evaluate( ( el, extra ) => el.CodeMirror.setValue( el.CodeMirror.getValue().trimEnd() + '\n' + extra + '\n' ), text );
+	await code.waitFor();
+	const original = await code.evaluate( ( el ) => el.CodeMirror.getValue() );
+	await append( '// harmless' );
+	await button( 'Save', editor ).click();
+	await editor.getByText( 'Your site was loaded afterwards and still works.' ).waitFor( { timeout: 20000 } );
+	// One error on the public site, one only in wp-admin.
+	for ( const bad of [ 'mm_missing_function();', "add_action( 'admin_init', 'mm_missing_function' );" ] ) {
+		await append( bad );
+		expected++;
+		await button( 'Save', editor ).click();
+		await editor.getByText( 'This change caused a fatal error, so it was undone' ).waitFor( { timeout: 20000 } );
+		await shot( 'undone' );
+		assert.equal( ( await context.request.get( base + '/' ) ).status(), 200 );
+		assert.equal( ( await context.request.get( base + '/wp-admin/' ) ).status(), 200 );
+		await editor.locator( '.components-notice' ).getByRole( 'button' ).click();
+		await code.evaluate( ( el, text ) => el.CodeMirror.setValue( text ), original + '// harmless\n' );
+	}
+	await code.evaluate( ( el, text ) => el.CodeMirror.setValue( text ), original );
+	await button( 'Save', editor ).click();
+	await editor.getByText( 'still works' ).waitFor( { timeout: 20000 } );
+	await button( 'Close', editor ).first().click();
+	await page.locator( '.mm-crumbs' ).getByRole( 'button', { name: 'wp-content' } ).click();
+	await row( stamp ).locator( '.mm-name' ).click();
+	await row( 'pack.zip' ).waitFor();
+} );
+
 await step( 'files: thumbnails, pins and shortcuts', async () => {
 	fs.copyFileSync( new URL( '../apps/pwa/public/icon-192.png', import.meta.url ), path.join( work, 'logo.png' ) );
 	await page.locator( 'input[type=file]' ).setInputFiles( path.join( work, 'logo.png' ) );

@@ -20,7 +20,7 @@ export class HealthController {
       status: 'ok',
       service: 'mimic-manager-api',
       timestamp: Math.floor(Date.now() / 1000),
-      version: '1.1.0',
+      version: '1.1.1',
       uptime: process.uptime(),
       memory: {
         rssMb: Math.round(process.memoryUsage().rss / 1024 / 1024),

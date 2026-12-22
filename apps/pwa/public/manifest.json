@@ -1,60 +1,22 @@
 {
-  "name": "Mimic Manager Command Center",
+  "name": "Mimic Manager",
   "short_name": "Mimic",
-  "description": "Free and Secure platform for image optimization, PageSpeed and SEO fixes, UI section replication, and visual file management, with a WordPress connector and a PWA command center.",
+  "description": "A WordPress file manager that keeps your site safe.",
   "start_url": "/",
-  "display": "standalone",
-  "background_color": "#0A0C10",
-  "theme_color": "#7C6CFF",
+  "display": "browser",
+  "background_color": "#f6f7fa",
+  "theme_color": "#f6f7fa",
   "orientation": "any",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
-    },
-    {
-      "src": "/icons/icon-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
-  ],
-  "shortcuts": [
-    {
-      "name": "Optimize Images",
-      "url": "/media?action=upload",
-      "description": "Directly open media optimizer dropzone"
-    },
-    {
-      "name": "Run Speed Audit",
-      "url": "/speed?action=audit",
-      "description": "Trigger instant mobile Lighthouse audit"
-    },
-    {
-      "name": "Review Alt-Text",
-      "url": "/media/alt-text",
-      "description": "Open accessibility alt-text review queue"
-    }
-  ],
-  "share_target": {
-    "action": "/media/share-target",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "files": [
-        {
-          "name": "images",
-          "accept": [
-            "image/*"
-          ]
-        }
-      ]
-    }
-  }
+  ]
 }

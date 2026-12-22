@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<ruleset name="Mimic Manager">
+  <file>.</file>
+  <arg name="extensions" value="php"/>
+  <arg name="parallel" value="8"/>
+  <arg value="ps"/>
+  <exclude-pattern>*/vendor/*</exclude-pattern>
+  <exclude-pattern>*/tests/*</exclude-pattern>
+  <exclude-pattern>includes/Brand.php</exclude-pattern>
+  <config name="minimum_wp_version" value="6.4"/>
+  <config name="testVersion" value="8.0-"/>
+  <rule ref="WordPress">
+    <!-- PSR-4 file names, short arrays and natural comparisons are deliberate. -->
+    <exclude name="WordPress.Files.FileName"/>
+    <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+    <exclude name="WordPress.PHP.YodaConditions"/>
+    <exclude name="Universal.Operators.DisallowShortTernary"/>
+    <exclude name="Squiz.Commenting.FunctionCommentThrowTag"/>
+    <exclude name="Universal.NamingConventions.NoReservedKeywordParameterNames"/>
+  </rule>
+  <rule ref="WordPress.WP.I18n"><properties><property name="text_domain" type="array"><element value="mimic-manager"/></property></properties></rule>
+  <rule ref="PHPCompatibilityWP"/>
+</ruleset>

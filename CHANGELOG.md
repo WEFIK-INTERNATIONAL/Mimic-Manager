@@ -6,6 +6,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.0] - 2026-12-22
+
+First stable release of the WordPress plugin. The plugin was audited and rebuilt; see [the audit](docs/project/AUDIT_1_0_0.md).
+
+### Security
+
+- Every file change now needs a password unlock, checked on the server, for one user and one login session, for 15 minutes. In rc.1 most changes worked while "read-only".
+- Restoring a backup could copy any file on the server, including `wp-config.php`. Fixed.
+- Protected files cannot be read, created, renamed, copied, zipped or downloaded.
+- Trash and backups moved to a folder with a random name and deny rules. Data from rc.1 is moved there.
+- URL imports connect only to the public address that was checked, on every redirect.
+- On multisite, only network administrators can use the file manager.
+
+### Added
+
+- File manager: uploads in pieces, move, copy, paste, trash with restore, backups with comparison, search in names and contents, folder downloads, activity list, keyboard shortcuts.
+- Automatic undo when a change to active PHP code causes a fatal error.
+- Images: WebP for every thumbnail size, bulk conversion with progress, alt text editor.
+- Speed, SEO and UI Replicator screens that do what they say.
+- Translation template, WordPress 7.2 and PHP 8.5 support, tests that run inside a real WordPress.
+
+### Changed
+
+- Interface rebuilt with WordPress components. Each screen is a normal admin page.
+- Requires WordPress 6.4 (was 6.0).
+
+### Fixed
+
+- Front-end images pointed to AVIF and WebP files that did not exist.
+- `photo.jpg` and `photo.png` overwrote each other's WebP copy.
+- "Restore original", image quality, Copy, Cut and Upload had no effect.
+
+### Removed
+
+- Pairing with an external backend, which had no function.
+- The separate GitHub ZIP and its updater, which could not be turned on.
+
 ## [1.0.0-rc.1] - 2026-10-30
 
 ### Fixed & Enhanced (Addendum L - PLUGIN-REPAIR Pass)

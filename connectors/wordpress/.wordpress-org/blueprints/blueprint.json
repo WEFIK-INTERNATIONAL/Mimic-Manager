@@ -2,9 +2,10 @@
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
   "landingPage": "/wp-admin/admin.php?page=mimic-manager",
   "preferredVersions": {
-    "php": "8.2",
-    "wp": "6.7"
+    "php": "8.3",
+    "wp": "latest"
   },
+  "login": true,
   "steps": [
     {
       "step": "installPlugin",

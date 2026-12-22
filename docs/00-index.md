@@ -7,6 +7,8 @@
 
 ---
 
+> **Plugin 1.0.0:** start with the [audit](project/AUDIT_1_0_0.md), [ADR-0017](architecture/adr/0017-plugin-1-0-local-only-scope.md), [ADR-0018](architecture/adr/0018-file-manager-safety-model.md), [testing](engineering/TESTING.md) and [known gaps](project/KNOWN_GAPS.md).
+
 ## 1. Documentation Structure & Map
 
 ```

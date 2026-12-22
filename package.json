@@ -1,6 +1,6 @@
 {
   "name": "mimic-manager-monorepo",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Unified open-source site optimization platform",
@@ -16,7 +16,7 @@
     "lint": "turbo run lint",
     "test": "turbo run test",
     "test:contrast": "pnpm --filter @mimic-manager/ui check-contrast",
-    "test:php": "cd connectors/wordpress && vendor/bin/phpunit",
+    "test:php": "scripts/plugin/test.sh php",
     "brand:apply": "node scripts/brand/apply.ts",
     "brand:check": "node scripts/brand/check.ts",
     "brand:rename": "node scripts/brand/rename.ts",
@@ -28,14 +28,16 @@
     "plugin:assets": "tsx scripts/plugin/generate-assets.ts",
     "plugin:build": "tsx scripts/plugin/build.ts",
     "plugin:verify-zip": "tsx scripts/plugin/verify-zip.ts",
-    "plugin:scan-updater": "tsx scripts/plugin/scan-updater.ts",
     "render:plan": "tsx scripts/render/reconcile.ts plan",
     "render:apply": "tsx scripts/render/reconcile.ts apply",
     "render:drift": "tsx scripts/render/reconcile.ts drift",
     "render:verify": "tsx scripts/render/reconcile.ts verify",
     "render:api": "tsx scripts/deploy/render-api.ts",
     "test:coverage": "turbo run test:coverage",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "clean": "turbo run clean && rm -rf node_modules",
+    "test:plugin": "scripts/plugin/test.sh",
+    "lint:php": "cd connectors/wordpress && vendor/bin/phpcs",
+    "plugin:pot": "wp i18n make-pot connectors/wordpress connectors/wordpress/languages/mimic-manager.pot --slug=mimic-manager --exclude=vendor,tests"
   },
   "devDependencies": {
     "@types/node": "^22.13.9",

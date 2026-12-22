@@ -185,3 +185,20 @@ OK (39 tests, 119 assertions)
  Test Files  2 passed (2)
       Tests  9 passed (9)
 ```
+
+---
+
+## Run: 2026-12-22: plugin 1.0.0, built ZIP
+
+`dist/mimic-manager.zip` was unpacked and tested with `scripts/plugin/test.sh`.
+
+| Environment | Groups | Result |
+|---|---|---|
+| WordPress 7.2, PHP 8.3 | php | OK (34 tests, 384 assertions) |
+| WordPress 7.2, PHP 8.3 | files, site | All 14 browser steps passed, no console errors |
+| WordPress 7.2, PHP 8.3 | check (Plugin Check) | No errors found |
+| WordPress 7.2, PHP 8.3, multisite | php | OK (34 tests, 391 assertions) |
+| WordPress 6.4.1, PHP 8.0 | php, files, site, mobile | OK (34 tests, 384 assertions); all 15 browser steps passed |
+| WordPress 7.2, PHP 8.5 | php | OK (34 tests, 384 assertions) |
+
+Also run: `pnpm test` (11 of 11 tasks), `e2e/roundtrip.test.ts`, WordPress coding standards with PHP 8.0+ compatibility (no findings), and the manual checks named in `docs/product/PLUGIN_FEATURE_MATRIX.md`.

@@ -1,5 +1,7 @@
 # ADR-0011: Shadow DOM Portal Component Primitives
 
+> **Superseded for the plugin by 1.0.0 (2026-12-22).** See [ADR-0017](0017-plugin-1-0-local-only-scope.md) and [ADR-0018](0018-file-manager-safety-model.md). Kept as history.
+
 - **Status:** APPROVED
 - **Date:** 2026-10-29
 - **Context:** Component overlay primitives (Dialog, Sheet, Popover, Tooltip, Dropdown Menu) commonly default to mounting portals into `document.body`. In WordPress wp-admin, appending overlays directly to `document.body` causes them to escape the isolated Shadow DOM scope, exposing them to hostile admin styles, broken theme variables, and global z-index collisions.

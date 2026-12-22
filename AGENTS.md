@@ -31,11 +31,12 @@ PLAN → RED-TEAM REVIEW (Hostile Personas) → REVISE → GATE-APPROVE → BUIL
 |---|---|
 | **Install Dependencies** | `pnpm install` |
 | **Run All Tests** | `pnpm test` (or `pnpm vitest run`) |
-| **Run PHPUnit Tests** | `cd connectors/wordpress && ./vendor/bin/phpunit tests/` |
+| **Test the Plugin (real WordPress in Docker)** | `scripts/plugin/test.sh [php\|files\|site\|mobile\|check\|all]` |
+| **PHP Coding Standards** | `pnpm lint:php` |
 | **Build Entire Monorepo** | `pnpm build` |
 | **Run E2E Tests** | `pnpm vitest run e2e/roundtrip.test.ts` |
 | **Start Dev Mode** | `pnpm dev` |
-| **Verify Full Workspace** | `pnpm test && cd connectors/wordpress && ./vendor/bin/phpunit tests/` |
+| **Verify Full Workspace** | `pnpm test && pnpm test:plugin` |
 | **Check Process / Port** | `ss -tuln | grep -E ':(3000|6379|27017)'` |
 
 ---
@@ -46,13 +47,12 @@ PLAN → RED-TEAM REVIEW (Hostile Personas) → REVISE → GATE-APPROVE → BUIL
 /apps/api            NestJS 12 (Fastify 5) REST API + OpenAPI 3.1
 /apps/worker         BullMQ processors + Sharp 0.35 + Playwright
 /apps/pwa            Next.js 16 (React 19) PWA Command Center
-/apps/wp-ui          React bundle for wp-admin mounted in Shadow DOM
 /packages/types      Shared TS types, Zod schemas, HMAC signer, error codes
 /packages/ssrf-guard Hardened DNS pinning fetcher & IP validator (76+ bypass tests)
 /packages/fixes      Tiered Fix Registry contract definitions
 /packages/ir         UI Replicator Intermediate Representation & adapters
 /packages/ui         Design system tokens & Radix/Tailwind components
-/connectors/wordpress PHP plugin (GPL-2.0+, Action Scheduler, local GD fallback)
+/connectors/wordpress WordPress plugin (GPL-2.0+, standalone, no build step; see ADR-0017)
 /infra/docker        Docker Compose definitions (Mongo 7, Redis 7, MinIO)
 /docs/               Formal documentation suite (product, architecture, security, design, ops, engineering)
 /e2e/                Cross-system integration tests
@@ -105,6 +105,9 @@ Record every architectural decision in `docs/architecture/adr/NNNN-title.md` and
 4. **Vitest Decorator Metadata:** Vitest's default esbuild bundler does not emit `design:paramtypes`. Always use explicit `@Inject(ServiceName)` on constructor parameters in NestJS providers/controllers/guards so tests run seamlessly in both Vitest and Nest CLI.
 5. **Cross-Language HMAC Linebreaks:** Canonical string must strictly use `\n` without Windows `\r\n`, and body must be hashed as raw UTF-8 / binary bytes before signing.
 
+6. **WordPress admin functions in REST:** Files in `wp-admin/includes` are not loaded in REST requests. Tests must not load them either, or they hide the resulting fatal errors.
+7. **Nested dialogs:** WordPress closes a dialog when another opens beside it. Prompts are drawn inside the open dialog by `Layer` in `assets/js/common.js`.
+
 ---
 
 ## 9. Context Recovery (If Context is Lost)
@@ -115,6 +118,6 @@ Record every architectural decision in `docs/architecture/adr/NNNN-title.md` and
 4. Read the last entry in `docs/project/TEST_REPORT.md`.
 5. Run workspace verification:
    ```bash
-   pnpm test && cd connectors/wordpress && ./vendor/bin/phpunit tests/
+   pnpm test && pnpm test:plugin
    ```
 6. Continue with the current active task.

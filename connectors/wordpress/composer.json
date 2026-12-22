@@ -1,6 +1,6 @@
 {
   "name": "wefik/mimic-manager",
-  "description": "Free and Secure platform for image optimization, PageSpeed and SEO fixes, UI section replication, and visual file management, with a WordPress connector and a PWA command center.",
+  "description": "A file manager for WordPress built to keep your site safe, with WebP, speed and SEO tools.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
   "authors": [
@@ -14,24 +14,18 @@
     "php": ">=8.0"
   },
   "require-dev": {
-    "php-stubs/wordpress-stubs": "^6.7",
-    "phpunit/phpunit": "^10.0"
-  },
-  "autoload": {
-    "psr-4": {
-      "Wefik\\MimicManager\\": "src/",
-      "Wefik\\MimicManager\\Includes\\": "includes/"
-    }
-  },
-  "autoload-dev": {
-    "psr-4": {
-      "Wefik\\MimicManager\\Tests\\": "tests/"
-    }
+    "phpunit/phpunit": "^9.6",
+    "wp-coding-standards/wpcs": "^3.1",
+    "phpcompatibility/phpcompatibility-wp": "^2.1"
   },
   "config": {
     "sort-packages": true,
-    "allow-plugins": {}
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "platform": {
+      "php": "8.0"
+    }
   },
-  "homepage": "https://www.wefik.in",
-  "version": "1.0.0-rc.1"
+  "version": "1.0.0"
 }

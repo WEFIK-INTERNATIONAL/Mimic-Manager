@@ -16,3 +16,4 @@ wp-content/
 *.tsbuildinfo
 tmp/
 .phpunit.cache/
+build-under-test/

@@ -1,5 +1,7 @@
 # ADR-0007: Full-Bleed CSS Breakout with Scoped Body Class and Notice Tray
 
+> **Superseded for the plugin by 1.0.0 (2026-12-22).** See [ADR-0017](0017-plugin-1-0-local-only-scope.md) and [ADR-0018](0018-file-manager-safety-model.md). Kept as history.
+
 - **Status:** APPROVED
 - **Date:** 2026-10-29
 - **Context:** Standard WordPress admin layout forces 20px padding and margins around `#wpcontent`, `#wpbody-content`, and `.wrap`, and renders a fixed `#wpfooter`. For data-intensive tooling such as a 3-pane File Manager and real-time Core Web Vitals diff visualizer, this creates cramped viewports, wasted horizontal space, and awkward double scrollbars. Furthermore, third-party plugin notices frequently inject intrusive banner messages into the top of the admin content area.

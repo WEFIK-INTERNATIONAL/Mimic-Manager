@@ -1,5 +1,7 @@
 # Mimic Manager (Mimic Manager) — Final Handoff Document
 
+> **Superseded for the plugin by 1.0.0 (2026-12-22).** See [ADR-0017](../architecture/adr/0017-plugin-1-0-local-only-scope.md) and [ADR-0018](../architecture/adr/0018-file-manager-safety-model.md). Kept as history.
+
 **Status:** COMPLETE (Phases P-1 through P8 Verified)  
 **Date:** 2026-10-29  
 **Version:** `v1.0.0-rc.1`  

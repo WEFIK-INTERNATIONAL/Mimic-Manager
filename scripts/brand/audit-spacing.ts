@@ -52,7 +52,6 @@ export function scanCodebaseForArbitraryValues(proofContent?: string): SpacingVi
   // Scan connectors/wordpress/assets/css/admin.css
   const targetFiles = [
     path.join(ROOT_DIR, 'connectors/wordpress/assets/css/admin.css'),
-    path.join(ROOT_DIR, 'connectors/wordpress/views/shell.php'),
   ];
 
   for (const file of targetFiles) {

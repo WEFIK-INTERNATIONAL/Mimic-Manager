@@ -19,6 +19,7 @@ export function syncAllVersions(): string {
     const brand = JSON.parse(fs.readFileSync(brandPath, 'utf-8'));
     if (brand.product.version !== version) {
       brand.product.version = version;
+      brand.identifiers.userAgent = brand.identifiers.userAgent.replace(/\/\S+/, `/${version}`);
       fs.writeFileSync(brandPath, JSON.stringify(brand, null, 2) + '\n', 'utf-8');
       console.log(`  [✓] Updated brand.config.json -> ${version}`);
     }
@@ -74,8 +75,7 @@ export function syncAllVersions(): string {
   const brandPhpPath = path.join(ROOT_DIR, 'connectors/wordpress/includes/Brand.php');
   if (fs.existsSync(brandPhpPath)) {
     let brandPhp = fs.readFileSync(brandPhpPath, 'utf-8');
-    brandPhp = brandPhp.replace(/public const VERSION = '[^']+';/, `public const VERSION = '${version}';`);
-    brandPhp = brandPhp.replace(/public const USER_AGENT = 'MimicManager\/[^' ]+/, `public const USER_AGENT = 'MimicManager/${version}`);
+    brandPhp = brandPhp.replace(/(public const VERSION\s+= )'[^']+';/, `$1'${version}';`);
     fs.writeFileSync(brandPhpPath, brandPhp, 'utf-8');
     console.log(`  [✓] Updated Brand.php -> ${version}`);
   }

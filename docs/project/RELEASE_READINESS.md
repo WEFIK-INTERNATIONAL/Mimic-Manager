@@ -1,5 +1,7 @@
 # Mimic Manager Release Readiness Assessment (v1.0.0-rc.1)
 
+> **Superseded for the plugin by 1.0.0 (2026-12-22).** See [ADR-0017](../architecture/adr/0017-plugin-1-0-local-only-scope.md) and [ADR-0018](../architecture/adr/0018-file-manager-safety-model.md). Kept as history.
+
 **Date:** 2026-10-29  
 **Version:** v1.0.0-rc.1  
 **Status:** RELEASE CANDIDATE APPROVED (GO)  

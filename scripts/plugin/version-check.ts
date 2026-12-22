@@ -73,7 +73,7 @@ async function main() {
   const brandPhpPath = path.join(ROOT_DIR, 'connectors/wordpress/includes/Brand.php');
   if (fs.existsSync(brandPhpPath)) {
     const content = fs.readFileSync(brandPhpPath, 'utf-8');
-    const match = content.match(/public const VERSION = '([^']+)';/);
+    const match = content.match(/public const VERSION\s+= '([^']+)';/);
     if (!match || match[1] !== authoritativeVersion) {
       errors.push(`Brand.php constant: expected ${authoritativeVersion}, got ${match ? match[1] : 'null'}`);
     }
@@ -90,14 +90,6 @@ async function main() {
   }
 
   // 7. Inspect built artifacts if present in dist/
-  const distManifestPath = path.join(ROOT_DIR, 'dist/dist-manifest.json');
-  if (fs.existsSync(distManifestPath)) {
-    const manifest = JSON.parse(fs.readFileSync(distManifestPath, 'utf-8'));
-    if (manifest.version !== authoritativeVersion) {
-      errors.push(`dist/dist-manifest.json: expected ${authoritativeVersion}, got ${manifest.version}`);
-    }
-  }
-
   const zipPath = path.join(ROOT_DIR, 'dist/mimic-manager.zip');
   if (fs.existsSync(zipPath)) {
     try {

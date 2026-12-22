@@ -4,6 +4,29 @@ All items listed here are intentional architectural boundaries, out-of-scope fea
 
 ---
 
+## 0. Status on 2026-12-22 (plugin 1.0.0)
+
+This section replaces anything below that contradicts it.
+
+**Plugin**
+
+- Folders cannot be dropped into the file manager to upload them. They have to be zipped first.
+- On servers that ignore `.htaccess` and `web.config`, such as nginx, trash and backups are kept private only by their random folder name.
+- The crash guard needs the server to be able to request its own pages. Where it cannot, saves are reported as unverified.
+- The crash guard checks the front page and the dashboard. An error that appears only on another page is not noticed.
+- All in One SEO and The SEO Framework keep data in their own format, so the SEO screen points there instead of editing it.
+- UI Replicator reads HTML as sent by the server. Pages built in the browser by JavaScript have to be pasted. Colours and fonts are not copied.
+- Tested with Apache only. Not tested on nginx, LiteSpeed, IIS or Windows.
+- No formal accessibility audit has been done. Keyboard use and accessible names are covered by the browser tests.
+
+**API and dashboard**
+
+- Sites, pairing sessions and jobs are kept in memory and are lost on restart.
+- The dashboard's Speed and UI Replicator pages show sample data, and their actions are simulated with timers. `TODO(stub)`
+- Nothing in the plugin connects to them.
+
+---
+
 ## 1. Intentional Architectural Scope Exclusions
 
 | Area | Feature | Status | Rationale / Alternative Provided |

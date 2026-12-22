@@ -302,3 +302,12 @@
 
 
 
+
+---
+
+### GATE APPROVAL: Plugin 1.0.0 (audit and rebuild)
+- **Status:** APPROVED: plugin-1.0.0 2026-12-22 (under the owner's written full-ownership request of the same date)
+- **Decisions & Records:**
+  - `docs/project/AUDIT_1_0_0.md`: 35 findings against 1.0.0-rc.1
+  - `ADR-0017: WordPress plugin 1.0 is local-only and uses the native admin UI`
+  - `ADR-0018: File manager safety model`

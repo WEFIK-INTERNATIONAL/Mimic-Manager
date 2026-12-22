@@ -1,5 +1,7 @@
 # WordPress.org Plugin Directory Compliance & Guidelines Map
 
+> **Superseded for the plugin by 1.0.0 (2026-12-22).** See [ADR-0017](../architecture/adr/0017-plugin-1-0-local-only-scope.md) and [ADR-0018](../architecture/adr/0018-file-manager-safety-model.md). Kept as history.
+
 **Status:** APPROVED FOR SUBMISSION  
 **Target Plugin:** Mimic Manager (`connectors/wordpress`)  
 **Specification:** WordPress.org Detailed Plugin Guidelines & Review Requirements  

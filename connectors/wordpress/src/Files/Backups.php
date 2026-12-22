@@ -1,0 +1,109 @@
+<?php
+/**
+ * Automatic backups of overwritten files.
+ *
+ * @package MimicManager
+ */
+
+declare( strict_types=1 );
+
+namespace Wefik\MimicManager\Files;
+
+use Wefik\MimicManager\Settings;
+use Wefik\MimicManager\Support\Problem;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Keeps the last versions of each file, one folder per path.
+ */
+final class Backups {
+
+	/**
+	 * Saves a copy of a file before it changes.
+	 *
+	 * @param string $path Absolute path.
+	 * @return string Backup id.
+	 * @throws Problem When the copy fails, so the caller stops before changing anything.
+	 */
+	public static function create( string $path ): string {
+		$folder = self::folder( $path, true );
+		$last   = (int) ( self::ids( $folder )[0] ?? 0 );
+		$id     = (string) max( (int) ( microtime( true ) * 1000 ), $last + 1 );
+		Disk::copy( $path, "$folder/$id" );
+		foreach ( array_slice( self::ids( $folder ), (int) Settings::get( 'backups_per_file' ) ) as $old ) {
+			Disk::delete( "$folder/$old" );
+		}
+		return $id;
+	}
+
+	/**
+	 * Versions of a file, newest first.
+	 *
+	 * @param string $path Absolute path.
+	 * @return array<int, array{id: string, time: int, size: int}>
+	 */
+	public static function all( string $path ): array {
+		$folder = self::folder( $path );
+		return array_map(
+			static fn( string $id ): array => [
+				'id'   => $id,
+				'time' => intdiv( (int) $id, 1000 ),
+				'size' => (int) filesize( "$folder/$id" ),
+			],
+			self::ids( $folder )
+		);
+	}
+
+	/**
+	 * Absolute path of one version.
+	 *
+	 * @param string $path Absolute path of the original.
+	 * @param string $id   Backup id.
+	 * @throws Problem When there is no such version.
+	 */
+	public static function locate( string $path, string $id ): string {
+		$file = self::folder( $path ) . '/' . $id;
+		if ( ! ctype_digit( $id ) || ! is_file( $file ) ) {
+			throw new Problem( esc_html__( 'That backup no longer exists.', 'mimic-manager' ), 404 );
+		}
+		return $file;
+	}
+
+	/**
+	 * Keeps the history attached when a file is renamed or moved.
+	 *
+	 * @param string $from Old absolute path.
+	 * @param string $to   New absolute path.
+	 */
+	public static function follow( string $from, string $to ): void {
+		$old = self::folder( $from );
+		$new = self::folder( $to );
+		if ( is_dir( $old ) && ! file_exists( $new ) ) {
+			Disk::move( $old, $new );
+		}
+	}
+
+	/**
+	 * Folder that holds the versions of a file.
+	 *
+	 * @param string $path   Absolute path.
+	 * @param bool   $create Whether to create it.
+	 */
+	private static function folder( string $path, bool $create = false ): string {
+		$name = 'backups/' . sha1( Paths::relative( $path ) );
+		return $create ? Storage::folder( $name ) : Storage::path() . '/' . $name;
+	}
+
+	/**
+	 * Backup ids in a folder, newest first.
+	 *
+	 * @param string $folder Absolute folder.
+	 * @return string[]
+	 */
+	private static function ids( string $folder ): array {
+		$ids = is_dir( $folder ) ? array_filter( Disk::children( $folder ), 'ctype_digit' ) : [];
+		rsort( $ids, SORT_NUMERIC );
+		return $ids;
+	}
+}

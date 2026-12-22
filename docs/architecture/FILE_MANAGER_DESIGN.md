@@ -1,5 +1,7 @@
 # Mimic Manager Visual File Manager Design Specification
 
+> **Superseded for the plugin by 1.0.0 (2026-12-22).** See [ADR-0017](adr/0017-plugin-1-0-local-only-scope.md) and [ADR-0018](adr/0018-file-manager-safety-model.md). Kept as history.
+
 **Status:** ACTIVE  
 **Owner-persona:** Lead Security Architect & Systems Engineer  
 **Last-reviewed:** 2026-10-29  

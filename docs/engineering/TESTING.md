@@ -1,51 +1,41 @@
-# Mimic Manager Testing Strategy & Test Execution Guide
+# Testing
 
-**Status:** ACTIVE  
-**Owner-persona:** QA Lead & Test Automation Architect  
-**Last-reviewed:** 2026-10-29  
-**Applies-to-version:** v1  
-**Related-docs:** [DEVELOPMENT.md](file:///home/dayshift/Pictures/Mimic%20Manager/docs/engineering/DEVELOPMENT.md), [CI_CD.md](file:///home/dayshift/Pictures/Mimic%20Manager/docs/engineering/CI_CD.md), [DEFINITION_OF_DONE.md](file:///home/dayshift/Pictures/Mimic%20Manager/docs/engineering/DEFINITION_OF_DONE.md)
+**Status:** ACTIVE
+**Last-reviewed:** 2026-12-22
+**Applies-to-version:** 1.0.0
 
----
+## WordPress plugin
 
-## 1. Testing Pyramid & Test Types
-
-Mimic Manager enforces a multi-tier testing pyramid:
-1. **Unit & Mathematical Precision Tests:**
-   - Cryptographic HMAC vector validation across TypeScript and PHP (`hmac-vectors.json`).
-   - Programmatic contrast checker (`pnpm test:contrast`) verifying WCAG 2.2 AA token ratios.
-   - SSRF Guard 76 attack vector corpus (`packages/ssrf-guard/test/ssrf.test.ts`).
-2. **Integration Tests:**
-   - NestJS Fastify API Gateway with mock and live Redis/Mongo instances.
-   - Sharp worker decompression bomb and WebP/AVIF generation checks.
-   - PHPUnit testing of WordPress connector hooks and `HmacSigner.php`.
-3. **End-to-End (E2E) & Contract Tests:**
-   - Full signed roundtrip test (`e2e/roundtrip.test.ts`): site pairing -> image enqueue -> worker processing -> signed webhook reception.
-   - Playwright headless audits and visual diff regression checks.
-
----
-
-## 2. Test Execution Commands
+Plugin tests run inside a real, disposable WordPress. The rc.1 suite used mocks and passed while most features were broken.
 
 ```bash
-# Run all TypeScript unit & integration tests
-pnpm test
-
-# Run contrast audit on design tokens
-pnpm --filter @mimic-manager/ui test:contrast
-
-# Run PHPUnit test suite for WordPress connector
-pnpm test:php
-
-# Run end-to-end integration test suite
-pnpm test:e2e
+scripts/plugin/test.sh [php|files|site|mobile|check|all]
 ```
 
----
+| Group | What it does |
+|---|---|
+| `php` | PHPUnit through the REST server, permission checks included (`connectors/wordpress/tests`) |
+| `files`, `site`, `mobile` | Clicks through every screen in Chrome and fails on any console error (`e2e/plugin.e2e.mjs`) |
+| `check` | Official Plugin Check; fails on errors |
 
-## 3. Review Log
+Every run also fails when WordPress logs an unexpected PHP warning, notice or deprecation.
 
-| Reviewer Persona | Verdict | Findings & Mitigations |
-| :--- | :--- | :--- |
-| **QA Automation Architect** | APPROVED | Confirmed cross-language HMAC test vectors guarantee complete compatibility between Node.js and PHP. |
-| **Security Auditor** | APPROVED | Validated 76-vector SSRF test suite prevents regression on obscure IP encoding evasions. |
+| Variable | Use |
+|---|---|
+| `WP_IMAGE=wordpress:6.4-php8.0-apache` | Another WordPress or PHP version |
+| `MULTISITE=1` | A network install |
+| `PLUGIN=path/to/unpacked/mimic-manager` | Test a built ZIP instead of the source |
+| `SHOTS=folder` | Save screenshots |
+| `KEEP=1` | Leave the containers running |
+
+Groups do not depend on each other, so they can run at the same time.
+
+PHPUnit refuses to start unless `MIMIC_ENV=test` is set, because the tests change the site they run on.
+
+## Everything else
+
+```bash
+pnpm test                                  # API, worker, shared packages
+pnpm vitest run e2e/roundtrip.test.ts      # signed API to worker round trip
+pnpm test:contrast                         # design token contrast
+```

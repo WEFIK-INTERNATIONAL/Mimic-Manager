@@ -23,9 +23,7 @@ jobs:
           node-version: 22
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.16.1
+        uses: pnpm/action-setup@v4 # Version comes from packageManager in package.json
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -56,17 +54,19 @@ jobs:
       - name: Run Full TypeScript Test Suite & Typecheck
         run: pnpm test
 
-      - name: Run WordPress Connector PHPUnit Suite
-        run: pnpm test:php
+      - name: Check PHP Coding Standards and PHP 8.0+ Compatibility
+        run: pnpm lint:php
 
-      - name: Build WordPress Plugin Flavors (wporg & github)
+      - name: Build WordPress Plugin
         run: pnpm plugin:build
 
       - name: Verify WordPress Plugin Zip Integrity
         run: pnpm plugin:verify-zip
 
-      - name: Scan WordPress.org Zip for Prohibited Updater Code
-        run: pnpm plugin:scan-updater
+      - name: Test the Built Plugin in WordPress (PHPUnit, Browser, Plugin Check)
+        run: |
+          unzip -q dist/mimic-manager.zip -d build-under-test
+          PLUGIN=build-under-test/mimic-manager scripts/plugin/test.sh
 
       - name: Verify Brand Integrity for Release
         run: pnpm brand:check --release
@@ -77,9 +77,6 @@ jobs:
           files: |
             dist/mimic-manager.zip
             dist/mimic-manager.zip.sha256
-            dist/mimic-manager-github.zip
-            dist/mimic-manager-github.zip.sha256
-            dist/dist-manifest.json
           generate_release_notes: true
           draft: false
           prerelease: ${{ contains(github.ref, '-alpha') || contains(github.ref, '-beta') || contains(github.ref, '-rc') }}

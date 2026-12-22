@@ -1,7 +1,7 @@
 # Security Policy
 
 **Status:** ACTIVE  
-**Last-reviewed:** 2026-10-29  
+**Last-reviewed:** 2026-12-22  
 
 ---
 
@@ -9,7 +9,8 @@
 
 | Version | Supported |
 |---|---|
-| `v0.1.x` | Yes (Active Development) |
+| `1.0.x` | Yes |
+| `1.0.0-rc.1` | No. Update to 1.0.0; it fixes serious problems. |
 
 ---
 
@@ -28,4 +29,4 @@ We take the security of Mimic Manager seriously. If you discover a security vuln
 ## 3. Core Security Principles
 - **SSRF Defense:** All external fetches are protected by `packages/ssrf-guard` with DNS pinning, blocking private networks, loopbacks, and cloud metadata (`169.254.169.254`).
 - **Cryptographic Channel:** All API and webhook communication uses bidirectional HMAC-SHA256 signatures with nonce deduplication and max 300s timestamp drift.
-- **Filesystem Jailing:** Visual File Manager operations are strictly jailed to `wp-content` with pre-save AST syntax checks to prevent remote code execution or white screens.
+- **File manager:** see the [safety model](docs/architecture/adr/0018-file-manager-safety-model.md).

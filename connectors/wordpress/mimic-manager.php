@@ -1,10 +1,10 @@
 <?php
 /**
  * Plugin Name: Mimic Manager
- * Plugin URI: https://www.wefik.in
- * Description: Free and Secure platform for image optimization, PageSpeed and SEO fixes, UI section replication, and visual file management, with a WordPress connector and a PWA command center. Created by SK Sahinur Islam. A Wefik project.
- * Version: 1.0.0-rc.1
- * Requires at least: 6.0
+ * Plugin URI: https://github.com/WEFIK-INTERNATIONAL/Mimic-Manager
+ * Description: A file manager built to keep your site safe: password-locked editing, trash, automatic backups and PHP saves that undo themselves if they break the site. Also converts images to WebP, trims front-end bloat and fills SEO gaps.
+ * Version: 1.0.0
+ * Requires at least: 6.4
  * Requires PHP: 8.0
  * Author: SK Sahinur Islam
  * Author URI: https://www.genioussonu.me
@@ -12,23 +12,32 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: mimic-manager
  * Domain Path: /languages
+ *
+ * @package MimicManager
  */
 
-/*! Mimic Manager | (c) 2026 Wefik | Created by SK Sahinur Islam | GPL-2.0-or-later */
-
-declare(strict_types=1);
+declare( strict_types=1 );
 
 namespace Wefik\MimicManager;
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
-// Autoloader fallback
-if (file_exists(__DIR__ . '/vendor/autoload.php')) {
-    require_once __DIR__ . '/vendor/autoload.php';
-}
+define( 'MIMIC_MANAGER_FILE', __FILE__ );
+define( 'MIMIC_MANAGER_DIR', __DIR__ );
+
 require_once __DIR__ . '/includes/Brand.php';
 
-// Bootstrap plugin lifecycle
-add_action('plugins_loaded', static function (): void {
-    Plugin::getInstance();
-});
+spl_autoload_register(
+	static function ( string $class_name ): void {
+		if ( str_starts_with( $class_name, __NAMESPACE__ . '\\' ) ) {
+			$file = __DIR__ . '/src/' . str_replace( '\\', '/', substr( $class_name, strlen( __NAMESPACE__ ) + 1 ) ) . '.php';
+			if ( is_file( $file ) ) {
+				require_once $file;
+			}
+		}
+	}
+);
+
+register_activation_hook( __FILE__, [ Installer::class, 'activate' ] );
+register_deactivation_hook( __FILE__, [ Installer::class, 'deactivate' ] );
+add_action( 'plugins_loaded', [ Plugin::class, 'boot' ] );

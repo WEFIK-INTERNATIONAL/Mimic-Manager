@@ -1,5 +1,7 @@
 # ADR-0012: Accessible Shadow DOM Toast Provider with Undo Capability
 
+> **Superseded for the plugin by 1.0.0 (2026-12-22).** See [ADR-0017](0017-plugin-1-0-local-only-scope.md) and [ADR-0018](0018-file-manager-safety-model.md). Kept as history.
+
 - **Status:** APPROVED
 - **Date:** 2026-10-29
 - **Context:** Notification toasts are vital for providing feedback on background jobs (bulk media compression, scan completions) and state changes (settings saved, backend disconnected). However, global toast libraries often render into `document.body`, produce redundant or repeating toasts during network reconnect loops, lack screen reader announcement (`aria-live`), or fail to provide an immediate "Undo" capability for destructive actions.

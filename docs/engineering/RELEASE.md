@@ -1,33 +1,15 @@
-# Mimic Manager Release Process & Versioning Policy
+# Releasing the WordPress plugin
 
-**Status:** ACTIVE  
-**Owner-persona:** Release Manager & Core Maintainer  
-**Last-reviewed:** 2026-10-29  
-**Applies-to-version:** v1  
-**Related-docs:** [CI_CD.md](file:///home/dayshift/Pictures/Mimic%20Manager/docs/engineering/CI_CD.md), [DEFINITION_OF_DONE.md](file:///home/dayshift/Pictures/Mimic%20Manager/docs/engineering/DEFINITION_OF_DONE.md)
+**Status:** ACTIVE
+**Last-reviewed:** 2026-12-22
+**Applies-to-version:** 1.0.0
 
----
+1. Set the version in `package.json` and run `pnpm version:sync`.
+2. Add the version to `CHANGELOG.md` and to the changelog in `connectors/wordpress/readme.txt`.
+3. When WordPress has a new major version, test with it and update `Tested up to`.
+4. Run `pnpm plugin:pot`, `pnpm lint:php`, `pnpm plugin:build` and `pnpm plugin:verify-zip`.
+5. Unpack the ZIP and run `PLUGIN=<folder> scripts/plugin/test.sh`. Repeat with `WP_IMAGE=wordpress:6.4-php8.0-apache` and with `MULTISITE=1`.
+6. Commit, then push a tag such as `v1.0.0`. The release workflow repeats the checks and publishes the ZIP.
+7. Publish on WordPress.org as described in [the submission guide](../operations/WPORG_SUBMISSION_GUIDE.md).
 
-## 1. Semantic Versioning (SemVer 2.0)
-Mimic Manager releases follow Semantic Versioning (`MAJOR.MINOR.PATCH`):
-- **MAJOR:** Breaking API changes or schema modifications requiring manual database migration.
-- **MINOR:** New optimization fixes, UI features, or connector integrations (fully backward-compatible).
-- **PATCH:** Security fixes, bug resolutions, and performance improvements.
-
----
-
-## 2. Release Checklist
-1. All automated CI gates green (Lint, Typecheck, Unit, Contrast, PHPUnit, E2E).
-2. Traceability matrix regenerated and verified 100% covered.
-3. Changelog updated in `CHANGELOG.md` following Keep-a-Changelog conventions.
-4. Git signed tag pushed (`v1.x.y`).
-5. GitHub Release published with asset archives and Docker images pushed to registry.
-
----
-
-## 3. Review Log
-
-| Reviewer Persona | Verdict | Findings & Mitigations |
-| :--- | :--- | :--- |
-| **Release Manager** | APPROVED | Confirmed strict SemVer enforcement and automated GitHub Release generation. |
-| **Security Officer** | APPROVED | Mandated GPG-signed git release tags. |
+Versions follow [Semantic Versioning](https://semver.org/).

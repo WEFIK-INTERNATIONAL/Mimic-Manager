@@ -1,5 +1,7 @@
 # ADR-0015: Two-Channel WordPress Plugin Update Architecture
 
+> **Superseded for the plugin by 1.0.0 (2026-12-22).** See [ADR-0017](0017-plugin-1-0-local-only-scope.md) and [ADR-0018](0018-file-manager-safety-model.md). Kept as history.
+
 - **Status:** APPROVED
 - **Date:** 2026-10-29
 - **Context:**

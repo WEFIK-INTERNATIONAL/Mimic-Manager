@@ -1,75 +1,119 @@
 === Mimic Manager ===
 Contributors: wefik, genioussonu
-Donate link: https://www.wefik.in
-Tags: performance, optimization, images, webp, speed
-Requires at least: 6.0
-Tested up to: 6.7
+Tags: file manager, code editor, backup, webp, seo
+Requires at least: 6.4
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.0-rc.1
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Free and secure platform for image optimization, PageSpeed and Core Web Vitals fixes, SEO gap fill, and sandboxed file management.
+A file manager that keeps your site safe: locked editing, trash, backups, and PHP saves that undo themselves if they break the site.
 
 == Description ==
 
-Mimic Manager is an open-source, data-private site optimization platform. It gives site owners, developers, and agencies complete control over media compression, Core Web Vitals fixes, and SEO gap-filling with 100% local operation and zero forced external dependencies.
+Most file managers make it easy to break a site. Mimic Manager is built so that a wrong click or a bad edit can be taken back.
 
-Unlike legacy optimization plugins, Mimic Manager contains zero paywalls, zero "Pro" nags, zero trialware, and zero tracking scripts. Everything works immediately and natively on your server.
+= File manager =
 
-= Key Features =
+* **Locked until you need it.** You can look around freely. Changing anything asks for your password and stays unlocked for 15 minutes, only for you and only in that browser.
+* **Edits that undo themselves.** When you change PHP in an active plugin or theme, Mimic Manager loads your site. If the change causes a fatal error, the old version is put back. PHP with syntax errors is not saved at all.
+* **A backup before every overwrite.** Compare any earlier version with the current file and restore it.
+* **A real trash.** Deleted files and folders can be restored until they expire.
+* **Secrets stay closed.** wp-config files, .htaccess and other dotfiles, database dumps and private keys cannot be opened, copied or downloaded, and are left out of ZIP files.
+* **Active code is protected.** Active plugins, the active theme and WordPress's own folders cannot be renamed, moved or trashed.
+* **Uploads of any size.** Files are sent in pieces, so your host's upload limit does not get in the way.
+* Create, rename, move, copy, duplicate, compress, extract, download, change permissions, preview images, and search by name or by text inside files.
+* Every change is listed with who made it and when.
 
-* **Local WebP Image Optimization:** Automatically converts JPEG and PNG uploads to lightweight WebP using native server extensions (Imagick or GD). Original files are permanently preserved and never deleted.
-* **Tiered Core Web Vitals Fixes:** Safe, toggleable fixes for Cumulative Layout Shift (CLS) and Largest Contentful Paint (LCP) including image dimensions, native lazy-loading with LCP exclusion, and async decoding.
-* **Plugin-Aware SEO Gap Fill:** Seamlessly detects active SEO plugins (Yoast, Rank Math, SEOPress, AIOSEO) and writes into their schema fields without overwriting user-authored titles or descriptions.
-* **Sandboxed File Manager:** Strictly jailed to `wp-content/` with path canonicalization, pre-save PHP AST syntax checking to prevent WSOD, and instant shadow backups.
-* **Optional Cloud Offload:** Offload high-volume batch processing to your own private self-hosted Mimic Manager API with cryptographically signed HMAC requests.
+Everything stays inside `wp-content`. WordPress core files are out of reach.
 
-== External Services ==
+= Images =
 
-By default, Mimic Manager operates **100% locally** and makes **ZERO outbound network requests**.
+Makes smaller WebP copies of JPEG and PNG images, thumbnails included, and shows them to visitors. Copies that would not be smaller are not kept. Your originals are never changed. You can also fill in missing alt text from one list.
 
-If you optionally choose to connect your own self-hosted Mimic Manager backend API instance (e.g. running on Docker or Render), the plugin will transmit optimization requests to your designated server:
-* **Service:** Self-Hosted Mimic Manager API (https://github.com/GeniousSonu/Mimic-Manager).
-* **Data Transmitted:** Media binary buffers and attachment dimensions for background batch conversion.
-* **When Transmitted:** Strictly upon manual pairing by an administrator and when batch offload is initiated.
-* **Terms of Service & Privacy:** Managed under your own self-hosted infrastructure policy. Project information available at https://www.wefik.in
+= Speed =
+
+Switches that remove work browsers do not need: defer scripts, remove jQuery Migrate, the emoji script or the embed script, and show text before Google Fonts load. After each change your home page is loaded and compared with before. If it answers with a server error, the change is undone.
+
+= SEO =
+
+Lists published pages without a search description and lets you write them in one place. Works with Yoast SEO, Rank Math and SEOPress, saving where they keep their own data. Without an SEO plugin, Mimic Manager adds the title and description itself.
+
+= UI Replicator =
+
+Rebuilds the text, images and structure of a page you own as editable blocks, from its address or from pasted HTML.
+
+= No strings attached =
+
+No account, no paid version, no ads and no tracking. Everything runs on your own server.
 
 == Installation ==
 
-1. Upload the `mimic-manager` folder to the `/wp-content/plugins/` directory, or upload the zip directly via **Plugins > Add New > Upload Plugin**.
-2. Activate the plugin through the **Plugins** menu in WordPress.
-3. Navigate to **Mimic Manager** in your admin menu to review local engine status and configure optimization settings.
+1. In WordPress, go to **Plugins > Add New Plugin** and search for Mimic Manager, or upload the ZIP file.
+2. Activate the plugin.
+3. Open **Mimic Manager** in the admin menu.
 
 == Frequently Asked Questions ==
 
-= Does this plugin work without creating an account or paying fees? =
-Yes. Mimic Manager is 100% free software under the GPL-2.0-or-later license. All image compression, speed fixes, and SEO tools run locally on your server out-of-the-box.
+= Who can use it? =
 
-= Are original image files deleted? =
-No. Mimic Manager permanently preserves your original JPEG/PNG media. You can restore originals with a single click at any time.
+Administrators. On a multisite network only network administrators can use the file manager, because all sites share the same files.
 
-= Does the file manager allow editing core WordPress files? =
-No. For security, the file manager is strictly jailed to `wp-content/` and explicitly blocks access to sensitive configuration files like `wp-config.php`, `.env`, and `.htaccess`.
+= I cannot change any files. Why? =
+
+Your wp-config.php probably contains `DISALLOW_FILE_EDIT` or `DISALLOW_FILE_MODS`. Mimic Manager respects both and stays read-only. If one file cannot be changed, its permissions on the server do not allow it.
+
+= Can I edit wp-config.php or .htaccess? =
+
+No. Those files can hold passwords or take the whole site down, so use your host's tools for them.
+
+= What does "Saved, but the server could not load your site to check it" mean? =
+
+Some hosts stop a site from requesting its own pages. Your change is saved and backed up, but could not be tested. Open your site to make sure it works.
+
+= Where are the trash and backups kept? =
+
+In a folder with a random name inside `wp-content/uploads`, with rules that block web access on Apache and IIS. On other servers, such as nginx, the random name keeps it private.
+
+= Are my original images changed? =
+
+No. WebP copies are stored next to them, for example `photo.jpg.webp`. **Remove WebP** deletes a copy, and a setting stops showing them.
+
+= What happens when I delete the plugin? =
+
+Your data stays unless you turn on **Delete all data with the plugin** in Settings.
+
+== External services ==
+
+Mimic Manager does not contact any service on its own. Your server requests another address only in these two cases:
+
+* **Import from URL** in the file manager downloads the file at the address you enter.
+* **UI Replicator** downloads the page at the address you enter.
+
+The site you name receives a normal web request from your server, including its IP address and the user agent "MimicManager; WordPress". That site's own terms and privacy policy apply. Pages made with UI Replicator keep loading their images from the original site until you replace them.
 
 == Screenshots ==
 
-1. Dashboard showing local image optimization engine and zero-telemetry status.
-2. Media Library showing native WebP conversion savings and original file preservation.
-3. Core Web Vitals fixes: image dimensions, native lazy loading, async decoding.
-4. SEO gap-fill detection and metadata synchronization.
-5. Sandboxed visual file manager jailed to wp-content.
+1. The file manager, unlocked for 15 minutes.
+2. The editor, with earlier versions of the file.
+3. Comparing the current file with a backup.
+4. WebP copies and alt text.
+5. Speed switches with a before and after check of your home page.
+6. Writing search titles and descriptions in one list.
 
 == Changelog ==
 
-= 1.0.0-rc.1 =
-* Official production release candidate.
-* Native local WebP conversion via Imagick and GD.
-* Jailed file manager with pre-save PHP AST syntax check.
-* Integration with Yoast and Rank Math SEO plugins.
-* Zero outbound requests before explicit administrator consent.
+= 1.0.0 =
+* First stable release.
+* File manager: uploads of any size, move, copy, paste, trash, backups with comparison, search, permissions, ZIP support and an activity list.
+* File manager: editing is locked by password per user and session, and PHP changes that break the site are undone.
+* Images: WebP copies for every thumbnail size, bulk conversion, and an alt text editor.
+* Speed, SEO and UI Replicator screens now work.
+* Interface rebuilt with WordPress's own components.
+* Removed: pairing with an external backend, which had no function.
 
 == Upgrade Notice ==
 
-= 1.0.0-rc.1 =
-Initial production release of Mimic Manager.
+= 1.0.0 =
+Fixes serious security problems in 1.0.0-rc.1. Update right away.

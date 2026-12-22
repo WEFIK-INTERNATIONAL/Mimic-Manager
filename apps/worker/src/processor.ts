@@ -59,7 +59,7 @@ export class MediaProcessor {
 
     let pipeline = sharp(inputBuffer, {
       limitInputPixels: MAX_INPUT_PIXELS,
-      failOnError: false,
+      failOn: 'none',
     });
 
     const metadata = await pipeline.metadata().catch((err) => {

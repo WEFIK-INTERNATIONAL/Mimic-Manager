@@ -7,6 +7,6 @@
   "types": "./src/brand.generated.ts",
   "license": "AGPL-3.0-only",
   "dependencies": {
-    "mongodb": "^7.7.0"
+    "mongodb": "^7.10.1"
   }
 }

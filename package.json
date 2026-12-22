@@ -50,11 +50,11 @@
     "zod": "^4.6.7"
   },
   "dependencies": {
-    "@google/genai": "^2.31.0",
+    "@google/genai": "^2.32.0",
     "@upstash/qstash": "^2.12.1",
     "@upstash/vector": "^1.2.3",
     "@upstash/workflow": "^1.5.0",
-    "mongodb": "^7.7.0",
+    "mongodb": "^7.10.1",
     "redis": "^6.3.0"
   }
 }

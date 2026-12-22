@@ -56,10 +56,12 @@ const sitemap = await ( await page.request.get( base + '/sitemap.xml' ) ).text()
 const listed = [ ...sitemap.matchAll( /<loc>(.*?)<\/loc>/g ) ].map( ( m ) => m[ 1 ] );
 assert.ok( listed.length >= 7, 'the sitemap lists every page' );
 const seen = new Set();
+const repository = /github\.com\/wefik/i;
 const links = new Set();
 for ( const url of listed ) {
 	const { pathname, origin } = new URL( url );
 	await page.goto( base + pathname );
+	assert.doesNotMatch( await page.content(), repository, 'no link to the repository on ' + pathname );
 	const seo = await page.evaluate( () => ( {
 		title: document.title,
 		description: document.querySelector( 'meta[name=description]' )?.content,

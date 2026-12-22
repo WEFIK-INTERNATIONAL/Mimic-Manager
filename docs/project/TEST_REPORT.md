@@ -236,3 +236,7 @@ Only names, links and version numbers changed. Tested the built ZIP (sha256 `7bb
 ## Run: 2026-12-22: plugin 1.1.3 and search visibility
 
 Built ZIP (sha256 `badfbb2bcb2c89669c0597d3f86d1ca3e7dc3f6105aa3aa8dbd1ea183d749729`) on WordPress 7.2 with PHP 8.3: PHPUnit 35 tests and 418 assertions, all browser steps, Plugin Check without errors. `pnpm test`, `pnpm build`, `pnpm lint:php` and `pnpm version:check` passed. `e2e/site.e2e.mjs` now also checks titles, descriptions, canonical addresses, share previews, structured data, internal links and the 404 page for all 7 pages in the sitemap; all passed. WordPress 6.4 and multisite were not run again: only the readme and version numbers changed in the plugin.
+
+## Run: 2026-12-22: plugin 1.1.4 and self-hosted download
+
+Built ZIP (sha256 `8a33dfce030d2bad74aedd373ad5c49e276b2b4ab5d10d4d3ef09995972daf58`) on WordPress 7.2 with PHP 8.3: PHPUnit 35 tests and 418 assertions, all browser steps, Plugin Check without errors. `pnpm test`, `pnpm build`, `pnpm lint:php`, `pnpm version:check` and `e2e/site.e2e.mjs` passed. WordPress 6.4 and multisite were not run again: only a link and version numbers changed in the plugin.

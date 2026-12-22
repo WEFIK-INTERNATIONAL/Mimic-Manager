@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import logo from '../images/logo.webp';
-import { DOWNLOAD, REPO } from '../site';
+import { CONTACT, DOWNLOAD } from '../site';
 
 /** Header and footer shared by every page. */
 export function Shell({ children }: { children: ReactNode }) {
@@ -17,7 +17,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <a href="/#safety">Safety</a>
           <a href="/#demo">Live demo</a>
           <a href="/guides">Guides</a>
-          <a href={REPO}>GitHub</a>
+          <a href={CONTACT}>Contact</a>
         </nav>
         <a className="button is-small" href={DOWNLOAD}>Download</a>
       </header>
@@ -26,9 +26,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <p>A <a href="https://www.wefik.in">Wefik</a> product.</p>
         <nav aria-label="Project">
           <a href="/guides">Guides</a>
-          <a href={`${REPO}/releases`}>Releases</a>
-          <a href={`${REPO}/issues`}>Report a problem</a>
-          <a href={`${REPO}/security/policy`}>Security</a>
+          <a href={CONTACT}>Report a problem</a>
         </nav>
       </footer>
     </>

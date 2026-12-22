@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Mimic Manager 1.1.3\n"
+"Project-Id-Version: Mimic Manager 1.1.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mimic-manager\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,7 +20,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: mimic-manager.php
-msgid "https://github.com/WEFIK-INTERNATIONAL/Mimic-Manager"
+msgid "https://mimic-manager.vercel.app"
 msgstr ""
 
 #. Description of the plugin

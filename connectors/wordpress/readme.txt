@@ -4,7 +4,7 @@ Tags: file manager, file editor, code editor, disk usage, webp
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,6 +128,9 @@ The site you name receives a normal web request from your server, including its 
 
 == Changelog ==
 
+= 1.1.4 =
+* The plugin page link now opens the Mimic Manager website. Nothing else changed.
+
 = 1.1.3 =
 * Clearer plugin description and more answers in the FAQ. Nothing else changed.
 
@@ -153,6 +156,9 @@ The site you name receives a normal web request from your server, including its 
 * Removed: pairing with an external backend, which had no function.
 
 == Upgrade Notice ==
+
+= 1.1.4 =
+New plugin page link. Nothing else changed.
 
 = 1.1.3 =
 Clearer description and FAQ. Nothing else changed.

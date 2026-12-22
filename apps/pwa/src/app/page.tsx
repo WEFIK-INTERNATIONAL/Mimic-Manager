@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { DOWNLOAD, ORGANIZATION, REPO, SITE_URL, SUMMARY, VERSION } from '../site';
+import { DOWNLOAD, ORGANIZATION, SITE_URL, SUMMARY, VERSION } from '../site';
 import files from '../images/files.webp';
 import images from '../images/images.webp';
 import logo from '../images/logo.webp';
@@ -23,7 +23,7 @@ const SAFETY = [
 ] as const;
 
 const QUESTIONS = [
-  ['Is it really free?', 'Yes. There is no paid version, no account, no ads and no tracking. The code is open source under the GPL.'],
+  ['Is it really free?', 'Yes. There is no paid version, no account, no ads and no tracking. It is licensed under the GPL.'],
   ['What do I need?', 'WordPress 6.4 or newer and PHP 8.0 or newer. You have to be an administrator, and on a multisite network a network administrator.'],
   ['Is it in the WordPress plugin directory?', 'Not yet. Until it is, you install it by uploading the ZIP, and update it the same way: upload the new ZIP and choose “Replace current with uploaded”.'],
   ['Can it edit WordPress core or wp-config.php?', 'No. It works inside wp-content only. A mistake in those files can take a whole site down, so they are out of reach on purpose.'],
@@ -45,9 +45,8 @@ const data = {
       applicationSubCategory: 'WordPress plugin',
       operatingSystem: 'WordPress 6.4 or newer',
       softwareVersion: VERSION,
-      downloadUrl: DOWNLOAD,
+      downloadUrl: SITE_URL + DOWNLOAD,
       license: 'https://www.gnu.org/licenses/gpl-2.0.html',
-      sameAs: REPO,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       author: ORGANIZATION
     }

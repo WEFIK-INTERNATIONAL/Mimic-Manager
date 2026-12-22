@@ -13,7 +13,7 @@ export const BRAND = {
     "shortName": "Mimic",
     "tagline": "Optimize media, speed, and SEO for every site you manage, with proof and undo.",
     "description": "Free and Secure platform for image optimization, PageSpeed and SEO fixes, UI section replication, and visual file management, with a WordPress connector and a PWA command center.",
-    "version": "1.1.3"
+    "version": "1.1.4"
   },
   "owner": {
     "organization": "Wefik",
@@ -58,7 +58,7 @@ export const BRAND = {
     "dataAttrPrefix": "data-mm-",
     "idempotencyMarkerPrefix": "mm-",
     "httpHeaderPrefix": "X-MimicManager-",
-    "userAgent": "MimicManager/1.1.3 (+https://www.wefik.in)",
+    "userAgent": "MimicManager/1.1.4 (+https://www.wefik.in)",
     "pwaStartUrl": "/",
     "cookiePrefix": "mm_"
   },

@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.4] - 2026-12-22
+
+### Changed
+
+- The plugin links to its website instead of the source repository. No change in how it works.
+- The website serves the download itself and no longer links to the repository.
+
 ## [1.1.3] - 2026-12-22
 
 ### Changed

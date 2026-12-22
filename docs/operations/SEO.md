@@ -29,6 +29,10 @@ Ahrefs, 2026-12-22. Searches a month worldwide, difficulty for the US from 0 to 
 
 Add it to `apps/pwa/src/app/guides/guides.ts` and create its page. The list, sitemap and related links follow. `e2e/site.e2e.mjs` checks titles, descriptions, canonical addresses, structured data and links on every page in the sitemap.
 
+## Repository
+
+The owner wants no public mention of the source repository on the website, in the plugin or in its listing. `e2e/site.e2e.mjs` checks the website.
+
 ## Owner steps
 
 1. Add the site to Google Search Console and submit `https://mimic-manager.vercel.app/sitemap.xml`.

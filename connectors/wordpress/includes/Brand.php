@@ -18,6 +18,6 @@ final class Brand {
 
 	public const NAME           = 'Mimic Manager';
 	public const SLUG           = 'mimic-manager';
-	public const VERSION        = '1.1.3';
+	public const VERSION        = '1.1.4';
 	public const REST_NAMESPACE = 'mimic-manager/v1';
 }

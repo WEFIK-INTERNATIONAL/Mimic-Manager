@@ -19,7 +19,7 @@ jobs:
           node-version: 22
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4 # Version comes from packageManager in package.json
+        run: npm install --global "$(node -p "require('./package.json').packageManager")"
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2

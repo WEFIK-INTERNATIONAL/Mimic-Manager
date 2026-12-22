@@ -172,7 +172,7 @@ export default function Home() {
       </main>
 
       <footer className="foot">
-        <p>Created by <a href="https://www.genioussonu.me">SK Sahinur Islam</a>. A <a href="https://www.wefik.in">Wefik</a> product.</p>
+        <p>A <a href="https://www.wefik.in">Wefik</a> product.</p>
         <nav aria-label="Project">
           <a href={`${REPO}/releases`}>Releases</a>
           <a href={`${REPO}/issues`}>Report a problem</a>

@@ -7,7 +7,7 @@
 	const { createElement: h, Fragment, useState, useEffect, useRef, useMemo } = wp.element;
 	const { Button, CheckboxControl, DropdownMenu, MenuGroup, MenuItem, Modal, Notice, Popover, SearchControl, Spinner, TextControl } = wp.components;
 	const { __, _n, sprintf } = wp.i18n;
-	const { icon, useStored, api, size, date, toast, fail, ask, setPrompt, Layer, Page, useLoad, useDelayed } = ui;
+	const { icon, useStored, size, date, toast, fail, warn, ask, setPrompt, Layer, Page, useLoad, useDelayed } = ui;
 	const config = window.mimicManager;
 
 	const IMAGE = /\.(jpe?g|png|gif|webp|avif|svg|ico|bmp)$/i;
@@ -18,6 +18,20 @@
 		xml: 'application/xml', svg: 'application/xml', md: 'text/x-markdown', yml: 'text/x-yaml', yaml: 'text/x-yaml', sh: 'text/x-sh',
 	};
 	const PAGE_ROWS = 500;
+
+	const UNCHECKED = {
+		unverified: () => __( 'Done, but the server could not load your site to check it. Open your site to make sure it works.', 'mimic-manager' ),
+		already_broken: () => __( 'Done. Your site was already showing a fatal error before this change, and still is.', 'mimic-manager' ),
+	};
+	// Says so when a change to active code could not be checked. Saving and restoring a backup do that themselves.
+	const api = async ( method, path, data ) => {
+		const result = await ui.api( method, path, data );
+		const { guard } = ( result && ( result.item || result ) ) || {};
+		if ( UNCHECKED[ guard ] && ! [ '/files/content', '/files/restore-backup' ].includes( path ) ) {
+			warn( UNCHECKED[ guard ]() );
+		}
+		return result;
+	};
 
 	const extension = ( name ) => ( name.includes( '.' ) ? name.split( '.' ).pop().toLowerCase() : '' );
 	const parentOf = ( path ) => path.split( '/' ).slice( 0, -1 ).join( '/' );
@@ -69,6 +83,10 @@
 			} ] );
 		} catch ( e ) {
 			fail( e );
+			// Backing out of the password changed nothing, so the selection stays.
+			if ( e.cancelled ) {
+				return;
+			}
 		}
 		after();
 	}
@@ -175,8 +193,28 @@
 		);
 	}
 
-	function DetailsDialog( { item, onClose } ) {
+	function BackupList( { backups, busy, onCompare, onRestore } ) {
+		return h( 'ul', { className: 'mm-backups' }, backups.map( ( backup ) => h( 'li', { key: backup.id },
+			h( 'strong', null, date( backup.time ) ), h( 'span', { className: 'mm-muted' }, size( backup.size ) ),
+			h( 'div', null,
+				onCompare && h( Button, { variant: 'link', onClick: () => onCompare( backup.id ) }, __( 'Compare', 'mimic-manager' ) ),
+				! config.disabled && h( Button, { variant: 'link', disabled: busy, onClick: () => onRestore( backup.id ) }, __( 'Restore', 'mimic-manager' ) )
+			)
+		) ) );
+	}
+
+	function DetailsDialog( { item, onRestore, onClose } ) {
 		const { data, error } = useLoad( () => api( 'GET', '/files/details', { path: item.path } ), [] );
+		const [ busy, setBusy ] = useState( false );
+		const [ problem, setProblem ] = useState( '' );
+		const restore = ( id ) => {
+			setBusy( true );
+			setProblem( '' );
+			onRestore( id ).catch( ( e ) => {
+				setProblem( e.message );
+				setBusy( false );
+			} );
+		};
 		const rows = [
 			[ __( 'Location', 'mimic-manager' ), 'wp-content/' + item.path ],
 			[ __( 'Modified', 'mimic-manager' ), date( item.modified ) ],
@@ -193,10 +231,14 @@
 			}
 		}
 		return h( Dialog, { title: item.name, onClose },
-			error && h( Notice, { status: 'error', isDismissible: false }, error ),
+			( error || problem ) && h( Notice, { status: 'error', isDismissible: false }, error || problem ),
 			h( 'dl', { className: 'mm-details' }, rows.map( ( [ name, value ] ) => h( Fragment, { key: name }, h( 'dt', null, name ), h( 'dd', null, value ) ) ) ),
 			! data && ! error && h( Spinner ),
-			! item.dir && item.url && h( 'p', null, h( 'a', { href: item.url, target: '_blank', rel: 'noreferrer' }, __( 'Open public address', 'mimic-manager' ) ) )
+			! item.dir && item.url && h( 'p', null, h( 'a', { href: item.url, target: '_blank', rel: 'noreferrer' }, __( 'Open public address', 'mimic-manager' ) ) ),
+			data && data.backups && data.backups.length > 0 && h( Fragment, null,
+				h( 'h3', null, __( 'Backups', 'mimic-manager' ) ),
+				h( BackupList, { backups: data.backups, busy, onRestore: restore } )
+			)
 		);
 	}
 
@@ -286,6 +328,7 @@
 		already_broken: () => __( 'Saved. Your site was already showing a fatal error before this change, and still is.', 'mimic-manager' ),
 		not_needed: () => __( 'Saved.', 'mimic-manager' ),
 	};
+	const RESTORED = () => __( 'Backup restored. The version it replaced was backed up too.', 'mimic-manager' );
 
 	/**
 	 * Full-screen editor with backups.
@@ -350,7 +393,8 @@
 				return;
 			}
 			run( async () => {
-				const result = await api( 'POST', '/files/restore-backup', { path: file.path, backup: id } );
+				const { guard } = await api( 'POST', '/files/restore-backup', { path: file.path, backup: id } );
+				const result = await api( 'GET', '/files/content', { path: file.path } );
 				setFile( result );
 				setDiff( null );
 				if ( mirror.current ) {
@@ -359,7 +403,7 @@
 					area.current.value = result.content;
 				}
 				setDirty( false );
-				setNote( { status: 'success', text: __( 'Backup restored. The version it replaced was backed up too.', 'mimic-manager' ) } );
+				setNote( [ 'passed', 'not_needed' ].includes( guard ) ? { status: 'success', text: RESTORED() } : { status: 'warning', text: GUARD_NOTE[ guard ]() } );
 			} );
 		};
 
@@ -393,13 +437,7 @@
 				file && h( 'div', { className: 'mm-editor-main' },
 					h( 'div', { className: 'mm-editor-code' }, h( 'textarea', { ref: area, 'aria-label': item.name, readOnly: config.disabled, onChange: () => setDirty( true ) } ) ),
 					showBackups && h( 'aside', { 'aria-label': __( 'Backups', 'mimic-manager' ) },
-						h( 'ul', null, file.backups.map( ( backup ) => h( 'li', { key: backup.id },
-							h( 'strong', null, date( backup.time ) ), h( 'span', { className: 'mm-muted' }, size( backup.size ) ),
-							h( 'div', null,
-								h( Button, { variant: 'link', onClick: () => api( 'GET', '/files/diff', { path: file.path, backup: backup.id } ).then( ( result ) => setDiff( { ...result, id: backup.id } ), ( e ) => setNote( { status: 'error', text: e.message } ) ) }, __( 'Compare', 'mimic-manager' ) ),
-								! config.disabled && h( Button, { variant: 'link', disabled: busy, onClick: () => restore( backup.id ) }, __( 'Restore', 'mimic-manager' ) )
-							)
-						) ) )
+						h( BackupList, { backups: file.backups, busy, onRestore: restore, onCompare: ( backup ) => api( 'GET', '/files/diff', { path: file.path, backup } ).then( setDiff, ( e ) => setNote( { status: 'error', text: e.message } ) ) } )
 					)
 				),
 				diff && h( Modal, { title: __( 'Compare with backup', 'mimic-manager' ), size: 'large', onRequestClose: () => setDiff( null ) },
@@ -431,7 +469,7 @@
 	function ConflictDialog( { names, onChoose } ) {
 		return h( Modal, { title: __( 'Some files already exist', 'mimic-manager' ), onRequestClose: () => onChoose( null ), className: 'mm-dialog' },
 			h( 'ul', { className: 'mm-names' }, names.slice( 0, 8 ).map( ( name ) => h( 'li', { key: name }, name ) ), names.length > 8 && h( 'li', null, '…' ) ),
-			h( 'p', null, __( 'Replacing keeps a backup of the old version.', 'mimic-manager' ) ),
+			h( 'p', null, __( 'Replacing keeps a backup of the old version. You can restore it from the details of the file.', 'mimic-manager' ) ),
 			h( 'div', { className: 'mm-dialog-actions' },
 				h( Button, { variant: 'tertiary', onClick: () => onChoose( null ) }, __( 'Cancel', 'mimic-manager' ) ),
 				h( Button, { variant: 'secondary', onClick: () => onChoose( 'keep' ) }, __( 'Keep both', 'mimic-manager' ) ),
@@ -620,9 +658,17 @@
 			const command = event.ctrlKey || event.metaKey;
 			const key = event.key.toLowerCase();
 			const usable = chosen.filter( openable );
+			// Says why at once, instead of asking for the password and refusing afterwards.
+			const free = () => {
+				const held = chosen.find( ( item ) => item.locked );
+				if ( held ) {
+					fail( new Error( held.name + ': ' + held.locked ) );
+				}
+				return ! held;
+			};
 			const handlers = {
-				delete: () => ! command && chosen.length && trash( chosen ),
-				f2: () => chosen.length === 1 && setDialog( { type: 'rename', item: chosen[ 0 ] } ),
+				delete: () => ! command && chosen.length && free() && trash( chosen ),
+				f2: () => usable.length === 1 && chosen.length === 1 && free() && setDialog( { type: 'rename', item: chosen[ 0 ] } ),
 				escape: () => setSelected( [] ),
 				a: () => command && setSelected( items.map( ( item ) => item.path ) ),
 				c: () => command && usable.length && ! String( window.getSelection() ) && setClipboard( { action: 'copy', paths: usable.map( ( item ) => item.path ) } ),
@@ -840,7 +886,14 @@
 			dialog && dialog.type === 'editor' && h( Editor, { item: dialog.item, guarded, onClose: () => { close(); list.reload(); } } ),
 			dialog && dialog.type === 'image' && h( Modal, { title: dialog.item.name, onRequestClose: close, size: 'large' }, h( 'img', { className: 'mm-preview', src: dialog.item.url + '?' + dialog.item.modified, alt: dialog.item.name } ), h( 'p', { className: 'mm-muted' }, size( dialog.item.size ) ) ),
 			dialog && dialog.type === 'conflict' && h( ConflictDialog, { names: dialog.names, onChoose: dialog.resolve } ),
-			dialog && dialog.type === 'details' && h( DetailsDialog, { item: dialog.item, onClose: close } ),
+			dialog && dialog.type === 'details' && h( DetailsDialog, { item: dialog.item, onClose: close, onRestore: submit( async ( backup ) => {
+				const { guard } = await api( 'POST', '/files/restore-backup', { path: dialog.item.path, backup } );
+				if ( UNCHECKED[ guard ] ) {
+					warn( UNCHECKED[ guard ]() );
+				} else {
+					toast( RESTORED() );
+				}
+			} ) } ),
 			dialog && dialog.type === 'mode' && h( ModeDialog, { item: dialog.item, onClose: close, onSubmit: submit( ( mode ) => api( 'POST', '/files/chmod', { path: dialog.item.path, mode } ) ) } ),
 			dialog && dialog.type === 'rename' && h( TextDialog, { title: __( 'Rename', 'mimic-manager' ), label: __( 'New name', 'mimic-manager' ), submit: __( 'Rename', 'mimic-manager' ), value: dialog.item.name, onClose: close, onSubmit: submit( ( name ) => api( 'POST', '/files/rename', { path: dialog.item.path, name } ) ) } ),
 			dialog && dialog.type === 'create' && h( TextDialog, { title: dialog.dir ? __( 'New folder', 'mimic-manager' ) : __( 'New file', 'mimic-manager' ), label: __( 'Name', 'mimic-manager' ), submit: __( 'Create', 'mimic-manager' ), onClose: close, onSubmit: submit( ( name ) => api( 'POST', '/files/create', { path, name, dir: dialog.dir ? 1 : 0 } ) ) } ),
@@ -976,7 +1029,7 @@
 			},
 			onClose: () => {
 				setPrompt( null );
-				reject( new Error( __( 'Editing is still locked, so nothing was changed.', 'mimic-manager' ) ) );
+				reject( Object.assign( new Error( __( 'Editing is still locked, so nothing was changed.', 'mimic-manager' ) ), { cancelled: true } ) );
 			},
 		} ) ) );
 		// Runs a change. When editing is locked, asks for the password first and then carries on.

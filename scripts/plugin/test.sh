@@ -26,6 +26,7 @@ docker run -d --name "$id" --network "$id" -p "127.0.0.1:$port:$port" -v "$plugi
   -e WORDPRESS_DB_HOST="$id-db" -e WORDPRESS_DB_USER=root -e WORDPRESS_DB_PASSWORD=root -e WORDPRESS_DB_NAME=wp \
   -e WORDPRESS_DEBUG=1 -e WORDPRESS_CONFIG_EXTRA="define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false ); define( 'AUTOMATIC_UPDATER_DISABLED', true );" "$image" >/dev/null
 # Serve on the public port inside the container too, so WordPress can reach itself.
+# The PHP tests change files from the command line, which cannot clear the web server's compiled code, so that is off for them.
 docker exec "$id" sh -c "echo 'Listen $port' >> /etc/apache2/ports.conf; sed -i 's/\*:80>/*:80 *:$port>/' /etc/apache2/sites-enabled/000-default.conf; echo 'opcache.revalidate_freq=0' > /usr/local/etc/php/conf.d/zz-test.ini"
 cli=$(command -v wp || true)
 if [ -z "$cli" ]; then
@@ -53,6 +54,12 @@ if run php; then
   rm "/tmp/$id.log"
 fi
 if run files || run site || run mobile; then
+  # From here on like a real host: PHP keeps compiled code for a minute instead of looking at each file every time.
+  docker exec "$id" sh -c "echo 'opcache.revalidate_freq=60' > /usr/local/etc/php/conf.d/zz-test.ini; apachectl -k graceful 2>/dev/null"
+  docker exec -u www-data "$id" sh -c 'mkdir -p wp-content/plugins/mm-cached/one wp-content/plugins/mm-cached/two wp-content/plugins/mm-cached/three && cd wp-content/plugins/mm-cached &&
+    { echo "<?php // Plugin Name: MM Cached"; for file in one/a.php two/a.php three/a.php trashed.php replaced.php edited.inc; do echo "<?php" > $file; echo "require __DIR__ . \"/$file\";"; done; } > mm-cached.php &&
+    touch -d "1 hour ago" *.* */*.php'
+  wp plugin activate mm-cached >/dev/null
   docker exec -u www-data "$id" php -r '$i = imagecreatetruecolor( 1600, 1000 ); for ( $x = 0; $x < 1600; $x++ ) { for ( $y = 0; $y < 1000; $y++ ) { imagesetpixel( $i, $x, $y, (int) ( 128 + 100 * sin( $x / 90 ) + rand( 0, 20 ) ) << 16 | (int) ( 120 + 90 * cos( $y / 70 ) ) << 8 | (int) ( $x / 7 ) ); } } imagejpeg( $i, "/tmp/sunrise.jpg", 95 );'
   wp media import /tmp/sunrise.jpg --porcelain >/dev/null
   group=$what

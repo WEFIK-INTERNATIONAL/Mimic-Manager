@@ -85,7 +85,10 @@
 	}
 
 	function fail( error ) {
-		show.error( error.message );
+		show.notice( 'error', error.message );
+	}
+	function warn( message ) {
+		show.notice( 'warning', message );
 	}
 
 	// WordPress closes a dialog when another one opens beside it, but not when it opens inside it.
@@ -137,10 +140,11 @@
 	 */
 	function Page( { title, intro, tabs, actions, children } ) {
 		const [ toasts, setToasts ] = useState( [] );
-		const [ error, setError ] = useState( '' );
+		const [ notice, setNotice ] = useState( null );
 		show = {
-			toast: ( item ) => setToasts( ( list ) => [ item ] ),
-			error: setError,
+			// A new message replaces older ones, except the last two that still offer something, such as Undo.
+			toast: ( item ) => setToasts( ( list ) => [ ...list.filter( ( old ) => old.actions.length ).slice( -2 ), item ] ),
+			notice: ( status, text ) => setNotice( { status, text } ),
 		};
 		return h( Fragment, null,
 			h( 'header', { className: 'mm-top' },
@@ -156,7 +160,7 @@
 				tabs,
 				h( 'div', { className: 'mm-actions' }, actions )
 			),
-			error && h( Notice, { status: 'error', className: 'mm-error', onRemove: () => setError( '' ) }, error ),
+			notice && h( Notice, { status: notice.status, className: 'mm-error', onRemove: () => setNotice( null ) }, notice.text ),
 			children,
 			h( Layer ),
 			h( SnackbarList, { className: 'mm-toasts', notices: toasts, onRemove: ( id ) => setToasts( ( list ) => list.filter( ( item ) => item.id !== id ) ) } )
@@ -212,5 +216,5 @@
 		createRoot( document.getElementById( 'mimic-manager' ) ).render( h( App ) );
 	}
 
-	window.mimicManagerUI = { icon, useStored, api, size, date, toast, fail, ask, setPrompt, Layer, Page, Pager, useLoad, useDelayed, mount };
+	window.mimicManagerUI = { icon, useStored, api, size, date, toast, fail, warn, ask, setPrompt, Layer, Page, Pager, useLoad, useDelayed, mount };
 } )( window.wp );

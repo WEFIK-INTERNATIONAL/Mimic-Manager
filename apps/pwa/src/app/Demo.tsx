@@ -1,6 +1,8 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
+import files from '../images/files.webp';
 
 // Sample content, so there is something to look at.
 const SEED = `<?php
@@ -47,19 +49,25 @@ function address() {
   return `https://playground.wordpress.net/?mode=seamless#${encodeURIComponent(JSON.stringify(blueprint))}`;
 }
 
+/** The plugin's own screen. The flight lands on it, and the live demo takes its place on request. */
 export function Demo() {
   const [src, setSrc] = useState('');
   return (
-    <div className="demo-frame">
-      {src ? (
-        <iframe src={src} title="Mimic Manager running in WordPress Playground" allow="clipboard-read; clipboard-write" />
-      ) : (
-        <div className="demo-start">
-          <button type="button" className="button" onClick={() => setSrc(address())}>Start the demo</button>
-          <p>Takes about 10 seconds. It loads WordPress from playground.wordpress.net and runs it in this tab. Nothing is saved.</p>
-        </div>
-      )}
-      {src && <a className="demo-open" href={src} target="_blank" rel="noreferrer">Open in a new tab</a>}
+    <div className={src ? 'window is-running' : 'window'}>
+      <div className="window-view" data-landing>
+        <Image src={files} alt="The file manager with a folder tree, a list of theme files, and actions for two selected files" sizes="(max-width: 900px) 200vw, 1100px" />
+        {src ? (
+          <iframe src={src} title="Mimic Manager running in WordPress Playground" allow="clipboard-read; clipboard-write" />
+        ) : (
+          <div className="window-start">
+            <div>
+              <button type="button" className="button" onClick={() => setSrc(address())}>Start the demo</button>
+              <p>Takes about 10 seconds. WordPress comes from playground.wordpress.net and runs in this tab. Nothing is saved.</p>
+            </div>
+          </div>
+        )}
+      </div>
+      {src && <a className="window-open" href={src} target="_blank" rel="noreferrer">Open in a new tab</a>}
     </div>
   );
 }

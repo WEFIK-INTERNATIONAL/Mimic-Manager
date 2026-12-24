@@ -65,11 +65,11 @@ final class FilesApi {
 			'/files/trash/restore',
 			$write,
 			static function ( $r ) use ( $list ) {
-				$paths = array_map( [ Trash::class, 'restore' ], $list( $r, 'ids' ) );
-				foreach ( $paths as $path ) {
+				$restored = Trash::restore( $list( $r, 'ids' ) );
+				foreach ( $restored['paths'] as $path ) {
 					Log::add( 'restored', $path );
 				}
-				return [ 'paths' => $paths ];
+				return $restored;
 			}
 		);
 		Rest::route(

@@ -121,7 +121,7 @@ export async function bootstrap(port = 3000): Promise<NestFastifyApplication> {
   const config = new DocumentBuilder()
     .setTitle('Mimic Manager API')
     .setDescription('Unified Open-Source Site Optimization Platform')
-    .setVersion('1.1.4')
+    .setVersion('1.2.0')
     .addApiKey(
       {
         type: 'apiKey',

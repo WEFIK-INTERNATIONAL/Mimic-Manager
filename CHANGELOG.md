@@ -6,6 +6,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.0] - 2026-12-24
+
+### Added
+
+- Website: a new home page ([ADR-0021](docs/architecture/adr/0021-home-page-break-and-undo.md)). The logo stands on it as a real 3D object. A button breaks the page and undoes it, scrolling leads through the protections and into the live demo, and an example disk shows the Storage view. Without 3D, or with reduced motion, still pictures of the scene take its place.
+- Website: sections on what protects a site and where that stops, and how to update.
+- Plugin: after an upload, move, rename, copy, deletion or restore of active code, a lasting message says when the server could not load the site to check it. Before, only the editor said so.
+- Plugin: earlier versions of any file can be restored from its details. Backups of images and other files that are not text were saved, but could not be reached.
+
+### Changed
+
+- The website lives at https://mimicmanager.wefik.world. The old address redirects.
+- Plugin: on phones, the menu wraps so that every screen is visible.
+
+### Fixed
+
+- The crash check could run compiled code that PHP still had in memory and miss a fatal error, so the site went down and nothing was undone. It happened after replacing a PHP file by upload, editing an `.inc` file, or moving, renaming or trashing a folder of an active plugin or theme. On PHP 8.0 it also happened with single files. The tests had missed it because they switched that memory off.
+- The crash check loaded the front page only as the logged-in administrator, so an error in code for visitors was missed: the site failed for everyone else and the plugin said that it still works. It now loads the front page as a visitor too.
+- An older fatal error on another page, such as in a dashboard widget, made the crash check conclude that the site "was already broken" and put a harmful change back. After undoing a change it now repeats only the requests that the change affected.
+- Items moved, copied, trashed or restored in one request are now one change, checked once and taken back as a whole. Before, each item was its own change: the first ones stayed changed when a later one was undone, files that need each other were refused depending on their order, and Undo could fail for the same reason. Ten files of an active plugin now take 0.1 instead of 1.1 seconds.
+- Earlier versions of a file were lost from view when a folder around it was renamed or moved, or when the file came back from the trash under another name. A new file inherited the versions of an older one with the same path. Backups of files deleted for good stayed on the disk and could not be reached.
+- Moving two files with the same name, or a folder together with something inside it, stopped halfway.
+- Visitors kept getting the WebP copy of an image after the image itself was replaced or trashed in the file manager.
+- A replacement that the server refused was reported as done when both files had the same size.
+- Restoring a large backup needed as much memory as the file is big.
+- UI Replicator turned the header cells of tables into ordinary ones, and dropped the alt text of images whose address it could not tell.
+- Replacing a file by uploading a new one reset its permissions to 0644, so a private file became readable by other accounts on the server.
+- An entry in the trash without its file, left by an interrupted request, stopped the daily cleanup for good and could not be removed.
+- The Undo of an earlier deletion disappeared as soon as something else was deleted.
+- The Delete and F2 keys asked for the password before refusing to change locked items. They now give the reason right away.
+- Cancelling the password prompt cleared the selection.
+- After a crash was undone, the message claimed that the site was running even when that could not be checked.
+- The search title and description of a password-protected page were printed before its password was entered.
+
 ## [1.1.4] - 2026-12-22
 
 ### Changed

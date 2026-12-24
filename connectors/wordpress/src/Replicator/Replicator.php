@@ -245,16 +245,14 @@ final class Replicator {
 	}
 
 	/**
-	 * Converts an image. Without an absolute address it becomes an empty image block to fill in.
+	 * Converts an image. Without an absolute address it becomes an image block to fill in, with its alt text.
 	 *
 	 * @param \DOMElement $node Image.
 	 */
 	private function image( \DOMElement $node ): string {
 		$src = $this->address( $node->getAttribute( 'src' ) );
-		if ( ! preg_match( '#^https?://#', $src ) ) {
-			return $this->block( 'image', '<figure class="wp-block-image"><img alt=""/></figure>' );
-		}
-		return $this->block( 'image', '<figure class="wp-block-image"><img src="' . $src . '" alt="' . esc_attr( $node->getAttribute( 'alt' ) ) . '"/></figure>' );
+		$src = preg_match( '#^https?://#', $src ) ? "src=\"$src\" " : '';
+		return $this->block( 'image', "<figure class=\"wp-block-image\"><img {$src}alt=\"" . esc_attr( $node->getAttribute( 'alt' ) ) . '"/></figure>' );
 	}
 
 	/**
@@ -286,24 +284,31 @@ final class Replicator {
 	}
 
 	/**
-	 * Converts a table to plain rows.
+	 * Converts a table to its header and rows.
 	 *
 	 * @param \DOMElement $node Table.
 	 */
 	private function table( \DOMElement $node ): string {
-		$rows = '';
+		$parts = [
+			'thead' => '',
+			'tbody' => '',
+		];
 		foreach ( $node->getElementsByTagName( 'tr' ) as $row ) {
 			$cells = '';
 			// phpcs:disable WordPress.NamingConventions.ValidVariableName -- DOM properties.
 			foreach ( $row->childNodes as $cell ) {
 				if ( in_array( $cell->nodeName, [ 'td', 'th' ], true ) ) {
-					$cells .= '<td>' . $this->inline_children( $cell ) . '</td>';
+					$cells .= "<$cell->nodeName>" . $this->inline_children( $cell ) . "</$cell->nodeName>";
 				}
 			}
+			$parts[ 'thead' === $row->parentNode->nodeName ? 'thead' : 'tbody' ] .= '' === $cells ? '' : "<tr>$cells</tr>";
 			// phpcs:enable
-			$rows .= '' === $cells ? '' : "<tr>$cells</tr>";
 		}
-		return '' === $rows ? '' : $this->block( 'table', "<figure class=\"wp-block-table\"><table><tbody>$rows</tbody></table></figure>", [ 'hasFixedLayout' => false ] );
+		$html = '';
+		foreach ( array_filter( $parts ) as $part => $rows ) {
+			$html .= "<$part>$rows</$part>";
+		}
+		return '' === $html ? '' : $this->block( 'table', "<figure class=\"wp-block-table\"><table>$html</table></figure>", [ 'hasFixedLayout' => false ] );
 	}
 
 	/**

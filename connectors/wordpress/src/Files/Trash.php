@@ -46,7 +46,21 @@ final class Trash {
 			Disk::delete( "$folder/$id.json" );
 			throw $e;
 		}
+		Backups::follow( $path, "$folder/$id" );
 		return $id;
+	}
+
+	/**
+	 * Takes back put(), while the old place is still free.
+	 *
+	 * @param string $id   Trash id.
+	 * @param string $path Absolute path the item came from.
+	 */
+	public static function take_back( string $id, string $path ): void {
+		$file = Storage::path() . '/trash/' . $id;
+		Disk::move( $file, $path );
+		Backups::follow( $file, $path );
+		Disk::delete( "$file.json" );
 	}
 
 	/**
@@ -58,8 +72,10 @@ final class Trash {
 		$items = [];
 		foreach ( glob( Storage::path() . '/trash/*.json' ) ?: [] as $file ) {
 			$data = json_decode( (string) Disk::read( $file ), true );
-			if ( is_array( $data ) ) {
-				$items[] = [ 'id' => basename( $file, '.json' ) ] + $data;
+			$item = substr( $file, 0, -5 );
+			// The note is written before the item is moved, so after an interrupted request it can be alone.
+			if ( is_array( $data ) && ( file_exists( $item ) || is_link( $item ) ) ) {
+				$items[] = [ 'id' => basename( $item ) ] + $data;
 			}
 		}
 		usort( $items, static fn( array $a, array $b ): int => $b['time'] <=> $a['time'] );
@@ -67,31 +83,58 @@ final class Trash {
 	}
 
 	/**
-	 * Puts an item back, under a new name when its old one is taken.
+	 * Puts items back, all of them or none. An item gets a number when its old name is taken.
 	 *
-	 * @param string $id Trash id.
-	 * @return string Relative path it was restored to.
+	 * @param string[] $ids Trash ids.
+	 * @return array{paths: string[], guard: string} Relative paths they were restored to.
 	 */
-	public static function restore( string $id ): string {
-		[ $file, $data ] = self::find( $id );
-		$folder          = dirname( $data['path'] );
-		$folder          = '.' === $folder ? '' : $folder;
-		$made            = Paths::root();
-		foreach ( '' === $folder ? [] : explode( '/', $folder ) as $part ) {
-			$made = Paths::resolve( ltrim( Paths::relative( $made ) . '/' . $part, '/' ), false );
-			if ( ! file_exists( $made ) ) {
-				Disk::mkdir( $made );
-			}
-			$made = (string) realpath( $made );
+	public static function restore( array $ids ): array {
+		$old     = [];
+		$steps   = [];
+		$targets = [];
+		foreach ( array_map( [ self::class, 'find' ], array_unique( $ids ) ) as [ $file, $data ] ) {
+			$old[]   = Paths::root() . '/' . $data['path'];
+			$steps[] = [
+				static function () use ( $file, $data, &$targets ): void {
+					$folder           = self::parent_folder( $data['path'] );
+					$targets[ $file ] = $folder . '/' . Paths::free_name( $folder, basename( $data['path'] ) );
+					Disk::move( $file, $targets[ $file ] );
+				},
+				static function () use ( $file, &$targets ): void {
+					Disk::move( $targets[ $file ], $file );
+				},
+			];
 		}
-		$target = $made . '/' . Paths::free_name( $made, basename( $data['path'] ) );
-		CrashGuard::run( [ $target ], static fn() => Disk::move( $file, $target ), static fn() => Disk::move( $target, $file ) );
-		Disk::delete( "$file.json" );
-		return Paths::relative( $target );
+		$guard = CrashGuard::run_all( $old, $steps );
+		foreach ( $targets as $file => $target ) {
+			Backups::follow( $file, $target );
+			Disk::delete( "$file.json" );
+		}
+		return [
+			'paths' => array_map( [ Paths::class, 'relative' ], array_values( $targets ) ),
+			'guard' => $guard,
+		];
 	}
 
 	/**
-	 * Deletes one item for good.
+	 * Absolute folder that an item goes back to, created when it is gone.
+	 *
+	 * @param string $relative Old path of the item, relative to wp-content.
+	 */
+	private static function parent_folder( string $relative ): string {
+		$folder = Paths::root();
+		foreach ( array_slice( explode( '/', $relative ), 0, -1 ) as $part ) {
+			$folder = Paths::resolve( ltrim( Paths::relative( $folder ) . '/' . $part, '/' ), false );
+			if ( ! file_exists( $folder ) ) {
+				Disk::mkdir( $folder );
+			}
+			$folder = (string) realpath( $folder );
+		}
+		return $folder;
+	}
+
+	/**
+	 * Deletes one item for good, together with its backups.
 	 *
 	 * @param string $id Trash id.
 	 * @return string The path it once had.
@@ -99,6 +142,7 @@ final class Trash {
 	 */
 	public static function delete( string $id ): string {
 		[ $file, $data ] = self::find( $id );
+		Backups::forget( $file );
 		if ( ! Disk::delete( $file ) ) {
 			throw new Problem( esc_html__( 'Some files could not be deleted. Check their permissions on the server.', 'mimic-manager' ), 500 );
 		}
@@ -113,7 +157,12 @@ final class Trash {
 		$days = (int) Settings::get( 'trash_days' );
 		foreach ( $days > 0 ? self::all() : [] as $item ) {
 			if ( $item['time'] < time() - $days * DAY_IN_SECONDS ) {
-				self::delete( $item['id'] );
+				try {
+					self::delete( $item['id'] );
+				} catch ( Problem $e ) {
+					// Tried again tomorrow. Deleting it by hand in the Trash view says what is wrong.
+					continue;
+				}
 			}
 		}
 	}

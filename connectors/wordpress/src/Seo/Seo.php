@@ -153,7 +153,7 @@ final class Seo {
 	 * @param int $index 1 for title, 2 for description.
 	 */
 	private static function own_value( int $index ): string {
-		if ( ! is_singular() || 'native' !== self::provider() || ! Settings::get( 'seo_output' ) ) {
+		if ( ! is_singular() || 'native' !== self::provider() || ! Settings::get( 'seo_output' ) || post_password_required( get_queried_object_id() ) ) {
 			return '';
 		}
 		return (string) get_post_meta( get_queried_object_id(), self::PROVIDERS['native'][ $index ], true );

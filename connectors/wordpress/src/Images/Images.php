@@ -159,12 +159,21 @@ final class Images {
 		return (string) preg_replace_callback(
 			$pattern,
 			static function ( array $m ) use ( &$known, $uploads, $blog ): string {
-				$file             = $uploads[ $blog ]['basedir'] . rawurldecode( $m[2] ) . '.webp';
-				$known[ $file ] ??= is_file( $file );
+				$file             = $uploads[ $blog ]['basedir'] . rawurldecode( $m[2] );
+				$known[ $file ] ??= self::has_copy( $file );
 				return $known[ $file ] ? $m[0] . '.webp' : $m[0];
 			},
 			$html
 		);
+	}
+
+	/**
+	 * Whether an image has a WebP copy of what it shows now. When an image was replaced, its copy is older.
+	 *
+	 * @param string $file Absolute path of the image.
+	 */
+	public static function has_copy( string $file ): bool {
+		return is_file( $file ) && is_file( "$file.webp" ) && filemtime( "$file.webp" ) >= filemtime( $file );
 	}
 
 	/**

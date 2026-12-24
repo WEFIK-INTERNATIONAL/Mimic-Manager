@@ -25,7 +25,7 @@ describe('Mimic Manager API Integration Tests', () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as { status: string; version: string };
     expect(body.status).toBe('ok');
-    expect(body.version).toBe('1.1.4');
+    expect(body.version).toBe('1.2.0');
   });
 
   it('POST /api/v1/sites/pair creates a new site pairing', async () => {

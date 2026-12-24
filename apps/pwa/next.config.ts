@@ -20,12 +20,12 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    // Addresses of the unpublished dashboard prototype.
-    return ['files', 'jobs', 'media', 'media/alt-text', 'replicator', 'seo', 'settings', 'sites', 'speed'].map((path) => ({
-      source: `/${path}`,
-      destination: '/',
-      permanent: false
-    }));
+    return [
+      // The site's first address. The ZIP in /demo stays reachable there.
+      { source: '/:path((?!demo/|_next/).*)', has: [{ type: 'host', value: 'mimic-manager.vercel.app' }], destination: 'https://mimicmanager.wefik.world/:path', permanent: true },
+      // Addresses of the unpublished dashboard prototype.
+      ...['files', 'jobs', 'media', 'media/alt-text', 'replicator', 'seo', 'settings', 'sites', 'speed'].map((path) => ({ source: `/${path}`, destination: '/', permanent: false }))
+    ];
   }
 };
 

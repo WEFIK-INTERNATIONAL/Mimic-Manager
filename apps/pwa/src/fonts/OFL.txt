@@ -1,6 +1,7 @@
-Inter and JetBrains Mono are bundled with Mimic Manager under the SIL Open Font License 1.1.
+Anybody, Archivo and JetBrains Mono are used on this website under the SIL Open Font License 1.1.
 
-Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2020 The Anybody Project Authors (https://github.com/Etcetera-Type-Co/Anybody)
+Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

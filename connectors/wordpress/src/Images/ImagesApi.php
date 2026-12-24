@@ -163,7 +163,8 @@ final class ImagesApi {
 			'thumb'       => (string) wp_get_attachment_image_url( $id, 'thumbnail' ),
 			'alt'         => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
 			'convertible' => in_array( get_post_mime_type( $id ), Images::TYPES, true ),
-			'webp'        => is_array( $webp ) ? $webp : null,
+			// An outdated copy counts as none, so that the image can be converted again.
+			'webp'        => is_array( $webp ) && ( ! is_file( "$file.webp" ) || Images::has_copy( $file ) ) ? $webp : null,
 			'edit'        => (string) get_edit_post_link( $id, 'raw' ),
 		];
 	}

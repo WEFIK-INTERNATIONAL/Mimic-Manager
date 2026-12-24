@@ -71,16 +71,45 @@ final class Backups {
 	}
 
 	/**
-	 * Keeps the history attached when a file is renamed or moved.
+	 * Keeps the history attached to a file, or to every file in a folder, that has moved.
 	 *
 	 * @param string $from Old absolute path.
-	 * @param string $to   New absolute path.
+	 * @param string $to   New absolute path, where it is now.
 	 */
 	public static function follow( string $from, string $to ): void {
-		$old = self::folder( $from );
-		$new = self::folder( $to );
-		if ( is_dir( $old ) && ! file_exists( $new ) ) {
-			Disk::move( $old, $new );
+		foreach ( self::below( $to, $from ) as $file => $history ) {
+			$new = self::folder( $file );
+			if ( ! file_exists( $new ) ) {
+				Disk::move( $history, $new );
+			}
+		}
+	}
+
+	/**
+	 * Deletes the history of a file, or of every file in a folder, that is about to be deleted for good.
+	 *
+	 * @param string $path Absolute path.
+	 */
+	public static function forget( string $path ): void {
+		foreach ( self::below( $path, $path ) as $history ) {
+			Disk::delete( $history );
+		}
+	}
+
+	/**
+	 * Histories of the files at or below a path.
+	 *
+	 * @param string $path Absolute path where the files are now.
+	 * @param string $old  Absolute path that their histories were kept under.
+	 * @return iterable<string, string> Absolute folder of the history by absolute path of the file.
+	 */
+	private static function below( string $path, string $old ): iterable {
+		$known = array_flip( Disk::children( Storage::path() . '/backups' ) );
+		foreach ( $known ? Disk::files( $path ) : [] as $file ) {
+			$history = self::folder( $old . substr( $file, strlen( $path ) ) );
+			if ( isset( $known[ basename( $history ) ] ) ) {
+				yield $file => $history;
+			}
 		}
 	}
 

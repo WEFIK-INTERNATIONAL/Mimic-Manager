@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import { SITE_URL, SUMMARY } from '../site';
 import './site.css';
 
-const sans = localFont({ src: '../fonts/inter-latin.woff2', variable: '--font-sans', weight: '100 900' });
+const display = localFont({ src: '../fonts/anybody-latin.woff2', variable: '--font-display', weight: '100 900', declarations: [{ prop: 'font-stretch', value: '50% 150%' }], adjustFontFallback: false, fallback: ['Anybody Stand-in'] });
+const text = localFont({ src: '../fonts/archivo-latin.woff2', variable: '--font-text', weight: '100 900', adjustFontFallback: false, fallback: ['Archivo Stand-in'] });
 const mono = localFont({ src: '../fonts/jetbrains-mono-latin.woff2', variable: '--font-mono', weight: '100 800', preload: false });
 
 export const metadata: Metadata = {
@@ -13,15 +14,15 @@ export const metadata: Metadata = {
   description: SUMMARY,
   manifest: '/manifest.json',
   icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
-  openGraph: { type: 'website', siteName: 'Mimic Manager', title: 'Edit WordPress files without breaking your site', description: SUMMARY },
+  openGraph: { type: 'website', url: SITE_URL, siteName: 'Mimic Manager', title: 'The WordPress file manager with an undo button', description: SUMMARY },
   twitter: { card: 'summary_large_image' }
 };
 
-export const viewport: Viewport = { themeColor: '#f6f7fa' };
+export const viewport: Viewport = { themeColor: '#ffb21a' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

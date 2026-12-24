@@ -19,7 +19,6 @@ const stamp = process.env.MM_STAMP || 'e2e-' + Date.now();
 const browser = await chromium.launch( { channel: process.env.PW_CHANNEL || 'chrome' } );
 const context = await browser.newContext( { viewport: { width: 1400, height: 900 }, acceptDownloads: true } );
 const page = await context.newPage();
-page.setDefaultTimeout( 8000 );
 const problems = [];
 let expected = 0;
 page.on( 'pageerror', ( e ) => problems.push( 'page error: ' + e.message ) );
@@ -80,8 +79,10 @@ const step = async ( name, run ) => {
 await page.goto( base + '/wp-login.php' );
 await page.fill( '#user_login', 'admin' );
 await page.fill( '#user_pass', password );
+// The first load of the dashboard on a new site is slow.
 await page.click( '#wp-submit' );
 await page.waitForURL( /wp-admin/ );
+page.setDefaultTimeout( 8000 );
 
 await step( 'files: opens locked, asks for the password when needed', async () => {
 	await screen( 'files' );
@@ -173,9 +174,17 @@ await step( 'editor: save, syntax error, compare, restore', async () => {
 } );
 
 await step( 'files: rename, permissions, details, duplicate', async () => {
+	// As on a server that cannot load its own pages.
+	await page.route( /files(%2F|\/)rename/, async ( route ) => {
+		const response = await route.fetch();
+		await route.fulfill( { response, json: { ...await response.json(), guard: 'unverified' } } );
+	}, { times: 1 } );
 	await menu( 'hello.php', 'Rename' );
 	await fill( 'New name', 'renamed.php', 'Rename' );
 	await row( 'renamed.php' ).waitFor();
+	const warning = page.locator( '.mm-error', { hasText: 'could not load your site to check it' } );
+	await warning.getByRole( 'button' ).click();
+	await warning.waitFor( { state: 'hidden' } );
 	await menu( 'renamed.php', 'Permissions' );
 	await page.getByRole( 'dialog' ).getByLabel( 'Group: Read' ).uncheck();
 	await shot( 'permissions' );
@@ -184,6 +193,19 @@ await step( 'files: rename, permissions, details, duplicate', async () => {
 	await menu( 'renamed.php', 'Details' );
 	await page.getByText( 'SHA-256' ).waitFor();
 	await button( 'Close', page.locator( '.mm-dialog-actions' ) ).click();
+	// A file that is not text cannot be opened in the editor, so its earlier versions are here.
+	const big = fs.readFileSync( path.join( work, 'big.bin' ) );
+	fs.writeFileSync( path.join( work, 'big.bin' ), 'replaced by mistake' );
+	await page.locator( 'input[type=file]' ).setInputFiles( path.join( work, 'big.bin' ) );
+	await button( 'Replace' ).click();
+	await row( 'big.bin' ).getByText( '19 B' ).waitFor();
+	await menu( 'big.bin', 'Details' );
+	await shot( 'details-backups' );
+	await button( 'Restore', page.locator( '.mm-backups' ) ).click();
+	await toast( 'Backup restored.' );
+	await row( 'big.bin' ).getByText( '7 MB' ).waitFor();
+	const [ restored ] = await Promise.all( [ page.waitForEvent( 'download' ), menu( 'big.bin', 'Download' ) ] );
+	assert.ok( fs.readFileSync( await restored.path() ).equals( big ), 'the old version is back' );
 	await menu( 'renamed.php', 'Duplicate' );
 	await row( 'renamed-2.php' ).waitFor();
 } );
@@ -234,6 +256,19 @@ await step( 'files: right-click menu, trash, undo, trash tab', async () => {
 	await button( 'Files' ).click();
 } );
 
+await step( 'files: quick deletions each keep their Undo', async () => {
+	await page.reload();
+	for ( const name of [ 'notes.txt', 'pack.zip' ] ) {
+		await menu( name, 'Move to trash' );
+		await row( name ).waitFor( { state: 'hidden' } );
+	}
+	assert.equal( await button( 'Undo' ).count(), 2 );
+	await button( 'Undo' ).first().click();
+	await row( 'notes.txt' ).waitFor();
+	await button( 'Undo' ).last().click();
+	await row( 'pack.zip' ).waitFor();
+} );
+
 await step( 'files: a change that crashes the site is undone', async () => {
 	await page.locator( '.mm-tree' ).getByRole( 'button', { name: 'themes', exact: true } ).click();
 	const theme = await page.evaluate( async () => ( await window.wp.apiFetch( { path: '/wp/v2/themes?status=active' } ) )[ 0 ].stylesheet );
@@ -266,6 +301,37 @@ await step( 'files: a change that crashes the site is undone', async () => {
 	await page.locator( '.mm-crumbs' ).getByRole( 'button', { name: 'wp-content' } ).click();
 	await row( stamp ).locator( '.mm-name' ).click();
 	await row( 'pack.zip' ).waitFor();
+} );
+
+await step( 'files: code PHP keeps in memory cannot hide a crash', async () => {
+	// test.sh made this plugin. Its files are old enough for PHP to keep their compiled code, as on a real site.
+	const folder = 'plugins/mm-cached';
+	const bad = '<?php\nmm_missing_function();\n';
+	const call = ( route, data ) => page.evaluate( async ( [ route, data ] ) => {
+		let options = { data };
+		if ( data.piece ) {
+			options = { body: new FormData() };
+			Object.entries( data ).forEach( ( [ name, value ] ) => options.body.append( name, name === 'piece' ? new Blob( [ value ] ) : value ) );
+		}
+		return window.wp.apiFetch( { path: '/mimic-manager/v1/files/' + route, method: 'POST', ...options } ).then( () => 'accepted', ( e ) => e.code );
+	}, [ route, data ] );
+	const { hash } = await page.evaluate( ( file ) => window.wp.apiFetch( { path: '/mimic-manager/v1/files/content?path=' + file } ), folder + '/edited.inc' );
+	const ways = {
+		'editing a file': [ 'content', { path: folder + '/edited.inc', content: bad, hash } ],
+		'replacing a file': [ 'upload', { id: 'a'.repeat( 32 ), offset: 0, size: bad.length, name: 'replaced.php', path: folder, replace: 1, piece: bad } ],
+		'trashing a file': [ 'trash', { items: [ folder + '/trashed.php' ] } ],
+		'trashing a folder': [ 'trash', { items: [ folder + '/one' ] } ],
+		'renaming a folder': [ 'rename', { path: folder + '/two', name: 'gone' } ],
+		'moving a folder': [ 'move', { items: [ folder + '/three' ], path: 'uploads' } ],
+	};
+	for ( const [ way, [ route, data ] ] of Object.entries( ways ) ) {
+		for ( let visit = 0; visit < 3; visit++ ) {
+			assert.equal( ( await context.request.get( base + '/' ) ).status(), 200 );
+		}
+		expected++;
+		assert.equal( await call( route, data ), 'mimic_manager_crash', way );
+	}
+	assert.equal( ( await context.request.get( base + '/' ) ).status(), 200 );
 } );
 
 await step( 'files: thumbnails, pins and shortcuts', async () => {
@@ -335,6 +401,19 @@ await step( 'files: active plugin is locked, locking stops changes', async () =>
 	await button( 'Lock now' ).click();
 	await button( 'Unlock editing' ).waitFor();
 	await page.locator( '.mm-crumbs' ).getByRole( 'button', { name: 'wp-content' } ).click();
+	// The Delete key explains itself at once, instead of asking for the password first.
+	await row( 'plugins' ).getByRole( 'checkbox' ).check();
+	await page.keyboard.press( 'Delete' );
+	await page.locator( '.mm-error', { hasText: 'plugins: WordPress needs this folder.' } ).waitFor();
+	assert.equal( await page.getByRole( 'dialog' ).count(), 0 );
+	await row( 'plugins' ).getByRole( 'checkbox' ).uncheck();
+	// Backing out of the password keeps the selection.
+	await row( stamp ).getByRole( 'checkbox' ).check();
+	await page.keyboard.press( 'Delete' );
+	await button( 'Cancel', page.getByRole( 'dialog', { name: 'Unlock editing' } ) ).click();
+	await page.getByRole( 'dialog' ).waitFor( { state: 'hidden' } );
+	assert.ok( await row( stamp ).getByRole( 'checkbox' ).isChecked(), 'still selected' );
+	await row( stamp ).getByRole( 'checkbox' ).uncheck();
 	await menu( stamp, 'Move to trash' );
 	await page.getByRole( 'dialog', { name: 'Unlock editing' } ).getByLabel( 'Password' ).fill( password );
 	await button( 'Unlock', page.getByRole( 'dialog' ) ).click();
@@ -398,7 +477,7 @@ await step( 'seo: fill a description', async () => {
 await step( 'replicator: every block is valid in the editor', async () => {
 	await screen( 'replicator' );
 	await button( 'From pasted HTML' ).click();
-	await page.getByRole( 'textbox', { name: 'HTML' } ).fill( fs.readFileSync( new URL( '../test/fixtures/replicator/02-pricing.html', import.meta.url ), 'utf8' ) + '<ol><li>a<ul><li>b</li></ul></li></ol><table><tr><th>x</th><td>y</td></tr></table><blockquote>q</blockquote><hr><pre>code  x</pre><img src="https://example.com/a.png" alt="A &quot;b&quot;"><h4>Deep <em>head</em></h4><a class="btn" href="https://example.com/?a=1&b=2">Go</a>' );
+	await page.getByRole( 'textbox', { name: 'HTML' } ).fill( fs.readFileSync( new URL( '../test/fixtures/replicator/02-pricing.html', import.meta.url ), 'utf8' ) + '<ol><li>a<ul><li>b</li></ul></li></ol><table><thead><tr><th>x</th><th>y</th></tr></thead><tr><th>a</th><td>b</td></tr></table><img src="b.png" alt="B"><blockquote>q</blockquote><hr><pre>code  x</pre><img src="https://example.com/a.png" alt="A &quot;b&quot;"><h4>Deep <em>head</em></h4><a class="btn" href="https://example.com/?a=1&b=2">Go</a>' );
 	await button( 'Convert to blocks' ).click();
 	const made = await page.getByText( 'Blocks made:' ).innerText();
 	for ( const name of [ 'heading', 'paragraph', 'button', 'columns', 'list', 'table', 'quote', 'separator', 'preformatted', 'image' ] ) {
@@ -441,7 +520,7 @@ await step( 'settings: saved and kept', async () => {
 } );
 
 await step( 'small screens: nothing is wider than the page', async () => {
-	await page.setViewportSize( { width: 390, height: 800 } );
+	await page.setViewportSize( { width: 360, height: 800 } );
 	for ( const name of [ 'files', 'images', 'speed', 'seo', 'replicator', 'settings' ] ) {
 		await screen( name );
 		await page.locator( '#mimic-manager h1' ).waitFor();
@@ -449,6 +528,8 @@ await step( 'small screens: nothing is wider than the page', async () => {
 		await shot( 'mobile-' + name );
 		const over = await page.evaluate( () => document.getElementById( 'mimic-manager' ).scrollWidth - document.getElementById( 'mimic-manager' ).clientWidth );
 		assert.ok( over <= 1, `${ name } overflows by ${ over }px` );
+		const cut = await page.evaluate( () => [ ...document.querySelectorAll( '.mm-top nav a, .mm-tabs button' ) ].filter( ( el ) => el.getBoundingClientRect().right > el.parentElement.getBoundingClientRect().right + 1 ).map( ( el ) => el.textContent ) );
+		assert.deepEqual( cut, [], `${ name }: menu items out of sight` );
 	}
 } );
 

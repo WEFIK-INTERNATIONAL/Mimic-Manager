@@ -40,7 +40,7 @@ Add the following production environment variable:
 | `NEXT_PUBLIC_APP_NAME` | `Mimic Manager` | Application display name |
 
 ### Step 5: Deploy
-Click **Deploy**. Vercel will build and assign a production URL (e.g. `https://mimic-manager.vercel.app`).
+Click **Deploy**. Vercel will build and assign a production URL (e.g. `https://mimic-manager.vercel.app`). The website uses the custom domain `https://mimicmanager.wefik.world`.
 
 ---
 

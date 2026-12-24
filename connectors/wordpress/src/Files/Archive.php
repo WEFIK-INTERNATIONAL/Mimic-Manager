@@ -133,7 +133,7 @@ final class Archive {
 				++$count;
 			}
 			$target = $parent . '/' . Paths::free_name( $parent, pathinfo( $path, PATHINFO_FILENAME ) );
-			CrashGuard::run( [ $target ], static fn() => Disk::move( $temp, $target ), static fn() => Disk::move( $target, $temp ) );
+			$guard  = CrashGuard::run( [ $target ], static fn() => Disk::move( $temp, $target ), static fn() => Disk::move( $target, $temp ) );
 		} catch ( \Throwable $e ) {
 			Disk::delete( $temp );
 			throw $e;
@@ -144,6 +144,7 @@ final class Archive {
 		return [
 			'count'   => $count,
 			'skipped' => $skipped,
+			'guard'   => $guard,
 		] + FileManager::describe( $target );
 	}
 

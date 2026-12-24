@@ -313,3 +313,11 @@
   - `ADR-0018: File manager safety model`
   - `ADR-0019: Own visual identity on WordPress components, and a storage view` (1.1.0)
   - `ADR-0020: The Vercel site is the plugin's website, with a live demo`
+
+---
+
+### GATE APPROVAL: Plugin check and home page (1.2.0)
+- **Status:** APPROVED: home-page-1.2.0 2026-12-24 (under the owner's written request of the same date to design, build, test and publish it)
+- **Decisions & Records:**
+  - `ADR-0021: The home page breaks, then undoes itself`: four hostile reviewers, 27 findings, settled in the document
+  - `ADR-0018`: amended. The crash check drops compiled code first, also loads the front page as a visitor, and treats everything in one request as one change

@@ -9,7 +9,7 @@ set -euo pipefail
 
 BASE_URL="${1:-http://localhost:10000}"
 BASE_URL="${BASE_URL%/}"
-PWA_ORIGIN="${PWA_ORIGIN:-https://mimic-manager.vercel.app}"
+PWA_ORIGIN="${PWA_ORIGIN:-https://mimicmanager.wefik.world}"
 
 echo "=============================================================================="
 echo "Mimic Manager Production Smoke Test Suite"

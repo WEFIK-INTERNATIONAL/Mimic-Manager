@@ -1,7 +1,7 @@
 # Search visibility
 
 **Status:** ACTIVE
-**Last-reviewed:** 2026-12-22
+**Last-reviewed:** 2026-12-24
 
 Nobody can promise a position in Google or in the plugin directory. This is what we target and why.
 
@@ -35,8 +35,9 @@ The owner wants no public mention of the source repository on the website, in th
 
 ## Owner steps
 
-1. Add the site to Google Search Console and submit `https://mimic-manager.vercel.app/sitemap.xml`.
-2. Link to the website from wefik.in.
-3. Better: move the site to a wefik.in subdomain. Change `SITE_URL` in `apps/pwa/src/site.ts` and add the domain in Vercel.
+1. Add `https://mimicmanager.wefik.world` to Google Search Console and submit `https://mimicmanager.wefik.world/sitemap.xml`.
+2. Link to the website from wefik.in and wefik.world.
+
+The site moved from `mimic-manager.vercel.app` on 2026-12-24. Its pages redirect to the new address (`apps/pwa/next.config.ts`). The address used in links and search data is `SITE_URL` in `apps/pwa/src/site.ts`.
 
 Bing and other IndexNow search engines are told about changes with the key file `apps/pwa/public/5013679349e6fa32f30cd1b290fcd32e.txt`. The key is public by design.

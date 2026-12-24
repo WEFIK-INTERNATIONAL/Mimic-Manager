@@ -1,7 +1,9 @@
 import pkg from '../package.json';
 
 export const VERSION = pkg.version;
-export const SITE_URL = 'https://mimic-manager.vercel.app';
+/** Release date of VERSION. */
+export const RELEASED = '2026-12-24';
+export const SITE_URL = 'https://mimicmanager.wefik.world';
 /** Written by pnpm plugin:build. Also installed by the live demo. */
 export const DOWNLOAD = '/demo/mimic-manager.zip';
 export const CONTACT = 'https://www.wefik.in/contact';

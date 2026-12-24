@@ -68,6 +68,23 @@ final class SiteTest extends TestCase {
 		wp_delete_attachment( $jpg, true );
 	}
 
+	public function test_webp_copy_of_a_replaced_image_is_not_used(): void {
+		$id   = $this->image( 'mm-logo.jpg', 'jpg' );
+		$file = get_attached_file( $id );
+		$tag  = '<img src="' . wp_get_attachment_url( $id ) . '">';
+		$this->assertTrue( Images::has_copy( $file ) );
+		$this->assertIsArray( $this->ok( 'POST', "/images/$id/alt", [ 'alt' => 'Logo' ] )['webp'] );
+
+		touch( $file, time() + 5 ); // As after an upload that replaces the image.
+		clearstatcache();
+		$this->assertSame( $tag, Images::deliver( $tag ), 'visitors get the new picture' );
+		$this->assertNull( $this->ok( 'POST', "/images/$id/alt", [ 'alt' => 'Logo' ] )['webp'], 'it can be converted again' );
+
+		touch( $file );
+		$this->assertIsArray( $this->ok( 'POST', "/images/$id/convert" )['webp'] );
+		wp_delete_attachment( $id, true );
+	}
+
 	public function test_alt_text_and_filters(): void {
 		$id = $this->image( 'mm-alt.jpg', 'jpg' );
 		$this->assertContains( $id, array_column( $this->ok( 'GET', '/images', [ 'filter' => 'no_alt', 'search' => 'mm-alt' ] )['items'], 'id' ) );
@@ -123,6 +140,9 @@ final class SiteTest extends TestCase {
 		$html = wp_remote_retrieve_body( wp_remote_get( get_permalink( $id ) ) );
 		$this->assertStringContainsString( '<meta name="description" content="Best bread &quot;in&quot; town" />', $html );
 		$this->assertMatchesRegularExpression( '#<title>Bread (&amp;|&\#038;) (&quot;|&\#8220;)Rolls#', $html );
+		wp_update_post( [ 'ID' => $id, 'post_password' => 'secret' ] );
+		$this->assertStringNotContainsString( 'Best bread', wp_remote_retrieve_body( wp_remote_get( get_permalink( $id ) ) ), 'a protected page keeps its description to itself' );
+		wp_update_post( [ 'ID' => $id, 'post_password' => '' ] );
 		$this->ok( 'POST', '/settings', [ 'seo_output' => false ] );
 		$this->assertStringNotContainsString( 'Best bread', wp_remote_retrieve_body( wp_remote_get( get_permalink( $id ) ) ) );
 		wp_delete_post( $id, true );
@@ -138,6 +158,9 @@ final class SiteTest extends TestCase {
 		$this->assertStringContainsString( '<strong>bold</strong>', $out['content'] );
 		$this->assertStringContainsString( '<a href="https://ok.example/">ok</a>', $out['content'] );
 		$this->assertSame( [ 'script' => 1 ], $out['skipped'] );
+		$this->assertStringContainsString( '<img alt="z"/>', $out['content'], 'an image without an address keeps its alt text' );
+		$table = $this->ok( 'POST', '/replicator', [ 'html' => '<table><thead><tr><th>Day</th><th>Opens</th></tr></thead><tbody><tr><th>Monday</th><td>8:00</td></tr></tbody></table>' ] );
+		$this->assertStringContainsString( '<table><thead><tr><th>Day</th><th>Opens</th></tr></thead><tbody><tr><th>Monday</th><td>8:00</td></tr></tbody></table>', $table['content'] );
 		$this->assertSame( 1, $out['made']['columns'] );
 		$this->assertCount( 2, $out['sections'] );
 		$part = $this->ok( 'POST', '/replicator', [ 'html' => $html, 'section' => '0' ] );

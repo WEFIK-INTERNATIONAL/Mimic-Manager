@@ -358,10 +358,11 @@ button.mm-name:hover { color: var(--mm-accent-dark); }
 .mm-editor-code .CodeMirror { font-family: var(--mm-mono); font-size: 13px; height: 100%; inset: 0; line-height: 1.6; position: absolute; }
 .mm-editor-code .CodeMirror-gutters { background: #fbfbfd; border-color: var(--mm-line-soft); }
 .mm-editor aside { flex: 0 0 240px; overflow: auto; }
-.mm-editor aside ul { margin: 0; }
-.mm-editor aside li { border-bottom: 1px solid var(--mm-line-soft); margin: 0; padding: 12px 0; }
-.mm-editor aside .mm-muted { margin-left: 8px; }
-.mm-editor aside .components-button { margin: 4px 12px 0 0; }
+.mm-backups { margin: 0; }
+.mm-backups li { border-bottom: 1px solid var(--mm-line-soft); margin: 0; padding: 12px 0; }
+.mm-backups .mm-muted { margin-left: 8px; }
+.mm-backups .components-button { margin: 4px 12px 0 0; }
+.mm-dialog .mm-backups { max-height: 220px; overflow: auto; }
 
 .mm-code textarea,
 .mm-blocks { font-family: var(--mm-mono) !important; font-size: 12px !important; }
@@ -387,7 +388,8 @@ button.mm-name:hover { color: var(--mm-accent-dark); }
 @media (max-width: 782px) {
 	.mm-top { align-items: flex-start; flex-direction: column; gap: 4px; padding: 12px 8px 8px; }
 	.mm-brand { padding: 0 8px; }
-	.mm-top nav { max-width: 100%; }
+	.mm-top nav { flex-wrap: wrap; max-width: 100%; }
+	.mm-tabs button { gap: 6px; padding: 4px 8px; }
 	.mm-table :is(.mm-col-modified, .mm-col-mode) { display: none; }
 	.mm-searchbar { flex-wrap: wrap; }
 	.mm-stats > div { border-left: 0; padding: 0 24px 0 0; }

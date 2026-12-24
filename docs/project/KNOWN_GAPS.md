@@ -4,7 +4,7 @@ All items listed here are intentional architectural boundaries, out-of-scope fea
 
 ---
 
-## 0. Status on 2026-12-22 (plugin 1.0.0)
+## 0. Status on 2026-12-24 (plugin 1.2.0)
 
 This section replaces anything below that contradicts it.
 
@@ -12,12 +12,19 @@ This section replaces anything below that contradicts it.
 
 - Folders cannot be dropped into the file manager to upload them. They have to be zipped first.
 - On servers that ignore `.htaccess` and `web.config`, such as nginx, trash and backups are kept private only by their random folder name.
-- The crash guard needs the server to be able to request its own pages. Where it cannot, saves are reported as unverified.
-- The crash guard checks the front page and the dashboard. (The dashboard check did not work before 1.1.1.) An error that appears only on another page is not noticed.
+- The crash guard needs the server to be able to request its own pages. Where it cannot, the screen says after every change to active code that it was not checked.
+- Some hosts forbid plugins to clear PHP's compiled code (`opcache.restrict_api`). There, the check after a change can still run the old code.
+- Imports from hosts that only have an IPv6 address are refused, because WordPress refuses them too.
+- On a network, site administrators are not told that the settings for files belong to the network.
+- The crash guard checks the dashboard and the front page, as the user and as a visitor. An error that appears only on another page is not noticed.
 - All in One SEO and The SEO Framework keep data in their own format, so the SEO screen points there instead of editing it.
 - UI Replicator reads HTML as sent by the server. Pages built in the browser by JavaScript have to be pasted. Colours and fonts are not copied.
 - Tested with Apache only. Not tested on nginx, LiteSpeed, IIS or Windows.
 - No formal accessibility audit has been done. Keyboard use and accessible names are covered by the browser tests.
+
+**Website**
+
+- The automatic test runs in Chrome only. Firefox and WebKit (Safari) were checked by hand for 1.2.0. No real iPhone or Android phone was used.
 
 **API and dashboard**
 

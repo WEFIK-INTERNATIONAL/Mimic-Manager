@@ -240,3 +240,38 @@ Built ZIP (sha256 `badfbb2bcb2c89669c0597d3f86d1ca3e7dc3f6105aa3aa8dbd1ea183d749
 ## Run: 2026-12-22: plugin 1.1.4 and self-hosted download
 
 Built ZIP (sha256 `8a33dfce030d2bad74aedd373ad5c49e276b2b4ab5d10d4d3ef09995972daf58`) on WordPress 7.2 with PHP 8.3: PHPUnit 35 tests and 418 assertions, all browser steps, Plugin Check without errors. `pnpm test`, `pnpm build`, `pnpm lint:php`, `pnpm version:check` and `e2e/site.e2e.mjs` passed. WordPress 6.4 and multisite were not run again: only a link and version numbers changed in the plugin.
+
+## Run: 2026-12-24: plugin 1.2.0 and the new home page
+
+**Plugin, before the changes (1.1.4 source):** PHPUnit 35 tests and 418 assertions and all 18 browser steps passed. A review of every file by four reviewers, a hands-on pass through all screens at three window sizes, and a second set of reviewers who tried to disprove each finding, left ten findings. Eight were fixed. Four PHP tests and the browser steps for them failed on the old code and pass now. Not changed: site administrators on a network get no warning for file settings that they never see, and imports from hosts that only have an IPv6 address stay impossible, because WordPress refuses them too.
+
+**Plugin, second round.** Checking the words on the new home page against the code led to defects that the review had missed. The largest was hidden by the test setup itself: it switched PHP's code cache off, so the crash check always saw the newest file. With the cache as on an ordinary host, a file that breaks an active plugin was accepted, and the site went down, in these ways:
+
+| Attempt to break an active plugin | PHP 8.3 before | PHP 8.0 before | Now, both |
+|---|---|---|---|
+| Edit a `.php` file | undone | undone | undone |
+| Edit an `.inc` file | site down | site down | undone |
+| Replace a file by upload | site down | site down | undone |
+| Trash, rename or move a file | undone | site down | undone |
+| Trash, rename or move a folder | site down | site down | undone |
+
+Also found and fixed in this round, each with a test that fails on the build before: errors that only visitors get; an older error elsewhere that switched the check off; requests with several items that were left half done, or whose Undo failed; backups of files that are not text, which could not be reached; histories that were lost when a folder was renamed; backups that stayed after their file was deleted for good; WebP copies of replaced images; replacements that failed but were reported as done; table headers and alt text in UI Replicator.
+
+Three testers then tried to break the promises on sites set up like ordinary hosts, and a second agent repeated what they found. Two findings about UI Replicator and one about histories were fixed. The last one is the limit named on the home page: when WordPress cannot start at all, no plugin can help.
+
+Further checks by hand, all passed: parent and child theme, a plugin that is one file, drop-ins, must-use plugins and used-up memory with `opcache.validate_timestamps=0`; a 180 MB file replaced, restored and copied with a memory limit of 64 MB; nine awkward file names through eight operations each; eight operations on a full disk without a lost byte; a folder of 100,000 files renamed in 0.1 seconds; image addresses in responsive images, galleries, covers, featured images, feeds, after regenerating and after rotating; deferred scripts with real jQuery code.
+
+**Plugin, built ZIP** (sha256 `ce3c5e03eb5bb1b58da78d47cfbd75c252dca95daf6f9e840da769072cc8dd1c`):
+
+| Environment | Groups | Result |
+|---|---|---|
+| WordPress 7.2, PHP 8.3 | all | OK (47 tests, 543 assertions), all 20 browser steps, Plugin Check without errors |
+| WordPress 7.2, PHP 8.5 | php, files | OK (47 tests, 543 assertions), all 14 browser steps for files |
+| WordPress 7.2, PHP 8.3, multisite | php | OK (47 tests, 550 assertions) |
+| WordPress 6.4.1, PHP 8.0 | php, files | OK (47 tests, 543 assertions), all 14 browser steps for files |
+
+**Website, production build:** `e2e/site.e2e.mjs` passed with the 3D scene and the live demo, and as the still version. Lighthouse, still version: 100 in every category on phone and desktop. On a computer with a graphics card, performance on the phone setting was 99. The 3D code (146 KB compressed) loads only after the first movement, touch or scroll, or after three seconds, so Lighthouse does not include it. When it was loaded from the start, performance on the phone setting was between 71 and 86. The running scene held 60 frames per second on an Intel UHD 630. Firefox 158 and WebKit 27.2 showed every section, and the page returned to exactly the same place after the break.
+
+**Everything else:** `pnpm test` (11 of 11 tasks), `e2e/roundtrip.test.ts`, coding standards, version, brand, spacing, contrast and ZIP checks passed, together with the package updates of 2026-12-22.
+
+**Not tested:** real phones, Safari on a Mac or iPhone, nginx, LiteSpeed, IIS, Windows, sites behind HTTP basic authentication, and page cache plugins.

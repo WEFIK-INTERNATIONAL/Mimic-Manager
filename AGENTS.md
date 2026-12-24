@@ -1,7 +1,7 @@
 # AGENTS.md — Agent Operating Manual
 
 **Status:** ACTIVE  
-**Last-reviewed:** 2026-10-29  
+**Last-reviewed:** 2026-12-24  
 **Applies-to:** All autonomous development sessions  
 **Related-docs:** [00-index.md](file:///home/dayshift/Pictures/Mimic%20Manager/docs/00-index.md), [docs/engineering/DEFINITION_OF_DONE.md](file:///home/dayshift/Pictures/Mimic%20Manager/docs/engineering/DEFINITION_OF_DONE.md), [docs/project/PLAN.md](file:///home/dayshift/Pictures/Mimic%20Manager/docs/project/PLAN.md), [docs/project/DECISIONS.md](file:///home/dayshift/Pictures/Mimic%20Manager/docs/project/DECISIONS.md)
 
@@ -108,6 +108,7 @@ Record every architectural decision in `docs/architecture/adr/NNNN-title.md` and
 6. **WordPress admin functions in REST:** Files in `wp-admin/includes` are not loaded in REST requests. Tests must not load them either, or they hide the resulting fatal errors.
 7. **Login cookies in REST:** Browsers send `AUTH_COOKIE` only to wp-admin, never to the REST API. Do not set it in tests; it hid a broken crash check until 1.1.1.
 8. **Nested dialogs:** WordPress closes a dialog when another opens beside it. Prompts are drawn inside the open dialog by `Layer` in `assets/js/common.js`.
+9. **PHP keeps compiled code in memory (opcache):** After a file changes, moves or disappears, PHP can run its old code for seconds or minutes. `CrashGuard::change()` drops that code before every check. Never switch the cache off to make a browser test pass; it hid a broken crash check until 1.2.0.
 
 ---
 

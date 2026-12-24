@@ -54,9 +54,11 @@ final class Disk {
 	 * @param string $path Absolute path.
 	 */
 	public static function refresh( string $path ): void {
-		require_once ABSPATH . 'wp-admin/includes/file.php'; // Not loaded in REST requests.
 		clearstatcache();
-		wp_opcache_invalidate( $path, true );
+		if ( function_exists( 'opcache_invalidate' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Warns where the host restricts it. wp_opcache_invalidate() skips .inc files.
+			@opcache_invalidate( $path, true );
+		}
 	}
 
 	/**
@@ -123,9 +125,10 @@ final class Disk {
 			return 0;
 		}
 		if ( ! is_dir( $from ) ) {
-			if ( ! self::fs()->copy( $from, $to, true, fileperms( $from ) & 0777 ) && ( ! file_exists( $to ) || filesize( $to ) !== filesize( $from ) ) ) {
+			if ( ! self::fs()->copy( $from, $to, true, fileperms( $from ) & 0777 ) && ( ! is_file( $to ) || md5_file( $to ) !== md5_file( $from ) ) ) {
 				throw new Problem( esc_html__( 'The server could not copy everything. Check permissions and free disk space.', 'mimic-manager' ), 500 );
 			}
+			self::refresh( $to );
 			return 0;
 		}
 		self::mkdir( $to );
@@ -168,6 +171,18 @@ final class Disk {
 	public static function children( string $path ): array {
 		$names = is_readable( $path ) ? scandir( $path ) : false;
 		return false === $names ? [] : array_values( array_diff( $names, [ '.', '..' ] ) );
+	}
+
+	/**
+	 * Every file at or below a path, one at a time because a folder can hold very many.
+	 *
+	 * @param string $path Absolute path.
+	 * @return iterable<string>
+	 */
+	public static function files( string $path ): iterable {
+		return is_dir( $path ) && is_readable( $path )
+			? new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $path, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_PATHNAME ), \RecursiveIteratorIterator::LEAVES_ONLY, \RecursiveIteratorIterator::CATCH_GET_CHILD )
+			: [ $path ];
 	}
 
 	/**

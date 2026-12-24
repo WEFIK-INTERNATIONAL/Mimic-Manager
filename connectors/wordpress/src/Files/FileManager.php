@@ -139,19 +139,27 @@ final class FileManager {
 	}
 
 	/**
-	 * Restores a backup. The current version is backed up first.
+	 * Restores a backup of any file. The current version is backed up first.
 	 *
 	 * @param string $relative Path relative to wp-content.
 	 * @param string $id       Backup id.
-	 * @return array<string, mixed>
+	 * @return array{guard: string}
 	 */
 	public static function restore_backup( string $relative, string $id ): array {
-		$path = Paths::resolve_open( $relative );
+		$path = (string) realpath( Paths::resolve_open( $relative ) );
 		self::refuse_own_files( $path );
-		$content = (string) Disk::read( Backups::locate( $path, $id ) );
-		$guard   = self::overwrite( $path, static fn() => Disk::write( $path, $content ) );
+		$backup = Backups::locate( $path, $id );
+		$temp   = Storage::temp();
+		try {
+			// Backing up the current version can push this one out of the history, so work from a copy.
+			Disk::copy( $backup, $temp );
+			Disk::fs()->chmod( $temp, fileperms( $path ) & 0777 );
+			$guard = self::overwrite( $path, static fn() => Disk::copy( $temp, $path ) );
+		} finally {
+			Disk::delete( $temp );
+		}
 		Log::add( 'backup_restored', Paths::relative( $path ) );
-		return [ 'guard' => $guard ] + self::read( $relative );
+		return [ 'guard' => $guard ];
 	}
 
 	/**
@@ -188,108 +196,124 @@ final class FileManager {
 	public static function rename( string $relative, string $name ): array {
 		$path   = self::movable( $relative );
 		$target = dirname( $path ) . '/' . Paths::check_name( $name );
-		self::relocate( $path, $target );
+		$guard  = self::relocate( [ $path => $target ] );
 		Log::add( 'renamed', Paths::relative( $path ) . ' → ' . basename( $target ) );
-		return self::describe( $target );
+		return [ 'guard' => $guard ] + self::describe( $target );
 	}
 
 	/**
-	 * Moves items into a folder.
+	 * Moves items into a folder, all of them or none.
 	 *
 	 * @param string[] $items  Paths relative to wp-content.
 	 * @param string   $folder Target folder.
-	 * @return array{done: int}
-	 * @throws Problem When a folder would move into itself.
+	 * @return array{done: int, guard: string}
+	 * @throws Problem When a folder would move into itself or a name is taken.
 	 */
 	public static function move( array $items, string $folder ): array {
 		$target = Paths::resolve_dir( $folder );
 		self::refuse_own_files( $target );
-		$paths = array_map( [ self::class, 'movable' ], $items );
-		foreach ( $paths as $path ) {
+		$moves = [];
+		foreach ( self::outermost( array_map( [ self::class, 'movable' ], $items ) ) as $path ) {
 			self::refuse_nesting( $path, $target );
 			$new = $target . '/' . basename( $path );
 			if ( file_exists( $new ) || is_link( $new ) ) {
 				/* translators: %s: file name. */
 				throw new Problem( sprintf( esc_html__( '"%s" already exists in that folder. Nothing was moved.', 'mimic-manager' ), esc_html( basename( $path ) ) ), 409, 'mimic_manager_exists' );
 			}
+			if ( in_array( $new, $moves, true ) ) {
+				/* translators: %s: file name. */
+				throw new Problem( sprintf( esc_html__( 'Two of these items are called "%s". Nothing was moved.', 'mimic-manager' ), esc_html( basename( $path ) ) ), 409, 'mimic_manager_exists' );
+			}
+			$moves[ $path ] = $new;
 		}
-		foreach ( $paths as $path ) {
-			self::relocate( $path, $target . '/' . basename( $path ) );
+		$guard = self::relocate( $moves );
+		foreach ( $moves as $path => $new ) {
 			Log::add( 'moved', Paths::relative( $path ) . ' → ' . Paths::relative( $target ) . '/' );
 		}
-		return [ 'done' => count( $paths ) ];
+		return [
+			'done'  => count( $moves ),
+			'guard' => $guard,
+		];
 	}
 
 	/**
-	 * Copies items into a folder, numbering the copy when the name is taken.
+	 * Copies items into a folder, all of them or none. A copy gets a number when its name is taken.
 	 *
 	 * @param string[] $items  Paths relative to wp-content.
 	 * @param string   $folder Target folder.
-	 * @return array{done: int, skipped: int}
+	 * @return array{done: int, skipped: int, guard: string}
 	 */
 	public static function copy( array $items, string $folder ): array {
 		$target = Paths::resolve_dir( $folder );
 		self::refuse_own_files( $target );
-		$skipped = 0;
 		$paths   = array_map( [ Paths::class, 'resolve_open' ], $items );
+		$changed = [];
+		$steps   = [];
+		$copies  = [];
+		$skipped = [];
 		foreach ( $paths as $path ) {
 			self::refuse_nesting( $path, $target );
 			if ( Paths::is_within( Storage::path(), $path ) ) {
 				throw new Problem( esc_html__( 'This folder holds the trash and backups, so it cannot be copied whole.', 'mimic-manager' ) );
 			}
+			$changed[] = $target . '/' . basename( $path );
+			$steps[]   = [
+				static function () use ( $path, $target, &$copies, &$skipped ): void {
+					$new = $target . '/' . Paths::free_name( $target, basename( $path ) );
+					try {
+						$skipped[ $path ] = Disk::copy( $path, $new );
+					} catch ( Problem $e ) {
+						Disk::delete( $new );
+						throw $e;
+					}
+					$copies[ $path ] = $new;
+				},
+				static function () use ( $path, &$copies ): void {
+					Disk::delete( $copies[ $path ] );
+				},
+			];
 		}
-		foreach ( $paths as $path ) {
-			$new = $target . '/' . Paths::free_name( $target, basename( $path ) );
-			try {
-				CrashGuard::run(
-					[ $new ],
-					static function () use ( $path, $new, &$skipped ): void {
-						$skipped += Disk::copy( $path, $new );
-					},
-					static fn() => Disk::delete( $new )
-				);
-			} catch ( Problem $e ) {
-				Disk::delete( $new );
-				throw $e;
-			}
+		$guard = CrashGuard::run_all( $changed, $steps );
+		foreach ( $copies as $path => $new ) {
 			Log::add( 'copied', Paths::relative( $path ) . ' → ' . Paths::relative( $new ) );
 		}
 		return [
 			'done'    => count( $paths ),
-			'skipped' => $skipped,
+			'skipped' => array_sum( $skipped ),
+			'guard'   => $guard,
 		];
 	}
 
 	/**
-	 * Moves items to the trash.
+	 * Moves items to the trash, all of them or none.
 	 *
 	 * @param string[] $items Paths relative to wp-content.
-	 * @return array{ids: string[]}
+	 * @return array{ids: string[], guard: string}
 	 */
 	public static function trash( array $items ): array {
-		$paths = [];
-		foreach ( $items as $item ) {
-			$path = Paths::resolve( $item );
-			self::refuse_locked( $path );
-			$paths[] = $path;
-		}
-		$ids = [];
+		$paths = array_map( [ Paths::class, 'resolve' ], $items );
+		array_map( [ self::class, 'refuse_locked' ], $paths );
+		$paths = self::outermost( $paths );
+		$ids   = [];
+		$steps = [];
 		foreach ( $paths as $path ) {
-			$relative = Paths::relative( $path );
-			$id       = '';
-			CrashGuard::run(
-				[ $path ],
-				static function () use ( $path, &$id ): void {
-					$id = Trash::put( $path );
+			$steps[] = [
+				static function () use ( $path, &$ids ): void {
+					$ids[ $path ] = Trash::put( $path );
 				},
-				static function () use ( &$id ): void {
-					Trash::restore( $id );
-				}
-			);
-			$ids[] = $id;
-			Log::add( 'trashed', $relative );
+				static function () use ( $path, &$ids ): void {
+					Trash::take_back( $ids[ $path ], $path );
+				},
+			];
 		}
-		return [ 'ids' => $ids ];
+		$guard = CrashGuard::run_all( $paths, $steps );
+		foreach ( $paths as $path ) {
+			Log::add( 'trashed', Paths::relative( $path ) );
+		}
+		return [
+			'ids'   => array_values( $ids ),
+			'guard' => $guard,
+		];
 	}
 
 	/**
@@ -320,7 +344,7 @@ final class FileManager {
 	}
 
 	/**
-	 * Size and checksum of an item.
+	 * Size of an item, and for a file its checksum and backups.
 	 *
 	 * @param string $relative Path relative to wp-content.
 	 * @return array<string, mixed>
@@ -329,8 +353,9 @@ final class FileManager {
 		$path = Paths::resolve_open( $relative );
 		if ( ! is_dir( $path ) ) {
 			return [
-				'size'   => (int) filesize( $path ),
-				'sha256' => (string) hash_file( 'sha256', $path ),
+				'size'    => (int) filesize( $path ),
+				'sha256'  => (string) hash_file( 'sha256', $path ),
+				'backups' => Backups::all( (string) realpath( $path ) ),
 			];
 		}
 		$details = [
@@ -419,19 +444,20 @@ final class FileManager {
 	 */
 	public static function place( string $temp, string $folder, string $name, bool $replace ): array {
 		self::refuse_own_files( $folder );
-		Disk::fs()->chmod( $temp, 0644 );
-		$target = "$folder/$name";
-		if ( $replace && is_file( $target ) && ! is_link( $target ) ) {
+		$target  = "$folder/$name";
+		$replace = $replace && is_file( $target ) && ! is_link( $target );
+		Disk::fs()->chmod( $temp, $replace ? fileperms( $target ) & 0777 : 0644 );
+		if ( $replace ) {
 			self::refuse_locked( $target );
-			self::overwrite( $target, static fn() => Disk::copy( $temp, $target ) );
+			$guard = self::overwrite( $target, static fn() => Disk::copy( $temp, $target ) );
 			Disk::delete( $temp );
 		} else {
 			$target = $folder . '/' . Paths::free_name( $folder, $name );
-			CrashGuard::run( [ $target ], static fn() => Disk::move( $temp, $target ), static fn() => Disk::move( $target, $temp ) );
+			$guard  = CrashGuard::run( [ $target ], static fn() => Disk::move( $temp, $target ), static fn() => Disk::move( $target, $temp ) );
 		}
 		Disk::refresh( $target );
 		Log::add( 'uploaded', Paths::relative( $target ) );
-		return self::describe( $target );
+		return [ 'guard' => $guard ] + self::describe( $target );
 	}
 
 	/**
@@ -456,7 +482,7 @@ final class FileManager {
 	 */
 	private static function overwrite( string $path, callable $write ): string {
 		$backup = Backups::locate( $path, Backups::create( $path ) );
-		$undo   = static fn() => Disk::write( $path, (string) Disk::read( $backup ) );
+		$undo   = static fn() => Disk::copy( $backup, $path );
 		return CrashGuard::run(
 			[ $path ],
 			static function () use ( $write, $undo ): void {
@@ -472,14 +498,32 @@ final class FileManager {
 	}
 
 	/**
-	 * Moves an item under the crash guard and keeps its backups attached.
+	 * Moves items under one crash guard and keeps their backups attached.
 	 *
-	 * @param string $from Absolute source.
-	 * @param string $to   Absolute target.
+	 * @param array<string, string> $moves New absolute path by old absolute path.
+	 * @return string Crash guard result.
 	 */
-	private static function relocate( string $from, string $to ): void {
-		CrashGuard::run( [ $from, $to ], static fn() => Disk::move( $from, $to ), static fn() => Disk::move( $to, $from ) );
-		Backups::follow( $from, $to );
+	private static function relocate( array $moves ): string {
+		$steps = [];
+		foreach ( $moves as $from => $to ) {
+			$steps[] = [ static fn() => Disk::move( $from, $to ), static fn() => Disk::move( $to, $from ) ];
+		}
+		$guard = CrashGuard::run_all( [ ...array_keys( $moves ), ...array_values( $moves ) ], $steps );
+		foreach ( $moves as $from => $to ) {
+			Backups::follow( $from, $to );
+		}
+		return $guard;
+	}
+
+	/**
+	 * Leaves out items inside another one of the list, which takes them along.
+	 *
+	 * @param string[] $paths Absolute paths.
+	 * @return string[]
+	 */
+	private static function outermost( array $paths ): array {
+		$paths = array_unique( $paths );
+		return array_values( array_filter( $paths, static fn( string $path ): bool => ! array_filter( $paths, static fn( string $other ): bool => $other !== $path && Paths::is_within( $path, $other ) ) ) );
 	}
 
 	/**

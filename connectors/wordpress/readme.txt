@@ -4,7 +4,7 @@ Tags: file manager, file editor, code editor, disk usage, webp
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.4
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Mimic Manager is a free WordPress file manager and code editor for people who do
 
 * **Locked until you need it.** You can look around freely. Changing anything asks for your password and stays unlocked for 15 minutes, only for you and only in that browser.
 * **Edits that undo themselves.** When you change PHP in an active plugin or theme, Mimic Manager loads your site. If the change causes a fatal error, the old version is put back. PHP with syntax errors is not saved at all.
-* **A backup before every overwrite.** Compare any earlier version with the current file and restore it.
+* **A backup before every overwrite.** Compare an earlier version of a text file with the current one, and restore earlier versions of any file.
 * **A real trash.** Deleted files and folders can be restored until they expire.
 * **Secrets stay closed.** wp-config files, .htaccess and other dotfiles, database dumps and private keys cannot be opened, copied or downloaded, and are left out of ZIP files.
 * **Active code is protected.** Active plugins, the active theme and WordPress's own folders cannot be renamed, moved or trashed.
@@ -72,7 +72,7 @@ Your wp-config.php probably contains `DISALLOW_FILE_EDIT` or `DISALLOW_FILE_MODS
 
 = What happens if a PHP edit causes a critical error? =
 
-After you save PHP in an active plugin or theme, Mimic Manager loads your front page and dashboard. If either hits a fatal error, the previous version of the file is restored. Other pages are not checked, but the backup of the old version stays available.
+After you change PHP in an active plugin or theme, Mimic Manager loads your dashboard and your front page, also the way a visitor sees it. If one of them hits a fatal error, the previous version is restored. Other pages are not checked, but the backup of the old version stays available.
 
 = Do I still need FTP? =
 
@@ -90,9 +90,9 @@ Open **Storage**. It lists the largest folders and files in `wp-content` and poi
 
 No. Those files can hold passwords or take the whole site down, so use your host's tools for them.
 
-= What does "Saved, but the server could not load your site to check it" mean? =
+= What does "The server could not load your site to check it" mean? =
 
-Some hosts stop a site from requesting its own pages. Your change is saved and backed up, but could not be tested. Open your site to make sure it works.
+Some hosts stop a site from requesting its own pages. Your change is made and backed up, but could not be tested. Open your site to make sure it works.
 
 = Where are the trash and backups kept? =
 
@@ -128,6 +128,27 @@ The site you name receives a normal web request from your server, including its 
 
 == Changelog ==
 
+= 1.2.0 =
+* Fixed: the check after a change could miss a fatal error, because PHP keeps code in memory for a while and ran the old version. This happened when you replaced a PHP file by uploading a new one, edited an .inc file, or moved, renamed or trashed a folder of an active plugin or theme. On PHP 8.0 it also happened with single files.
+* Fixed: the check now also loads your front page as a visitor. Before, an error that only visitors get was missed.
+* Fixed: an older error somewhere else, for example in a dashboard widget, no longer keeps a harmful change from being undone.
+* Fixed: files you move, copy, delete or restore together count as one change, all or nothing. Before, some could stay changed when another one was undone, files that need each other could be refused, and even Undo could fail. It is also much faster.
+* New: earlier versions of any file, such as a replaced photo, can be restored from its details. Before, this worked only for text files.
+* Fixed: earlier versions stay with a file when you rename or move a folder around it, and when it goes to the trash and back. Deleting it for good now frees the space of its backups too.
+* Fixed: when you replace an image, visitors see the new one. Before, the WebP copy of the old image stayed in use.
+* Fixed: a replacement the server refused is no longer reported as done when both files have the same size.
+* Fixed: UI Replicator keeps the header cells of tables, and the alt text of images whose address it cannot tell.
+* Fixed: a file you replace by uploading a new one keeps its permissions. Before, a private file became readable by every account on the server.
+* Fixed: an item that was only half moved to the trash, for example after a server timeout, no longer stops the daily cleanup.
+* Fixed: when you delete several things in a row, each message keeps its own Undo.
+* Fixed: the Delete and F2 keys say at once why an active plugin, an active theme or a WordPress folder cannot be changed. Before, you had to enter your password first.
+* Fixed: cancelling the password prompt keeps your selection.
+* Fixed: when a change was undone but your site could not be loaded a second time, the message says so.
+* Fixed: the search title and description of a password-protected page stay hidden until its password is entered.
+* When your server cannot load its own pages to check a change, you are now told after uploads, moves and deletions too, not only after saving.
+* On phones, every screen is visible in the menu.
+* The website has a new address and a new home page.
+
 = 1.1.4 =
 * The plugin page link now opens the Mimic Manager website. Nothing else changed.
 
@@ -156,6 +177,9 @@ The site you name receives a normal web request from your server, including its 
 * Removed: pairing with an external backend, which had no function.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+The check that undoes a broken change no longer misses errors in replaced files and moved folders. Update recommended.
 
 = 1.1.4 =
 New plugin page link. Nothing else changed.

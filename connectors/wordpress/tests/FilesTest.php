@@ -5,6 +5,7 @@ namespace Wefik\MimicManager\Tests;
 use Wefik\MimicManager\Files\Access;
 use Wefik\MimicManager\Files\Backups;
 use Wefik\MimicManager\Files\Disk;
+use Wefik\MimicManager\Files\FileManager;
 use Wefik\MimicManager\Files\Paths;
 use Wefik\MimicManager\Files\Storage;
 use Wefik\MimicManager\Files\Trash;
@@ -112,6 +113,38 @@ final class FilesTest extends TestCase {
 	}
 
 	/** Security review 8: a cached home page must not hide an error in wp-admin. */
+	public function test_crash_guard_sees_errors_that_only_visitors_get(): void {
+		$file = $this->put( 'mu-plugins/mm-guest.php', "<?php // ok\n" );
+		$this->unlock();
+		$open = $this->ok( 'GET', '/files/content', [ 'path' => 'mu-plugins/mm-guest.php' ] );
+		$code = "<?php add_action( 'template_redirect', function () { if ( %s is_user_logged_in() ) { mm_nope(); } } );\n";
+		try {
+			foreach ( [ '!', '' ] as $not ) {
+				$this->refused( 'mimic_manager_crash', 'POST', '/files/content', [ 'path' => 'mu-plugins/mm-guest.php', 'content' => sprintf( $code, $not ), 'hash' => $open['hash'] ] );
+				$this->assertStringEqualsFile( $file, "<?php // ok\n" );
+			}
+		} finally {
+			unlink( $file );
+		}
+	}
+
+	public function test_an_older_error_elsewhere_does_not_switch_the_crash_guard_off(): void {
+		$widget = $this->put( 'mu-plugins/mm-widget.php', "<?php add_action( 'wp_dashboard_setup', 'mm_nope' );\n" );
+		$file   = $this->put( 'mu-plugins/mm-front.php', "<?php // ok\n" );
+		$this->unlock();
+		$open = $this->ok( 'GET', '/files/content', [ 'path' => 'mu-plugins/mm-front.php' ] );
+		try {
+			$this->refused( 'mimic_manager_crash', 'POST', '/files/content', [ 'path' => 'mu-plugins/mm-front.php', 'content' => "<?php add_action( 'template_redirect', 'mm_nope' );\n", 'hash' => $open['hash'] ] );
+			$this->assertStringEqualsFile( $file, "<?php // ok\n" );
+			$saved = $this->ok( 'POST', '/files/content', [ 'path' => 'mu-plugins/mm-front.php', 'content' => "<?php // harmless\n", 'hash' => $open['hash'] ] );
+			$this->assertSame( 'already_broken', $saved['guard'] );
+			$this->assertStringEqualsFile( $file, "<?php // harmless\n" );
+		} finally {
+			unlink( $widget );
+			unlink( $file );
+		}
+	}
+
 	public function test_crash_guard_checks_admin_when_home_is_cached(): void {
 		$this->put( 'mu-plugins/mm-cache.php', "<?php if ( ! is_admin() && isset( \$_GET['wp_scrape_key'] ) ) { add_action( 'template_redirect', function () { while ( ob_get_level() ) { ob_end_clean(); } echo 'cached'; flush(); remove_all_actions( 'shutdown' ); ob_start( function () { return ''; } ); exit; } ); }\n" );
 		$file = $this->put( 'mu-plugins/mm-admin.php', "<?php // ok\n" );
@@ -240,6 +273,71 @@ final class FilesTest extends TestCase {
 		$this->assertFileDoesNotExist( $meta );
 	}
 
+	/** One damaged entry must not stop the daily cleanup, and is not offered for restoring. */
+	public function test_trash_skips_entries_without_a_file(): void {
+		$ids = [];
+		foreach ( [ 40, 35 ] as $days ) {
+			$this->put( "$this->dir/$days.txt" );
+			$ids[ $days ] = Trash::put( Paths::resolve( "$this->dir/$days.txt" ) );
+			$meta         = Storage::path() . "/trash/$ids[$days].json";
+			file_put_contents( $meta, wp_json_encode( [ 'time' => time() - $days * DAY_IN_SECONDS ] + json_decode( file_get_contents( $meta ), true ) ) );
+		}
+		unlink( Storage::path() . "/trash/$ids[35]" );
+		$this->assertNotContains( $ids[35], array_column( $this->ok( 'GET', '/files/trash' ), 'id' ) );
+		Trash::expire();
+		$this->assertFileDoesNotExist( Storage::path() . "/trash/$ids[40]" );
+	}
+
+	public function test_replacing_a_file_keeps_its_permissions(): void {
+		$file = $this->put( "$this->dir/private.txt", 'old' );
+		chmod( $file, 0640 );
+		foreach ( [ true, false ] as $replace ) {
+			$temp = Storage::temp();
+			file_put_contents( $temp, 'new' );
+			$made = WP_CONTENT_DIR . '/' . FileManager::place( $temp, dirname( $file ), 'private.txt', $replace )['path'];
+			clearstatcache();
+			$this->assertStringEqualsFile( $made, 'new' );
+			$this->assertSame( $replace ? 0640 : 0644, fileperms( $made ) & 0777 );
+		}
+	}
+
+	public function test_any_file_can_be_restored_from_its_details(): void {
+		$path = "$this->dir/photo.jpg";
+		$file = $this->put( $path, "old\0picture" );
+		$temp = Storage::temp();
+		file_put_contents( $temp, "a new\0picture" );
+		$this->unlock();
+		$this->ok( 'POST', '/settings', [ 'backups_per_file' => 1 ] );
+		FileManager::place( $temp, dirname( $file ), 'photo.jpg', true );
+		$this->assertStringEqualsFile( $file, "a new\0picture" );
+
+		$backups = $this->ok( 'GET', '/files/details', [ 'path' => $path ] )['backups'];
+		$this->assertCount( 1, $backups );
+		// Backing up the new version pushes this one out of the history while it is being restored.
+		$this->ok( 'POST', '/files/restore-backup', [ 'path' => $path, 'backup' => $backups[0]['id'] ] );
+		$this->assertStringEqualsFile( $file, "old\0picture" );
+		$this->assertStringEqualsFile( Backups::locate( $file, Backups::all( $file )[0]['id'] ), "a new\0picture" );
+		$this->assertSame( [], Disk::children( Storage::path() . '/tmp' ), 'nothing temporary stays' );
+	}
+
+	public function test_a_failed_replacement_is_never_reported_as_done(): void {
+		$file = $this->put( "$this->dir/mm-same-size.txt", 'old' );
+		$temp = Storage::temp();
+		file_put_contents( $temp, 'new' );
+		chmod( $file, 0440 );
+		set_error_handler( static fn() => true, E_WARNING );
+		try {
+			FileManager::place( $temp, dirname( $file ), 'mm-same-size.txt', true );
+			$this->fail( 'the file cannot be written, so this must not succeed' );
+		} catch ( Problem $e ) {
+			$this->assertSame( 500, $e->status );
+			$this->assertStringEqualsFile( $file, 'old' );
+		} finally {
+			restore_error_handler();
+			chmod( $file, 0640 );
+		}
+	}
+
 	public function test_save_checks_conflicts_and_syntax_and_keeps_backups(): void {
 		$file = $this->put( "$this->dir/a.php", "<?php echo 1;\n" );
 		chmod( $file, 0640 );
@@ -258,9 +356,38 @@ final class FilesTest extends TestCase {
 		$id = $saved['backups'][0]['id'];
 		$this->assertStringContainsString( '&lt;script&gt;', $this->ok( 'GET', '/files/diff', [ 'path' => "$this->dir/a.php", 'backup' => $id ] )['html'] );
 		$this->ok( 'POST', '/files/rename', [ 'path' => "$this->dir/a.php", 'name' => 'b.php' ] );
-		$restored = $this->ok( 'POST', '/files/restore-backup', [ 'path' => "$this->dir/b.php", 'backup' => $id ] );
+		$this->ok( 'POST', '/files/restore-backup', [ 'path' => "$this->dir/b.php", 'backup' => $id ] );
+		$restored = $this->ok( 'GET', '/files/content', [ 'path' => "$this->dir/b.php" ] );
 		$this->assertSame( "<?php echo 1;\n", $restored['content'], 'history follows a rename' );
 		$this->assertCount( 2, $restored['backups'] );
+	}
+
+	public function test_history_stays_with_its_file(): void {
+		$history = fn( string $path ): int => count( $this->ok( 'GET', '/files/content', [ 'path' => $path ] )['backups'] );
+		$this->put( "$this->dir/site/inc/a.txt", 'one' );
+		$this->put( "$this->dir/to/x.txt" );
+		$this->unlock();
+		$open = $this->ok( 'GET', '/files/content', [ 'path' => "$this->dir/site/inc/a.txt" ] );
+		$this->ok( 'POST', '/files/content', [ 'path' => "$this->dir/site/inc/a.txt", 'content' => 'two', 'hash' => $open['hash'] ] );
+
+		$this->ok( 'POST', '/files/rename', [ 'path' => "$this->dir/site", 'name' => 'web' ] );
+		$this->assertSame( 1, $history( "$this->dir/web/inc/a.txt" ), 'a folder around it was renamed' );
+		$this->ok( 'POST', '/files/move', [ 'items' => [ "$this->dir/web" ], 'path' => "$this->dir/to" ] );
+		$this->assertSame( 1, $history( "$this->dir/to/web/inc/a.txt" ), 'a folder around it was moved' );
+
+		// A new file with the same name starts without a history. The old one keeps its own, also under another name.
+		$ids = $this->ok( 'POST', '/files/trash', [ 'items' => [ "$this->dir/to/web/inc/a.txt" ] ] )['ids'];
+		$this->ok( 'POST', '/files/create', [ 'path' => "$this->dir/to/web/inc", 'name' => 'a.txt' ] );
+		$this->assertSame( 0, $history( "$this->dir/to/web/inc/a.txt" ) );
+		$back = $this->ok( 'POST', '/files/trash/restore', [ 'ids' => $ids ] )['paths'][0];
+		$this->assertSame( "$this->dir/to/web/inc/a-2.txt", $back );
+		$this->assertSame( 1, $history( $back ) );
+
+		// Deleting for good frees the space that the history takes.
+		$ids = $this->ok( 'POST', '/files/trash', [ 'items' => [ "$this->dir/to" ] ] )['ids'];
+		$this->assertCount( 1, Disk::children( Storage::path() . '/backups' ) );
+		$this->ok( 'POST', '/files/trash/delete', [ 'ids' => $ids ] );
+		$this->assertSame( [], Disk::children( Storage::path() . '/backups' ) );
 	}
 
 	public function test_old_backups_are_dropped(): void {
@@ -310,6 +437,100 @@ final class FilesTest extends TestCase {
 			unlink( $file );
 			@unlink( WPMU_PLUGIN_DIR . '/mm-lib.php' );
 		}
+	}
+
+	/** The message may only say that the site is running when that was checked. */
+	public function test_items_of_one_request_change_together(): void {
+		$lib    = $this->put( 'mu-plugins/mm-lib/x.php', "<?php function mm_lib() {}\n" );
+		$loader = $this->put( 'mu-plugins/mm-loader.php', "<?php require __DIR__ . '/mm-lib/x.php'; mm_lib();\n" );
+		$other  = $this->put( "$this->dir/other.txt" );
+		$this->unlock();
+		try {
+			$this->refused( 'mimic_manager_crash', 'POST', '/files/trash', [ 'items' => [ "$this->dir/other.txt", 'mu-plugins/mm-lib' ] ] );
+			$this->assertFileExists( $lib );
+			$this->assertFileExists( $other, 'the first item comes back when the second one breaks the site' );
+
+			// Files that need each other can only go, and come back, together.
+			$both = [ 'mu-plugins/mm-lib', 'mu-plugins/mm-loader.php' ];
+			foreach ( [ $both, array_reverse( $both ) ] as $items ) {
+				$ids = $this->ok( 'POST', '/files/trash', [ 'items' => $items ] )['ids'];
+				$this->assertFileDoesNotExist( $lib );
+				$this->assertFileDoesNotExist( $loader );
+				$this->assertSame( $items, $this->ok( 'POST', '/files/trash/restore', [ 'ids' => $ids ] )['paths'] );
+				$this->assertFileExists( $lib );
+				$this->assertFileExists( $loader );
+			}
+			$this->ok( 'POST', '/files/move', [ 'items' => $both, 'path' => $this->dir ] );
+			$this->assertFileExists( WP_CONTENT_DIR . "/$this->dir/mm-lib/x.php" );
+		} finally {
+			Disk::delete( $loader );
+			Disk::delete( dirname( $lib ) );
+		}
+	}
+
+	public function test_moves_and_deletions_are_all_or_nothing(): void {
+		$one = $this->put( "$this->dir/one/same.txt", '1' );
+		$two = $this->put( "$this->dir/two/same.txt", '2' );
+		$this->put( "$this->dir/to/x.txt" );
+		$this->unlock();
+		$this->refused( 'mimic_manager_exists', 'POST', '/files/move', [ 'items' => [ "$this->dir/one/same.txt", "$this->dir/two/same.txt" ], 'path' => "$this->dir/to" ] );
+		$this->assertStringEqualsFile( $one, '1' );
+		$this->assertStringEqualsFile( $two, '2' );
+		$this->assertSame( 2, $this->ok( 'POST', '/files/copy', [ 'items' => [ "$this->dir/one/same.txt", "$this->dir/two/same.txt" ], 'path' => "$this->dir/to" ] )['done'] );
+		$this->assertFileExists( WP_CONTENT_DIR . "/$this->dir/to/same-2.txt" );
+
+		// Search results can hold a folder and something inside it.
+		$ids = $this->ok( 'POST', '/files/trash', [ 'items' => [ "$this->dir/one/same.txt", "$this->dir/one" ] ] )['ids'];
+		$this->assertCount( 1, $ids );
+		$this->ok( 'POST', '/files/trash/restore', [ 'ids' => $ids ] );
+		$this->assertStringEqualsFile( $one, '1' );
+	}
+
+	public function test_every_change_says_when_it_was_not_checked(): void {
+		$this->put( 'mu-plugins/mm-a.php', "<?php\n" );
+		$temp = Storage::temp();
+		file_put_contents( $temp, "<?php\n" );
+		$this->unlock();
+		$cached = static fn(): array => [ 'headers' => [], 'body' => 'a cached page', 'response' => [ 'code' => 200, 'message' => 'OK' ], 'cookies' => [], 'filename' => null ];
+		add_filter( 'pre_http_request', $cached );
+		try {
+			$guards   = [ FileManager::place( $temp, WPMU_PLUGIN_DIR, 'mm-new.php', false )['guard'] ];
+			$guards[] = $this->ok( 'POST', '/files/rename', [ 'path' => 'mu-plugins/mm-a.php', 'name' => 'mm-b.php' ] )['guard'];
+			$guards[] = $this->ok( 'POST', '/files/copy', [ 'items' => [ 'mu-plugins/mm-b.php' ], 'path' => 'mu-plugins' ] )['guard'];
+			$trashed  = $this->ok( 'POST', '/files/trash', [ 'items' => [ 'mu-plugins/mm-b.php' ] ] );
+			$guards[] = $trashed['guard'];
+			$guards[] = $this->ok( 'POST', '/files/trash/restore', [ 'ids' => $trashed['ids'] ] )['guard'];
+			$guards[] = $this->ok( 'POST', '/files/move', [ 'items' => [ 'mu-plugins/mm-b.php' ], 'path' => $this->dir ] )['guard'];
+		} finally {
+			remove_filter( 'pre_http_request', $cached );
+			array_map( 'unlink', glob( WPMU_PLUGIN_DIR . '/mm-*.php' ) );
+		}
+		$this->assertSame( array_fill( 0, 6, 'unverified' ), $guards );
+		$this->assertSame( 'not_needed', $this->ok( 'POST', '/files/rename', [ 'path' => "$this->dir/mm-b.php", 'name' => 'c.php' ] )['guard'] );
+	}
+
+	public function test_crash_message_admits_an_unfinished_check(): void {
+		$file  = $this->put( 'mu-plugins/mm-guard.php', "<?php // fine\n" );
+		$calls = 0;
+		$fake  = static function ( $response, $args, $url ) use ( &$calls ): array {
+			parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+			$mark = 'wp_scraping_result_%s:' . $query['wp_scrape_key'];
+			$body = 0 === $calls++ ? '###### ' . sprintf( $mark, 'start' ) . ' ######' . wp_json_encode( [ 'message' => 'boom' ] ) . '###### ' . sprintf( $mark, 'end' ) . ' ######' : 'a cached page';
+			return [ 'headers' => [], 'body' => $body, 'response' => [ 'code' => 200, 'message' => 'OK' ], 'cookies' => [], 'filename' => null ];
+		};
+		$this->unlock();
+		$open = $this->ok( 'GET', '/files/content', [ 'path' => 'mu-plugins/mm-guard.php' ] );
+		add_filter( 'pre_http_request', $fake, 10, 3 );
+		try {
+			$answer = $this->call( 'POST', '/files/content', [ 'path' => 'mu-plugins/mm-guard.php', 'content' => "<?php // new\n", 'hash' => $open['hash'] ] )->get_data();
+			$this->assertStringEqualsFile( $file, "<?php // fine\n" );
+		} finally {
+			remove_filter( 'pre_http_request', $fake );
+			unlink( $file );
+		}
+		$this->assertSame( 'mimic_manager_crash', $answer['code'] );
+		$this->assertStringContainsString( 'open it to make sure', $answer['message'] );
+		$this->assertStringNotContainsString( 'still running', $answer['message'] );
 	}
 
 	public function test_move_copy_and_names(): void {

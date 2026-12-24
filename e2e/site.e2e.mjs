@@ -1,6 +1,8 @@
 /**
  * Checks the public website, including the live demo.
  * Usage: SITE_URL=http://localhost:3417 node e2e/site.e2e.mjs [screenshot folder]
+ * GPU=1 uses the graphics card, so the home page shows its 3D scene. Without it, the still version is tested.
+ * SKIP_DEMO=1 leaves out the live demo, which needs playground.wordpress.net.
  */
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -9,7 +11,11 @@ import { chromium } from 'playwright-core';
 const base = process.env.SITE_URL || 'http://localhost:3417';
 const shots = process.argv[ 2 ];
 const local = base.includes( 'localhost' );
-const browser = await chromium.launch( { channel: process.env.PW_CHANNEL || 'chrome', args: local ? [ '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests' ] : [] } );
+const gpu = Boolean( process.env.GPU );
+const browser = await chromium.launch( { channel: process.env.PW_CHANNEL || 'chrome', args: [
+	...( local ? [ '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests' ] : [] ),
+	...( gpu ? [ '--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist' ] : [] ),
+] } );
 const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
 page.setDefaultTimeout( 10000 );
 const problems = [];
@@ -26,19 +32,132 @@ const settle = async () => {
 		}
 		window.scrollTo( { top: 0, behavior: 'instant' } );
 	} );
-	await page.waitForFunction( () => [ ...document.images ].every( ( image ) => image.complete && image.naturalWidth ), null, { timeout: 30000 } );
+	await page.waitForFunction( () => [ ...document.images ].every( ( image ) => ! image.checkVisibility() || ( image.complete && image.naturalWidth ) ), null, { timeout: 30000 } );
 };
 
+/** Whether the 3D scene or the still version is showing, once that is decided. */
+const mode = async () => {
+	await page.waitForFunction( () => 'ready' in document.documentElement.dataset || ! document.documentElement.dataset.stage, null, { timeout: 20000 } );
+	return page.evaluate( () => document.documentElement.dataset.stage || 'still' );
+};
+/** What is in the way of something else, or cut off. */
+const collisions = () => page.evaluate( () => {
+	const found = [];
+	const box = ( node ) => node.getBoundingClientRect();
+	const bar = [ ...document.querySelectorAll( '.top > *' ) ].filter( ( node ) => node.checkVisibility() && box( node ).width );
+	bar.slice( 1 ).forEach( ( node, i ) => box( bar[ i ] ).right > box( node ).left + 0.5 && found.push( 'overlap in the bar: ' + node.textContent ) );
+	for ( const name of [ 'hero', 'finale' ] ) {
+		const [ section, words, still ] = [ '', '-copy', ' .still' ].map( ( part ) => box( document.querySelector( '.' + name + part ) ) );
+		// In the picture, the stack begins at a fifth of the height and its shadow ends at 86%.
+		if ( still.top + 0.86 * still.height > section.bottom + 1 ) {
+			found.push( name + ': the picture is cut off' );
+		}
+		if ( window.innerWidth < 900 && still.top + 0.2 * still.height < words.bottom ) {
+			found.push( name + ': the picture covers the words' );
+		}
+	}
+	const slice = document.querySelector( '.pipe i' );
+	const word = document.createRange();
+	word.selectNodeContents( slice.querySelector( 'b' ).firstChild );
+	if ( word.getBoundingClientRect().right > box( slice ).left + 16 * box( slice ).width ) {
+		found.push( 'the file name does not fit into its block' );
+	}
+	return found;
+} );
+const rest = () => page.evaluate( () => [ '.hero-copy', '.top', '.hero h1' ].map( ( name ) => {
+	const node = document.querySelector( name );
+	const { x, y, width, height } = node.getBoundingClientRect();
+	return [ x, y, width, height, getComputedStyle( node ).opacity ].join();
+} ) );
+
 await page.goto( base );
+assert.equal( await mode(), gpu ? '3d' : 'still' );
 await settle();
+assert.deepEqual( gpu ? [] : await collisions(), [] );
 await shot( 'top' );
 await shot( 'full', { fullPage: true } );
-await page.getByRole( 'button', { name: 'Break the site' } ).click();
-await page.getByText( 'There has been a critical error on this website.' ).waitFor();
+const before = await rest();
+const breaker = page.locator( '.hero-copy:not(.copy) button' );
+await breaker.click();
+await page.waitForFunction( () => getComputedStyle( document.querySelector( '.crash' ) ).opacity === '1' );
+assert.match( await page.locator( '.crash' ).innerText(), /critical error on this website[^]*Example/ );
+assert.ok( await breaker.evaluate( ( node ) => node === document.activeElement ), 'the button keeps the focus' );
 await shot( 'broken' );
-await page.getByText( 'so it was undone' ).first().waitFor();
-await shot( 'undone' );
-console.log( 'ok   page and illustration' );
+await page.getByRole( 'status' ).filter( { hasText: 'The change was undone. The page is back.' } ).waitFor();
+assert.deepEqual( await rest(), before, 'everything is back where it was' );
+assert.equal( await page.locator( '.copy' ).count(), 0 );
+// A click by script: Playwright may scroll the page before it presses, and the position is compared below.
+await breaker.evaluate( ( node ) => node.click() );
+await page.waitForFunction( () => document.querySelector( '.hero-copy.copy' ) );
+await page.evaluate( () => {
+	Object.defineProperty( document, 'hidden', { value: true, configurable: true } );
+	document.dispatchEvent( new Event( 'visibilitychange' ) );
+	delete document.hidden;
+} );
+assert.deepEqual( await rest(), before, 'leaving the tab ends the break' );
+console.log( `ok   the page breaks and comes back (${ gpu ? '3D' : 'still' })` );
+
+if ( gpu ) {
+	for ( let i = 0; i < 4; i++ ) {
+		await page.evaluate( ( n ) => {
+			const beat = document.querySelectorAll( '[data-beat]' )[ n ].getBoundingClientRect();
+			window.scrollTo( { top: beat.top + window.scrollY + ( beat.height - window.innerHeight ) / 2, behavior: 'instant' } );
+		}, i );
+		await page.waitForTimeout( 900 );
+		const text = page.locator( '[data-beat] .beat-text' ).nth( i );
+		assert.equal( await text.evaluate( ( node ) => getComputedStyle( node ).opacity ), '1' );
+		await shot( 'scene-' + ( i + 1 ) );
+	}
+}
+await page.evaluate( () => document.querySelector( '#demo' ).scrollIntoView( { behavior: 'instant' } ) );
+await page.waitForTimeout( 400 );
+assert.ok( await page.getByRole( 'button', { name: 'Start the demo' } ).isVisible(), 'the flight ends at the demo' );
+await shot( 'landing' );
+// A stand-in for the demo, to see that everything around it has room.
+const stand = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
+await stand.route( /playground\.wordpress\.net/, ( route ) => route.fulfill( { contentType: 'text/html', body: 'demo' } ) );
+await stand.goto( base );
+await stand.waitForFunction( () => 'ready' in document.documentElement.dataset || ! document.documentElement.dataset.stage, null, { timeout: 20000 } );
+await stand.evaluate( () => document.querySelector( '#demo' ).scrollIntoView( { behavior: 'instant' } ) );
+await stand.getByRole( 'button', { name: 'Start the demo' } ).click();
+await stand.getByRole( 'link', { name: 'Open in a new tab' } ).waitFor();
+assert.ok( await stand.evaluate( () => document.querySelector( '.window-open' ).getBoundingClientRect().bottom <= document.querySelector( '.flight' ).getBoundingClientRect().bottom ), 'the link below the demo is not cut off' );
+await stand.close();
+console.log( 'ok   sections and the way to the demo' );
+
+const disk = page.locator( '.disk' );
+for ( const name of [ 'site-backup-2024.zip', 'old-database.sql', 'debug.log' ] ) {
+	await disk.getByRole( 'button', { name: new RegExp( `^Move ${ name }, .* GB, to the trash$` ) } ).click();
+}
+await disk.getByRole( 'button', { name: /^Put old-database/ } ).click();
+await disk.getByRole( 'button', { name: /^Move old-database/ } ).click();
+await disk.getByText( '5.0 GB in the trash.' ).waitFor();
+await disk.getByRole( 'button', { name: 'Empty the trash' } ).click();
+await disk.getByText( 'Done. 5.7 GB free instead of 0.7 GB.' ).waitFor();
+await page.waitForTimeout( 1000 );
+await shot( 'disk' );
+await disk.getByRole( 'button', { name: 'Start again' } ).click();
+await disk.getByText( '9.3 GB of 10.0 GB used.' ).waitFor();
+const spines = page.locator( '.spines details' );
+await spines.nth( 1 ).locator( 'summary' ).click();
+assert.deepEqual( await spines.evaluateAll( ( nodes ) => nodes.map( ( node ) => node.open ) ), [ false, true, false, false, false ] );
+console.log( 'ok   example disk and spines' );
+
+const plain = await browser.newPage( { javaScriptEnabled: false, viewport: { width: 1440, height: 900 } } );
+await plain.goto( base );
+for ( const text of [ 'A bad edit undoes itself', 'Every overwrite keeps a backup', 'Deleted is not gone', 'Locked until you need it', 'What protects your site' ] ) {
+	assert.ok( await plain.getByRole( 'heading', { name: text } ).isVisible(), 'without scripts: ' + text );
+}
+await plain.close();
+const calm = await browser.newPage( { reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } } );
+await calm.goto( base );
+assert.equal( await calm.evaluate( () => document.documentElement.dataset.stage ), undefined );
+await calm.getByRole( 'button', { name: 'Break this page' } ).click();
+await calm.waitForFunction( () => getComputedStyle( document.querySelector( '.crash' ) ).opacity === '1' );
+assert.equal( await calm.locator( '.copy' ).count(), 0, 'nothing falls' );
+await calm.getByRole( 'button', { name: 'Break it again' } ).waitFor();
+await calm.close();
+console.log( 'ok   without scripts, and without movement' );
 
 for ( const old of [ '/speed', '/media/alt-text' ] ) {
 	await page.goto( base + old );
@@ -100,40 +219,73 @@ for ( const url of listed ) {
 await page.setViewportSize( { width: 1440, height: 900 } );
 console.log( `ok   search: ${ listed.length } pages, ${ links.size } internal links` );
 
-await page.goto( base );
-await page.getByRole( 'button', { name: 'Start the demo' } ).click();
-let plugin;
-for ( let i = 0; i < 60 && ! plugin; i++ ) {
-	await page.waitForTimeout( 1000 );
-	for ( const frame of page.frames() ) {
-		if ( await frame.locator( '.mm-name' ).count().catch( () => 0 ) ) {
-			plugin = frame;
+if ( ! process.env.SKIP_DEMO ) {
+	await page.goto( base );
+	await mode();
+	await page.evaluate( () => document.querySelector( '#demo' ).scrollIntoView( { behavior: 'instant' } ) );
+	await page.getByRole( 'button', { name: 'Start the demo' } ).click();
+	let plugin;
+	for ( let i = 0; i < 60 && ! plugin; i++ ) {
+		await page.waitForTimeout( 1000 );
+		for ( const frame of page.frames() ) {
+			if ( await frame.locator( '.mm-name' ).count().catch( () => 0 ) ) {
+				plugin = frame;
+			}
 		}
 	}
+	assert.ok( plugin, 'the demo starts' );
+	await page.evaluate( () => window.scrollBy( { top: -200, behavior: 'instant' } ) );
+	await page.waitForTimeout( 600 );
+	assert.ok( await page.locator( '.window iframe' ).isVisible(), 'a running demo stays when the page moves' );
+	await page.evaluate( () => document.querySelector( '#demo' ).scrollIntoView( { behavior: 'instant' } ) );
+	await shot( 'demo' );
+	// With the mouse, like a visitor. Playwright's own click scrolls the page around frames.
+	const press = async ( target ) => {
+		await target.waitFor();
+		const { x, y, width, height } = await target.boundingBox();
+		await page.mouse.click( x + width / 2, y + height / 2 );
+	};
+	await press( plugin.locator( '.mm-name', { hasText: 'plugins' } ) );
+	await press( plugin.locator( '.mm-name', { hasText: 'bakery-hours' } ) );
+	await press( plugin.locator( '.mm-name', { hasText: 'bakery-hours.php' } ) );
+	await plugin.locator( '.CodeMirror' ).waitFor();
+	await plugin.locator( '.CodeMirror' ).evaluate( ( el ) => el.CodeMirror.setValue( el.CodeMirror.getValue().replace( "15';", "15'" ) ) );
+	await page.waitForTimeout( 500 );
+	const at = await page.evaluate( () => window.scrollY );
+	await press( plugin.getByRole( 'button', { name: 'Save', exact: true } ) );
+	await plugin.getByLabel( 'Password' ).waitFor();
+	await page.waitForTimeout( 500 );
+	await page.keyboard.type( 'password' );
+	await page.keyboard.press( 'Enter' );
+	await plugin.locator( '.components-notice__content', { hasText: 'PHP syntax error' } ).waitFor( { timeout: 20000 } );
+	assert.equal( await page.evaluate( () => window.scrollY ), at, 'the page stays put while the demo is used' );
+	await shot( 'demo-syntax' );
+	await press( plugin.getByRole( 'button', { name: 'Close' } ).first() );
+	await press( plugin.getByRole( 'button', { name: 'Discard' } ) );
+	await page.waitForTimeout( 500 );
+	await press( plugin.getByRole( 'button', { name: 'Storage', exact: true } ) );
+	await plugin.locator( '.mm-files', { hasText: 'site-backup-2024.zip' } ).first().waitFor( { timeout: 30000 } );
+	console.log( 'ok   live demo: refuses broken PHP, finds the leftover backup' );
 }
-assert.ok( plugin, 'the demo starts' );
-await shot( 'demo' );
-await plugin.locator( '.mm-name', { hasText: 'plugins' } ).click();
-await plugin.locator( '.mm-name', { hasText: 'bakery-hours' } ).click();
-await plugin.locator( '.mm-name', { hasText: 'bakery-hours.php' } ).click();
-await plugin.locator( '.CodeMirror' ).waitFor();
-await plugin.locator( '.CodeMirror' ).evaluate( ( el ) => el.CodeMirror.setValue( el.CodeMirror.getValue().replace( "15';", "15'" ) ) );
-await plugin.getByRole( 'button', { name: 'Save', exact: true } ).click();
-await plugin.getByLabel( 'Password' ).fill( 'password' );
-await plugin.getByRole( 'button', { name: 'Unlock', exact: true } ).click();
-await plugin.locator( '.components-notice__content', { hasText: 'PHP syntax error' } ).waitFor( { timeout: 20000 } );
-await shot( 'demo-syntax' );
-await plugin.getByRole( 'button', { name: 'Close' } ).first().click();
-await plugin.getByRole( 'button', { name: 'Discard' } ).click();
-await plugin.getByRole( 'button', { name: 'Storage', exact: true } ).click();
-await plugin.locator( '.mm-files', { hasText: 'site-backup-2024.zip' } ).first().waitFor( { timeout: 30000 } );
-console.log( 'ok   live demo: refuses broken PHP, finds the leftover backup' );
 
-for ( const width of [ 768, 390, 320 ] ) {
-	await page.setViewportSize( { width, height: 844 } );
+await page.setViewportSize( { width: 390, height: 844 } );
+await page.goto( base );
+await page.getByRole( 'button', { name: 'Menu' } ).click();
+await page.locator( '#menu' ).getByRole( 'link', { name: 'Protection' } ).click();
+assert.ok( await page.locator( '#menu' ).isHidden(), 'the menu closes when something is chosen' );
+for ( const [ width, height ] of [ [ 768, 1024 ], [ 390, 844 ], [ 360, 640 ], [ 320, 568 ] ] ) {
+	await page.setViewportSize( { width, height } );
 	await page.goto( base );
+	await mode();
 	await settle();
 	assert.ok( await page.evaluate( () => document.documentElement.scrollWidth <= window.innerWidth ), `no sideways scrolling at ${ width }px` );
+	assert.deepEqual( gpu ? [] : await collisions(), [], `at ${ width }px` );
+	if ( width === 390 ) {
+		const whole = await rest();
+		await page.getByRole( 'button', { name: 'Break this page' } ).click();
+		await page.getByRole( 'status' ).filter( { hasText: 'The page is back.' } ).waitFor();
+		assert.deepEqual( await rest(), whole, 'everything is back where it was on a phone' );
+	}
 	await shot( 'w' + width, { fullPage: true } );
 }
 console.log( 'ok   small screens' );

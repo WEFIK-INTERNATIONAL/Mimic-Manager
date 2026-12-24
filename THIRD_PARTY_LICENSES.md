@@ -16,6 +16,9 @@ The following open-source libraries and components are used within Mimic Manager
 | **Action Scheduler** | GPL-2.0-or-later | Background job scheduling for WordPress | https://github.com/woocommerce/action-scheduler |
 | **Inter Variable Font**| OFL-1.1 | Self-hosted modern UI typography | https://github.com/rsms/inter |
 | **JetBrains Mono** | OFL-1.1 | Self-hosted monospaced code typography | https://github.com/JetBrains/JetBrainsMono |
+| **Anybody** | OFL-1.1 | Headings on the website | https://github.com/Etcetera-Type-Co/Anybody |
+| **Archivo** | OFL-1.1 | Text on the website | https://github.com/Omnibus-Type/Archivo |
+| **three.js** | MIT | 3D scene on the website | https://github.com/mrdoob/three.js |
 
 All third-party licenses are compatible with AGPL-3.0-or-later for the core server and GPL-2.0-or-later for the WordPress plugin.
 

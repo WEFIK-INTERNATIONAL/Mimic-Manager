@@ -1,7 +1,7 @@
 # Plugin feature matrix
 
-**Last-reviewed:** 2026-12-22
-**Applies-to-version:** 1.1.4
+**Last-reviewed:** 2026-12-24
+**Applies-to-version:** 1.2.0
 
 Every row was exercised on a real WordPress install. "Browser" means `e2e/plugin.e2e.mjs`; "PHP" means `connectors/wordpress/tests`.
 
@@ -15,7 +15,9 @@ Every row was exercised on a real WordPress install. "Browser" means `e2e/plugin
 | Move, copy, cut, paste | Browser, PHP |
 | Trash, undo, restore, delete for good, expiry | Browser, PHP |
 | Edit, syntax check, conflict check, backups, compare, restore | Browser, PHP |
+| Restore earlier versions of files that are not text, from their details | Browser, PHP |
 | Undo changes that crash the site or wp-admin | Browser, PHP |
+| The same while PHP keeps compiled code in memory: edit, replace, trash, rename, move, files and folders | Browser |
 | ZIP create and extract, unsafe archives refused | Browser, PHP |
 | Search names and contents | Browser, PHP |
 | Storage view | Browser, PHP |
@@ -23,6 +25,7 @@ Every row was exercised on a real WordPress install. "Browser" means `e2e/plugin
 | Search result preview | Browser |
 | Import from URL | Manual check with a live address, 2026-12-22 |
 | WebP convert, deliver, remove; alt text | Browser, PHP |
+| WebP copy of a replaced image is not used | PHP |
 | Speed switches with measurement and undo | Browser, PHP |
 | SEO titles and descriptions without an SEO plugin | Browser, PHP |
 | Yoast SEO, Rank Math, SEOPress | Manual check with each plugin, 2026-12-22 |

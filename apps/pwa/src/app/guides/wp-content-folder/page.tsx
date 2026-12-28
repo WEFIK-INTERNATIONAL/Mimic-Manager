@@ -18,7 +18,22 @@ export default function Page() {
             <tr><th scope="row"><code>languages</code></th><td>Translations</td></tr>
             <tr><th scope="row"><code>cache</code></th><td>Temporary files from a cache plugin</td></tr>
             <tr><th scope="row"><code>upgrade</code></th><td>A work folder that updates use</td></tr>
-            <tr><th scope="row"><code>debug.log</code></th><td>Errors, if debugging was ever switched on</td></tr>
+            <tr><th scope="row"><code>debug.log</code></th><td><a href="/guides/wordpress-error-log">Errors</a>, if debugging was ever switched on</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>What is around it</h2>
+      <p>The folder that holds <code>wp-content</code> is the root directory of your site, often called <code>public_html</code>. A normal WordPress installation has this in it:</p>
+      <div className="table">
+        <table>
+          <thead><tr><th scope="col">Item</th><th scope="col">What it is</th><th scope="col">May you change it?</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>wp-content</code></th><td>Everything that is yours</td><td>Yes, with a backup</td></tr>
+            <tr><th scope="row"><code>wp-admin</code></th><td>The dashboard</td><td>No. Updates replace it</td></tr>
+            <tr><th scope="row"><code>wp-includes</code></th><td>The program behind WordPress</td><td>No. Updates replace it</td></tr>
+            <tr><th scope="row"><code>wp-config.php</code></th><td>The database password and basic settings</td><td>With care. A typing error takes the site down</td></tr>
+            <tr><th scope="row"><code>.htaccess</code></th><td>Rules for the Apache web server, such as for permalinks</td><td>With care. It is hidden, and missing on nginx</td></tr>
+            <tr><th scope="row"><code>index.php</code>, <code>wp-login.php</code> and other files</th><td>Entrances to WordPress</td><td>No. Updates replace them</td></tr>
           </tbody>
         </table>
       </div>

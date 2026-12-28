@@ -3,10 +3,13 @@
 import { useEffect } from 'react';
 import { clamp, prefersStillness } from './motion';
 
-/** Gives elements marked data-progress a --p that runs from 0 to 1 while they cross the window. Without it they rest at the end. */
+/**
+ * For browsers without scroll-driven animations in CSS: gives elements marked data-progress a --p that runs from 0 to 1
+ * while they cross the window. Without it they rest at the end.
+ */
 export function Progress() {
   useEffect(() => {
-    if (prefersStillness()) return;
+    if (prefersStillness() || CSS.supports('animation-timeline: view()')) return;
     const visible = new Set<HTMLElement>();
     let frame = 0;
     const update = () => {

@@ -3,9 +3,11 @@ import Image from 'next/image';
 import type { CSSProperties } from 'react';
 import { CONTACT, DOWNLOAD, ORGANIZATION, RELEASED, SITE_URL, SUMMARY, VERSION } from '../site';
 import blocks from '../images/blocks.webp';
+import files from '../images/files.webp';
 import images from '../images/images.webp';
 import seo from '../images/seo.webp';
 import speed from '../images/speed.webp';
+import storage from '../images/storage.webp';
 import stage0 from '../images/stage-0.webp';
 import stage1 from '../images/stage-1.webp';
 import stage2 from '../images/stage-2.webp';
@@ -35,7 +37,7 @@ const BEATS = [
 const JOBS = [
   ['Browse', thumbnails, 'A folder of photos shown as thumbnails', 'Move, copy, rename, zip and extract. Search by name or by the text inside files. See photos as thumbnails, pin the folders you use most, and keep your hands on the keyboard.'],
   ['Images', images, 'The Images screen with savings per image and alt text fields', 'Makes smaller WebP copies of your JPEG and PNG images, thumbnails included, and shows them to visitors. Originals are never changed. You can also add missing alt text from one list.'],
-  ['Speed', speed, 'The Speed screen with switches and a before and after check of the home page', 'Switch off scripts your visitors do not need. Your home page is loaded after each change and compared with before. If it fails, the change is undone.'],
+  ['Speed', speed, 'The Speed screen with switches and a before and after check of the home page', 'Switch off scripts your visitors do not need. Your home page is loaded after each change and compared with before. If it answers with a server error, the change is undone.'],
   ['Search', seo, 'The SEO screen with a live search result preview next to the title and description fields', 'Lists pages without a search description and shows the result while you type. Works with Yoast SEO, Rank Math and SEOPress, or on its own.'],
   ['Blocks', blocks, 'The UI Replicator screen after converting a page into blocks', 'Rebuilds the text, images and structure of a page you own as blocks you can edit, from its address or from pasted HTML.']
 ] as const;
@@ -67,13 +69,16 @@ const QUESTIONS = [
 const data = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', name: 'Mimic Manager', url: SITE_URL, publisher: ORGANIZATION },
+    { '@type': 'WebSite', name: 'Mimic Manager', url: SITE_URL, inLanguage: 'en', publisher: ORGANIZATION },
     {
       '@type': 'SoftwareApplication',
       name: 'Mimic Manager',
       description: SUMMARY,
       url: SITE_URL,
+      sameAs: 'https://www.wefik.in/products/mimic-manager',
       image: `${SITE_URL}/opengraph-image.png`,
+      screenshot: [files, undone, storage, thumbnails].map(({ src }) => SITE_URL + src),
+      featureList: ['PHP changes that undo themselves after a fatal error', 'A backup before every overwrite', 'Trash for files and folders', 'Password before a file changes', 'Uploads larger than the server limit', 'Overview of what fills up the hosting'],
       applicationCategory: 'DeveloperApplication',
       applicationSubCategory: 'WordPress plugin',
       operatingSystem: 'Any',
@@ -133,7 +138,7 @@ export default function Home() {
             <p>The demo cannot show the automatic undo, because a site inside a browser cannot request its own pages. On your server it can. This is what it looks like there:</p>
           </div>
         </div>
-        <figure className="wrap proof" data-progress>
+        <figure className="wrap proof">
           <div className="framed">
             <Image src={undone} alt="The editor after a bad save. A message says the change caused a fatal error, so it was undone and the site is still running." sizes="(max-width: 1240px) 94vw, 1180px" />
           </div>

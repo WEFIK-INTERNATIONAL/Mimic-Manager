@@ -22,31 +22,38 @@ const WIDTHS = [50, 75, 100, 125, 150];
 
 /** Makes each name fill the room its file takes: first as tall as the row, then as wide as the font allows. */
 function fit(list: HTMLElement) {
-  const probe = document.createElement('span');
+  const labels = Array.from(list.querySelectorAll<HTMLElement>('.disk-name'));
+  // Every name in every width at once, so that the browser has to lay them out only once.
+  const probe = document.createElement('div');
   probe.className = 'disk-probe';
+  for (const { textContent } of labels) {
+    for (const width of WIDTHS) {
+      const sample = document.createElement('span');
+      sample.textContent = textContent;
+      sample.style.fontStretch = `${width}%`;
+      probe.append(sample);
+    }
+  }
   list.append(probe);
+  const samples = Array.from(probe.children, (sample) => sample.getBoundingClientRect().width / 100);
+  const spaces = labels.map((label) => label.clientWidth);
   const height = list.clientHeight;
-  for (const label of list.querySelectorAll<HTMLElement>('.disk-name')) {
-    probe.textContent = label.textContent;
-    const measured = WIDTHS.map((width) => {
-      probe.style.fontStretch = `${width}%`;
-      return probe.getBoundingClientRect().width / 100;
-    });
-    const row = label.closest<HTMLElement>('li')!;
-    let size = height * Number(row.dataset.share) * 0.92;
-    const room = label.clientWidth / Math.max(size, 1);
+  probe.remove();
+  labels.forEach((label, i) => {
+    const measured = samples.slice(i * WIDTHS.length, (i + 1) * WIDTHS.length);
+    let size = height * Number(label.closest<HTMLElement>('li')!.dataset.share) * 0.92;
+    const room = spaces[i] / Math.max(size, 1);
     let width = WIDTHS[WIDTHS.length - 1];
     if (room <= measured[0]) {
       width = WIDTHS[0];
-      size = label.clientWidth / measured[0];
+      size = spaces[i] / measured[0];
     } else {
       const next = measured.findIndex((value) => value > room);
       if (next > 0) width = WIDTHS[next - 1] + 25 * ((room - measured[next - 1]) / (measured[next] - measured[next - 1]));
     }
     label.style.fontSize = `${size}px`;
     label.style.fontStretch = `${width}%`;
-  }
-  probe.remove();
+  });
 }
 
 /** Shows what the Storage view is for. */
@@ -59,10 +66,9 @@ export function Disk() {
 
   useEffect(() => {
     const node = list.current!;
-    const run = () => fit(node);
-    document.fonts.ready.then(run);
-    const watch = new ResizeObserver(run);
-    watch.observe(node);
+    const watch = new ResizeObserver(() => fit(node));
+    // Watching begins with a first call.
+    document.fonts.ready.then(() => watch.observe(node));
     return () => watch.disconnect();
   }, [places]);
 

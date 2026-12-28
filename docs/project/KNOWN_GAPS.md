@@ -24,7 +24,8 @@ This section replaces anything below that contradicts it.
 
 **Website**
 
-- The automatic test runs in Chrome only. Firefox and WebKit (Safari) were checked by hand for 1.2.0. No real iPhone or Android phone was used.
+- The automatic test runs in Chrome only. Firefox and WebKit (Safari's engine) were checked by hand on 2026-12-28. No real iPhone, Mac or Android phone was used.
+- How smooth the scene runs was measured on one computer, with Intel UHD 630 graphics.
 
 **API and dashboard**
 

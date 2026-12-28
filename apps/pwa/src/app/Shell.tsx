@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import logo from '../images/logo.webp';
-import { CONTACT, DOWNLOAD } from '../site';
+import { CONTACT, DOWNLOAD, ORGANIZATION } from '../site';
 import { Menu } from './Menu';
+import { Wefik } from './wefik';
 
 const LINKS = [['/#demo', 'Live demo'], ['/#protection', 'Protection'], ['/guides', 'Guides'], [CONTACT, 'Contact']] as const;
 
@@ -15,7 +16,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="top">
         <a className="brand" href="/">
           <Image src={logo} alt="" width={34} height={34} priority />
-          Mimic Manager
+          <span>Mimic Manager<small>by Wefik</small></span>
         </a>
         <nav aria-label="Main">{links}</nav>
         <button type="button" className="menu-button" popoverTarget="menu">Menu</button>
@@ -25,7 +26,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <main id="main">{children}</main>
       <footer className="foot">
         <div className="wrap">
-          <p>A <a href="https://www.wefik.in">Wefik</a> product. Free, licensed under the GPL. Not affiliated with the WordPress Foundation.</p>
+          <p><a className="maker" href={ORGANIZATION.url}>Made by <Wefik /></a></p>
+          <p>Free, licensed under the GPL. Not affiliated with the WordPress Foundation.</p>
           <nav aria-label="Project">
             <a href="/guides">Guides</a>
             <a href={DOWNLOAD}>Download</a>

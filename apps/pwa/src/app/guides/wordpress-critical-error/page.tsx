@@ -6,6 +6,7 @@ export default function Page() {
   return (
     <Guide slug="wordpress-critical-error">
       <p className="lead">This message, and the older white screen of death, mean the same thing: PHP stopped because of a fatal error. Your posts and images are still there. In most cases a plugin, a theme or a recent code change is the cause, and turning it off brings the site back.</p>
+      <p>Does your site say “Briefly unavailable for scheduled maintenance” instead? That is <a href="/guides/wordpress-maintenance-mode">maintenance mode</a>, and easier to fix.</p>
       <h2>If you just edited a file</h2>
       <p>Undo that edit first. Open the file with your host’s file manager or SFTP and put the old text back. If you do not have the old text, download the same version of the plugin or theme from where you got it and copy the original file over yours.</p>
       <h2>1. Look for the recovery email</h2>
@@ -28,7 +29,7 @@ export default function Page() {
 define( 'WP_DEBUG_LOG', true );
 define( 'WP_DEBUG_DISPLAY', false );`}</code></pre>
       <p>Load the broken page again and open <code>wp-content/debug.log</code>. Look for the newest “PHP Fatal error”. It ends with the file and line number. The folder in that path tells you which plugin or theme it is.</p>
-      <p>When you are done, set <code>WP_DEBUG</code> back to <code>false</code> and delete the log. On many servers anyone can read it.</p>
+      <p>When you are done, set <code>WP_DEBUG</code> back to <code>false</code> and delete the log. On many servers anyone can read it. How to read the entries, and how to keep the log private, is in <a href="/guides/wordpress-error-log">the WordPress error log</a>.</p>
       <h2>5. If the log says memory is exhausted</h2>
       <p>“Allowed memory size exhausted” means PHP ran out of memory. Raise the limit in <code>wp-config.php</code>:</p>
       <pre><code>{`define( 'WP_MEMORY_LIMIT', '256M' );`}</code></pre>

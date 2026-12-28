@@ -5,12 +5,12 @@ export const metadata = guideMetadata('wordpress-upload-limit');
 export default function Page() {
   return (
     <Guide slug="wordpress-upload-limit">
-      <p className="lead">WordPress does not set this limit. PHP does, on your server. You can see the current value under Media, Add New Media File: “Maximum upload file size”. Two PHP settings control it, and both must be larger than your file.</p>
+      <p className="lead">WordPress does not set this limit. PHP does, on your server. You can see the current value under Media, Add Media File: “Maximum upload file size”. Two PHP settings control it, and both must be larger than your file.</p>
       <ul>
         <li><code>upload_max_filesize</code>: the largest single file.</li>
         <li><code>post_max_size</code>: the largest whole request. It has to be larger than <code>upload_max_filesize</code>.</li>
       </ul>
-      <p>If a file is larger than the first one, you see “The uploaded file exceeds the upload_max_filesize directive in php.ini.”</p>
+      <p>If a file is larger than the first one, you see “The uploaded file exceeds the upload_max_filesize directive in php.ini.” If it is larger than the second one, WordPress says <a href="/guides/link-you-followed-has-expired">“The link you followed has expired.”</a></p>
       <h2>1. Use your host’s control panel</h2>
       <p>This is the safest way. In cPanel, look for “MultiPHP INI Editor” or “Select PHP Version”. Other panels usually keep it under PHP settings. Raise both values and save.</p>
       <h2>2. Add a .user.ini file</h2>
@@ -27,6 +27,7 @@ php_value post_max_size 136M`}</code></pre>
       <p>Change the same two values in <code>php.ini</code> and restart PHP. Site Health, Info, Server in WordPress shows the values in use.</p>
       <h2>Still blocked? Check these</h2>
       <ul>
+        <li><strong>“Failed to write file to disk”</strong> has nothing to do with this limit. <a href="/guides/failed-to-write-file-to-disk">Your disk or the temporary folder is full.</a></li>
         <li><strong>“413 Request Entity Too Large”</strong> comes from the web server, not PHP. On nginx, raise <code>client_max_body_size</code>.</li>
         <li><strong>Multisite</strong> has its own limit under Network Admin, Settings, “Max upload file size”.</li>
         <li><strong>A proxy or CDN</strong> in front of your site can have a limit too.</li>

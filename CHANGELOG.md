@@ -6,6 +6,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## Website, second version - 2026-12-28
+
+The plugin stays at 1.2.0.
+
+### Added
+
+- The page now really falls apart ([ADR-0022](docs/architecture/adr/0022-own-renderer-and-time-in-hand.md)): the letters of the headline become solid, everything falls into the same room with weight and bounce, and a slider moves time back and forth. An Undo button and the Escape key bring it back at once. The end of the page plays the same fall backwards while it scrolls.
+- Seven guides, each written from what WordPress 7.2 really does: undoing changes, "Failed to write file to disk", "The link you followed has expired", maintenance mode, the error log, "this file type is not permitted", and child themes. The list of guides is sorted into groups.
+- "by Wefik" under the name, the Wefik mark in the footer, and a small maker's mark on the middle ring.
+
+### Changed
+
+- The 3D scene is drawn by a small renderer of our own instead of three.js: 25 KB of script instead of 150 KB, and about half the work for the graphics card. It starts when the page has loaded, not at the first movement. Devices without a graphics card load none of it until the button is used. Where a browser can move sections with CSS alone, no script does it.
+- Search: dates for every page, large previews, data about the plugin, its maker and the guides, `/favicon.ico`, and a title that names the kind of plugin.
+- Guides corrected where WordPress 7.2 differs: the name of the upload screen, where Additional CSS is, and who sends the 503 status during maintenance. The Speed section says when a change is undone: after a server error.
+
+### Fixed
+
+- A lost connection while the scene was loading left the button at "Saving…" until the page was loaded again.
+
 ## [1.2.0] - 2026-12-24
 
 ### Added

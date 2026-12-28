@@ -1,6 +1,6 @@
 # ADR-0021: The home page breaks, then undoes itself
 
-- **Status:** APPROVED (requested by the owner, 2026-12-24)
+- **Status:** APPROVED (requested by the owner, 2026-12-24). Amended by [ADR-0022](0022-own-renderer-and-time-in-hand.md): renderer, break, end of the page, guides
 - **Date:** 2026-12-24
 - **Context:** The owner finds the home page boring and generic, and asked for something more striking than `sitecheckup.wefik.world`. The current page is a pale grey template with violet buttons, Inter and drop shadows. It also names `mimic-manager.vercel.app` as its address, while the site now lives at `https://mimicmanager.wefik.world`. Builds on [ADR-0020](0020-public-website-and-live-demo.md).
 

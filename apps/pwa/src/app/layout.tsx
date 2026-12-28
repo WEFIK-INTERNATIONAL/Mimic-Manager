@@ -10,10 +10,11 @@ const mono = localFont({ src: '../fonts/jetbrains-mono-latin.woff2', variable: '
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Mimic Manager: WordPress File Manager with Undo and Backups',
+  title: 'WordPress File Manager Plugin with Undo | Mimic Manager',
   description: SUMMARY,
   manifest: '/manifest.json',
   icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
+  robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   openGraph: { type: 'website', url: SITE_URL, siteName: 'Mimic Manager', title: 'The WordPress file manager with an undo button', description: SUMMARY },
   twitter: { card: 'summary_large_image' }
 };

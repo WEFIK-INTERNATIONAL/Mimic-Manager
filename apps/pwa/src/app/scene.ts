@@ -1,241 +1,240 @@
 /**
- * The logo as a real object: three gold frames around a glass cube that holds a small web page.
- * Everything on screen follows from the numbers in Pose, so any moment can be drawn again, forwards or backwards.
+ * The logo as a real object: three gold rings around a glass cube that holds a small web page.
+ * Drawn with WebGL 2 and nothing else. Everything on screen follows from the numbers in Pose, so any moment can be
+ * drawn again, forwards or backwards.
  */
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { drawing } from './drawing';
 import { lerp, smooth } from './motion';
+import { watch, type Film } from './physics';
+import { CARD, CUBE, Mesh, SPLINTERS, card, cube, letter, ring, splinter } from './shapes';
+import { FLOOR, LANDING, around, both, camera, matrix, unit, type Camera, type Shot, type Target, type Turn, type Vec } from './space';
 
-export interface Pose {
-  /** Where the stack stands, as a share of the canvas. */
-  x: number;
-  y: number;
-  /** Pixels per unit. A frame is two units wide. */
-  scale: number;
-  /** Camera angles in degrees. */
-  yaw: number;
-  pitch: number;
-  /** Distance between the frames. */
+/** Height of the glass cube, which sits in the top ring like a stone. */
+export const SEAT = 0.9;
+/** Distance between the rings when a film begins. */
+export const GAP = 0.72;
+/** How far the grey of the crash has to spread to cover every window. */
+export const WAVE = 16;
+/** WordPress's own grey, behind its error message. */
+export const CRASH: Vec = [241 / 255, 241 / 255, 241 / 255];
+const SUN = unit([3.2, 9, 3.5]);
+const METALS = [1, 0.4, 0.035, 1, 0.25, 0.012, 0.93, 0.14, 0.006];
+/** Bodies: rings 0 to 2, the cube, the page and its earlier versions 4 to 8, the floor, then splinters, letters and slabs. */
+const [GLASS, PAGE, GROUND, PIECES, LETTERS, SLABS, BODIES] = [3, 4, 9, 10, 128, 184, 192];
+
+/** What falls: the rings, the page with the splinters, the letters of a headline, and slabs of HTML, of which the scene draws the shadow. */
+export interface Films {
+  rings: Film;
+  loose: Film;
+  letters: Film | null;
+  /** Which bodies of a film are slabs. */
+  slabs?: { film: Film; bodies: number[] };
+}
+
+export interface Pose extends Shot {
+  /** Distance between the rings. */
   gap: number;
-  /** 1 = frames turned against each other, like an open combination lock. */
+  /** 1 = rings turned against each other, like an open combination lock. */
   twist: number;
-  /** 1 = frames closed around the cube. */
+  /** 1 = rings closed around the cube. */
   close: number;
   /** 1 = earlier versions of the page stand behind it. */
   copies: number;
   /** 1 = the page lies on the floor. */
   drop: number;
-  /** Seconds since the break. */
+  /** Seconds since the break. 0 = whole. */
   time: number;
-  /** 0 to 1: the flight down through the frames, ending on `target`. */
-  dive: number;
-  /** 0 to 1: the frames fall into place. */
-  build: number;
+  /** Radius of the grey circle that spreads from the glass. */
+  wave: number;
   /** Colour of the room. */
-  ground: string;
+  ground: Vec;
+  /** Moves the lamps. */
+  drift: [number, number];
+  /** An extra turn for each ring. */
+  sway: Vec;
+  /** A light on its way through the glass, from -1 to 1. */
+  gleam: number;
+  /** How far the letters of the headline have moved up with the page. */
+  slip: number;
 }
 
-/** Where the page has to land, in canvas pixels. */
-export interface Target {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  /** Which part of the picture shows when it is cropped at the sides: 0 left, 1 right. */
-  crop: number;
+const f = (v: number) => v.toFixed(4);
+
+const VERTEX = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+layout(location=2) in float body;
+uniform highp sampler2D bodies;
+uniform mat4 view;
+uniform vec3 stretch;
+uniform vec4 thrown;
+out vec3 at, n, own, ownN;
+flat out int id;
+vec3 turn(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void main() {
+  id = int(body + .5);
+  vec4 p = texelFetch(bodies, ivec2(0, id), 0), q = texelFetch(bodies, ivec2(1, id), 0);
+  own = position * stretch;
+  ownN = normal;
+  at = turn(q, own * p.w) + p.xyz;
+  n = turn(q, normal);
+  vec3 to = at;
+  /* A shadow is the same shape, pushed along the light onto the floor. */
+  if (thrown.w > 0.) to = vec3(at.x - thrown.x * (at.y - (${f(FLOOR)})) / thrown.y, ${f(FLOOR + 0.002)}, at.z - thrown.z * (at.y - (${f(FLOOR)})) / thrown.y);
+  gl_Position = view * vec4(to, 1.);
+}`;
+
+const LIGHT = `#version 300 es
+precision highp float;
+precision highp int;
+in vec3 at, n, own, ownN;
+flat in int id;
+out vec4 color;
+uniform mat4 seen[4];
+uniform sampler2D page;
+uniform vec3 eye, ground;
+uniform vec2 drift, card;
+uniform float wave;
+const vec3 SUN = vec3(${SUN.map(f)}), CRASH = vec3(${CRASH.map(f)});
+vec3 linear(vec3 c) { return pow(c, vec3(2.2)); }
+/* As on film: when light grows, orange runs through amber into cream. */
+vec3 encode(vec3 c) {
+  float peak = max(c.r, max(c.g, c.b));
+  c = mix(1. - exp(-1.35 * c), vec3(1., .93, .74), .8 * smoothstep(.9, 5.5, peak));
+  return pow(c, vec3(.4545));
 }
-
-const FLOOR = -1.3;
-const CUBE = 0.52;
-const CUBE_Y = 0.9;
-const HOLE = 0.66;
-const GRAVITY = 7;
-/** Height of the camera above the page when it lands. */
-const LANDING = 1.15;
-const CARD = { width: 0.86, height: 0.72 };
-
-/** The same pieces on every visit, so the still pictures match. */
-let seed = 11;
-const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const around = () => random() - 0.5;
-
-function roundedSquare<T extends THREE.Path>(path: T, half: number, radius: number): T {
-  path.moveTo(-half + radius, -half);
-  for (const [x, y, turn] of [[1, -1, -0.5], [1, 1, 0], [-1, 1, 0.5], [-1, -1, 1]] as const) {
-    path.absarc(x * (half - radius), y * (half - radius), radius, turn * Math.PI, (turn + 0.5) * Math.PI);
+float square(vec2 q, float side, float r) { vec2 d = abs(q) - side + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
+/* How much of a ring lies over a point of its plane, with edges as soft as w. */
+float ring(vec2 q, float w) { return (1. - smoothstep(-w, w, square(q, 1.035, .235))) * smoothstep(-w, w, square(q, .655, .105)); }
+float sheet(vec2 q, float w) { vec2 e = 1. - smoothstep(-w, w, abs(q) - card); return e.x * e.y; }
+/* Shade from everything between a point and the sun: three rings and the page. */
+float shade(vec3 o, int self) {
+  float light = 1.;
+  for (int i = 0; i < 3; i++) {
+    if (i == self) continue;
+    vec3 a = (seen[i] * vec4(o, 1.)).xyz, d = mat3(seen[i]) * SUN;
+    float t = -a.y / d.y;
+    if (t > 0.) light *= 1. - ring(a.xz + d.xz * t, .012 + t * .075);
   }
-  return path;
+  vec3 a = (seen[3] * vec4(o, 1.)).xyz, d = mat3(seen[3]) * SUN;
+  float t = -a.z / d.z;
+  if (t > 0.) light *= 1. - .85 * sheet(a.xy + d.xy * t, .01 + t * .06);
+  return 1. - light;
 }
+/* Where the grey of the crash has arrived. */
+float drained(vec3 o) { return wave <= 0. ? 0. : 1. - smoothstep(wave * .8, wave, length(o.xz)); }
+/* Shadows on amber are orange, on grey they are grey. */
+vec3 tint(float grey, float dark) { return mix(vec3(1.), mix(vec3(.845, .74, .56), vec3(.79, .8, .815), grey), dark); }
+/* A soft rectangular lamp far away in direction c. */
+float lamp(vec3 d, vec3 c, vec3 u, vec2 size, float soft) {
+  float z = dot(d, c);
+  if (z < .1) return 0.;
+  vec2 s = 1. - smoothstep(-soft, soft, abs(vec2(dot(d, u), dot(d, cross(c, u)))) / z - size);
+  return s.x * s.y;
+}
+/* The lamps of the studio. They follow the pointer a little, so the metal answers. */
+float lamps(vec3 d, float soft) {
+  vec3 e = normalize(d + vec3(drift.x, 0., drift.y));
+  float high = d.y > .1 ? 4.6 * lamp(e, normalize(vec3(-.42, .86, -.3)), normalize(vec3(.86, .42, 0.)), vec2(.1, 1.2), .13 + soft)
+    + 1.5 * lamp(e, normalize(vec3(-.1, .93, .1)), normalize(vec3(.93, .1, 0.)), vec2(.05, 1.), .07 + soft) : 0.;
+  return high + 3.2 * lamp(e, normalize(vec3(.88, .2, .43)), normalize(vec3(.43, 0., -.88)), vec2(.13, .8), .04 + soft)
+    + 3.4 * lamp(e, normalize(vec3(-.6, .12, .79)), normalize(vec3(.79, 0., .6)), vec2(.1, .8), .04 + soft);
+}
+`;
 
-function frameGeometry() {
-  const shape = roundedSquare(new THREE.Shape(), 1, 0.2);
-  shape.holes.push(roundedSquare(new THREE.Path(), HOLE + 0.03, 0.1));
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.1, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 5, curveSegments: 14 });
-  geometry.translate(0, 0, -0.05).rotateX(-Math.PI / 2);
-  // Bend the light on the flat sides a little, as on polished metal that is never quite flat.
-  const { position, normal } = geometry.attributes;
-  const n = new THREE.Vector3();
-  for (let i = 0; i < position.count; i++) {
-    n.fromBufferAttribute(normal, i);
-    if (Math.abs(n.y) > 0.9) {
-      n.x += 0.2 * position.getX(i);
-      n.z += 0.2 * position.getZ(i);
-      n.normalize();
-      normal.setXYZ(i, n.x, n.y, n.z);
+const SHADERS = {
+  metal: `${LIGHT}
+uniform vec3 metals[3];
+uniform mat4 owner[3];
+uniform sampler2D stamp;
+void main() {
+  vec3 v = normalize(eye - at), m = normalize(ownN), metal = metals[id];
+  float level = smoothstep(.8, 1., abs(m.y)), struck = 0.;
+  /* Polished metal is never quite flat. */
+  m = normalize(m + vec3(own.x, 0., own.z) * .2 * level);
+  /* The maker's mark, struck into the side of the middle ring. */
+  vec2 q = vec2(own.x - .6, -own.y) / vec2(.24, .09) + .5, qx = dFdx(q), qy = dFdy(q);
+  if (id == 1 && ownN.z > .9 && own.z > .8 && abs(q.x - .5) < .5 && abs(q.y - .5) < .5) {
+    struck = textureGrad(stamp, q, qx, qy).r;
+    m = normalize(m + vec3(textureGrad(stamp, q + vec2(.004, 0.), qx, qy).r - struck, struck - textureGrad(stamp, q + vec2(0., .02), qx, qy).r, 0.) * .8);
+  }
+  vec3 N = mat3(owner[id]) * m, r = reflect(-v, N);
+  vec3 room = linear(mix(ground, CRASH, drained(vec3(0.))));
+  vec3 light = mix(room * .5, vec3(.115, .046, .009), smoothstep(0., .75, r.y));
+  light = mix(light, room * .8, smoothstep(.06, -.3, r.y));
+  light += lamps(r, .06) * vec3(1., .965, .9);
+  /* What the ring mirrors: the other rings, and the page. */
+  for (int i = 0; i < 3; i++) {
+    if (i == id) continue;
+    vec3 o = (seen[i] * vec4(at, 1.)).xyz, d = mat3(seen[i]) * r;
+    float t = -o.y / d.y;
+    if (t > 0.) light = mix(light, metals[i] * (d.y > 0. ? .1 : .62), ring(o.xz + d.xz * t, .02 + t * .09) * .94);
+  }
+  if (level > .5) {
+    vec3 o = (seen[3] * vec4(at, 1.)).xyz, d = mat3(seen[3]) * r;
+    float t = -o.z / d.z;
+    if (t > 0.) {
+      vec2 p = o.xy + d.xy * t;
+      vec3 there = d.z < 0. ? linear(textureLod(page, .5 + p / card * vec2(.5, -.5), 2. + t * 1.5).rgb) : vec3(.012, .006, .002);
+      light = mix(light, there, sheet(p, .01 + t * .05) * .9);
     }
   }
-  return geometry;
-}
-
-type Face = THREE.Vector3[];
-
-/** Splits the cube into the regions nearest to random points. Each is convex, so it stays a list of flat faces. */
-function splinters(count: number): Face[][] {
-  const points = Array.from({ length: count }, () => new THREE.Vector3(around(), around(), around()).multiplyScalar(CUBE * 2));
-  const box: Face[] = [];
-  for (const axis of [0, 1, 2]) {
-    for (const side of [-1, 1]) {
-      const face = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => {
-        const p = [0, 0, 0];
-        p[axis] = side * CUBE;
-        p[(axis + 1) % 3] = a * CUBE;
-        p[(axis + 2) % 3] = b * CUBE;
-        return new THREE.Vector3(...p);
-      });
-      box.push(side < 0 ? face.reverse() : face);
-    }
-  }
-  return points.map((own) =>
-    points.reduce<Face[]>((faces, other) => {
-      if (other === own) return faces;
-      const normal = other.clone().sub(own).normalize();
-      const limit = normal.dot(own.clone().add(other)) / 2;
-      const cut: Face = [];
-      const kept: Face[] = [];
-      for (const face of faces) {
-        const rest: Face = [];
-        face.forEach((a, i) => {
-          const b = face[(i + 1) % face.length];
-          const da = normal.dot(a) - limit;
-          const db = normal.dot(b) - limit;
-          if (da <= 0) rest.push(a);
-          if (da * db < 0) {
-            const c = a.clone().lerp(b, da / (da - db));
-            rest.push(c);
-            cut.push(c);
-          }
-        });
-        if (rest.length > 2) kept.push(rest);
-      }
-      if (cut.length > 2) {
-        const middle = cut.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(cut.length);
-        const u = cut[0].clone().sub(middle).normalize();
-        const v = normal.clone().cross(u);
-        const angle = (p: THREE.Vector3) => {
-          const q = p.clone().sub(middle);
-          return Math.atan2(q.dot(v), q.dot(u));
-        };
-        kept.push(cut.sort((a, b) => angle(a) - angle(b)));
-      }
-      return kept;
-    }, box)
-  );
-}
-
-/** One mesh for all splinters. Each corner knows its splinter's flight, and the graphics card moves them. */
-function shardGeometry(viewer: THREE.Vector3) {
-  const data: Record<string, number[]> = { position: [], normal: [], home: [], speed: [], spin: [] };
-  splinters(52).forEach((faces, index) => {
-    const corners = faces.flat();
-    if (!corners.length) return;
-    const middle = corners.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(corners.length);
-    const speed = middle.clone().normalize().multiplyScalar(1.4 + random() * 2.2).add(new THREE.Vector3(around(), 1.6 + random() * 2.2, around()));
-    // Some fly past the viewer.
-    if (index % 7 === 0) speed.copy(viewer).multiplyScalar(4 + random() * 4).add(new THREE.Vector3(around() * 4, around() * 2, around() * 4));
-    const spin = new THREE.Vector3(around(), around(), around()).normalize().multiplyScalar(2 + random() * 6);
-    const height = Math.max(0, CUBE_Y + middle.y - FLOOR - 0.04);
-    const landing = (speed.y + Math.sqrt(speed.y ** 2 + 2 * GRAVITY * height)) / GRAVITY;
-    for (const face of faces) {
-      const n = face[1].clone().sub(face[0]).cross(face[2].clone().sub(face[0])).normalize();
-      for (let i = 1; i < face.length - 1; i++) {
-        for (const corner of [face[0], face[i], face[i + 1]]) {
-          const p = corner.clone().sub(middle).multiplyScalar(0.99);
-          data.position.push(p.x, p.y, p.z);
-          data.normal.push(n.x, n.y, n.z);
-          data.home.push(middle.x, middle.y, middle.z, landing);
-          data.speed.push(speed.x, speed.y, speed.z);
-          data.spin.push(spin.x, spin.y, spin.z);
-        }
-      }
-    }
-  });
-  const geometry = new THREE.BufferGeometry();
-  for (const [name, values] of Object.entries(data)) geometry.setAttribute(name, new THREE.Float32BufferAttribute(values, name === 'home' ? 4 : 3));
-  return geometry;
-}
-
-/** A room with lamps, turned into the reflections on metal and glass. */
-function reflections(renderer: THREE.WebGLRenderer, room: number, lamps: [color: number, power: number, width: number, height: number, ...at: [number, number, number]][]) {
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(room);
-  for (const [color, power, width, height, ...at] of lamps) {
-    const lamp = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide }));
-    lamp.position.set(...at);
-    lamp.lookAt(0, 0, 0);
-    scene.add(lamp);
-  }
-  const generator = new THREE.PMREMGenerator(renderer);
-  const { texture } = generator.fromScene(scene, 0.03);
-  generator.dispose();
-  return texture;
-}
-
-/** Draws one version of the small page. */
-function page(font: string, title: string, sky: string, sun: string, dark = '#1b1005') {
-  const canvas = document.createElement('canvas');
-  canvas.width = 860;
-  canvas.height = 720;
-  const c = canvas.getContext('2d')!;
-  const box = (color: string, x: number, y: number, w: number, h: number, r = 0) => {
-    c.fillStyle = color;
-    c.beginPath();
-    c.roundRect(x, y, w, h, r);
-    c.fill();
-  };
-  box('#fff', 0, 0, 860, 720);
-  box('#1b1005', 0, 0, 860, 74);
-  [0, 1, 2].forEach((i) => box('#ffb21a', 35 + i * 40, 26, 22, 22, 11));
-  if (sky) {
-    box(sky, 0, 74, 860, 330);
-    c.fillStyle = sun;
-    c.beginPath();
-    c.arc(620, 404, 190, Math.PI, 0);
-    c.fill();
-    c.fillStyle = dark;
-    c.font = `850 104px ${font}`;
-    title.split(' ').forEach((word, i) => c.fillText(word, 56, 210 + i * 98));
-    box(dark, 60, 456, 420, 26);
-    [[508, 720], [540, 690], [572, 560]].forEach(([y, w]) => box('#cfc6ba', 60, y, w, 16));
-    box(dark, 60, 620, 200, 56, 14);
-  } else {
-    // The message WordPress shows when a site has crashed.
-    box('#f1f1f1', 0, 74, 860, 646);
-    box('#ccd0d4', 67, 187, 726, 206);
-    box('#fff', 70, 190, 720, 200);
-    c.fillStyle = '#3c434a';
-    c.font = '38px system-ui, sans-serif';
-    title.split('|').forEach((line, i) => c.fillText(line, 110, 278 + i * 54));
-  }
-  return picture(canvas);
-}
-
-function picture(source: HTMLCanvasElement | HTMLImageElement) {
-  const texture = source instanceof HTMLCanvasElement ? new THREE.CanvasTexture(source) : new THREE.Texture(source);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  texture.needsUpdate = true;
-  return texture;
-}
+  float nv = clamp(dot(N, v), 0., 1.), lit = max(dot(N, SUN), 0.);
+  float dark = lit > 0. ? shade(at + N * .004, id) : 0.;
+  vec3 c = light * (metal + (1. - metal) * pow(1. - nv, 5.)) * mix(1., .45, dark * smoothstep(0., .25, lit));
+  c += metal * (.05 + .2 * lit * (1. - dark));
+  c += vec3(1., .93, .8) * pow(max(dot(N, normalize(v + SUN)), 0.), 220.) * 2.2 * (1. - dark);
+  color = vec4(encode(c * (1. - .45 * struck)), 1.);
+}`,
+  ground: `${LIGHT}
+uniform float strength;
+void main() {
+  float grey = drained(at);
+  /* No shadow reaches further than this. */
+  float dark = dot(at.xz, at.xz) < 20. ? shade(at, -1) : 0.;
+  color = vec4(mix(ground, CRASH, grey) * tint(grey, strength * dark), 1.);
+}`,
+  /* The outline of a letter or a splinter on the floor. The higher it hangs, the fainter it is. */
+  thrown: `${LIGHT}
+uniform float strength;
+void main() { color = vec4(tint(drained(at), strength / (1. + 5. * max(at.y - (${f(FLOOR)}), 0.))), 1.); }`,
+  card: `${LIGHT}
+uniform vec4 crop;
+void main() {
+  vec2 q = own.xy / card;
+  color = ownN.z > .5 ? vec4(texture(page, crop.xy + (.5 + q * vec2(.5, -.5)) * crop.zw).rgb, 1.) : vec4(.106, .063, .02, 1.);
+}`,
+  ink: `${LIGHT}
+uniform float shine;
+void main() {
+  vec3 v = normalize(eye - at), N = normalize(n), r = reflect(-v, N);
+  float nv = clamp(dot(N, v), 0., 1.), glance = .045 + .955 * pow(1. - nv, 5.);
+  vec3 room = linear(mix(ground, CRASH, drained(at)));
+  vec3 light = (lamps(r, .02) * vec3(1., .96, .9) + room * smoothstep(.2, -.5, r.y) * .7 + .03) * glance;
+  color = vec4(mix(vec3(${[27, 16, 5].map((c) => (c / 255).toFixed(5))}), encode(vec3(.0112, .0052, .0014) + light), shine), 1.);
+}`,
+  glass: `${LIGHT}
+uniform float inside, pane, gleam, weight;
+void main() {
+  vec3 v = normalize(eye - at), N = normalize(n), o = abs(normalize(ownN));
+  if (!gl_FrontFacing) N = -N;
+  float rim = pow(1. - clamp(dot(N, v), 0., 1.), 3.), glint = min(lamps(reflect(-v, N), .1), 1.6);
+  /* Light gathers in edges, and cracks are edges as well. */
+  float edge = pane > .5 ? step(length(ownN), .75) : smoothstep(.02, .22, 1. - max(o.x, max(o.y, o.z)));
+  float veil = .05 + .1 * max(N.y, 0.) + .3 * rim + .13 * glint + edge * (.1 + .5 * smoothstep(.2, .9, dot(N, SUN)));
+  /* The window of the studio, mirrored: slanted streaks that slide when the pointer moves. */
+  float slant = own.y * .8 + (own.x - own.z) * .5 + drift.x * 2.4 - drift.y;
+  veil += (1. - pane) * (1. - edge) * (.075 * (smoothstep(.02, .06, slant) - smoothstep(.2, .24, slant)) + .05 * (smoothstep(.29, .31, slant) - smoothstep(.34, .36, slant)));
+  veil += .5 * exp(-60. * pow((own.x + own.y * .6 - own.z) / 1.2 - gleam, 2.));
+  /* On a pale floor, glass shows by its dark edges. */
+  float pale = pane * smoothstep(.3, .9, mix(ground, CRASH, drained(at)).b);
+  vec3 c = mix(vec3(1., .985, .95), mix(vec3(.62, .66, .68), vec3(1.), min(glint, 1.)), pale);
+  veil = clamp(veil + pale * (.05 + .3 * edge), 0., .92) * (inside > .5 ? .5 : 1.) * weight;
+  color = vec4(c * veil, veil);
+}`
+};
+type Shader = keyof typeof SHADERS;
 
 /** Lets the browser handle clicks and scrolling between two steps of the setup. */
 const breathe = () => new Promise<void>((done) => setTimeout(done));
@@ -243,213 +242,337 @@ const breathe = () => new Promise<void>((done) => setTimeout(done));
 /**
  * Builds the scene in small steps, so that the page never freezes.
  *
- * @param canvas     Where to draw.
- * @param font       CSS family for the title on the small page.
- * @param screenshot The plugin's own screen, shown when the camera lands.
+ * @param canvas Where to draw.
+ * @param pages  The small page, its earlier versions, and the error in its place.
+ * @param stamp  The maker's mark, white on black.
+ * @param screen The plugin's own screen, shown when the camera lands.
  */
-export async function createScene(canvas: HTMLCanvasElement, font: string, screenshot: HTMLImageElement | null) {
-  seed = 11;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  // Asking for errors makes the page wait for the graphics driver.
-  renderer.debug.checkShaderErrors = process.env.NODE_ENV === 'development';
-  // No tone mapping: bright gold then runs into yellow, as gold does, instead of pink.
-  renderer.toneMapping = THREE.NoToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.VSMShadowMap;
-  renderer.transmissionResolutionScale = 0.75;
-
-  const scene = new THREE.Scene();
-  const ground = new THREE.Color();
-  scene.background = ground;
-  await breathe();
-  scene.environment = reflections(renderer, 0xc97a1c, [
-    [0xffffff, 2.5, 3.6, 10, -3.6, 9, -2.4],
-    [0xffffff, 1.05, 2.2, 9, 3.8, 9, 1],
-    [0xffffff, 2.6, 1.4, 9, 9, 2.4, 4],
-    [0xffffff, 2.1, 1, 9, -8, 1.6, 7],
-    [0x9a5210, 1, 16, 16, 0, -8, 0]
-  ]);
-  await breathe();
-  const bright = reflections(renderer, 0xffe9c4, [
-    [0xffffff, 7, 3, 9, -4, 9, -2],
-    [0xffffff, 5, 1.2, 9, -8, 2, 6],
-    [0xffffff, 4, 2, 9, 9, 3, 4]
-  ]);
-
-  await breathe();
-
-  const camera = new THREE.PerspectiveCamera(16, 1, 0.05, 80);
-  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-  sun.position.set(3.2, 9, 3.5);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.radius = 9;
-  sun.shadow.blurSamples = 14;
-  sun.shadow.bias = -0.0005;
-  sun.shadow.normalBias = 0.03;
-  Object.assign(sun.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: 3, far: 18 });
-  const shade = new THREE.ShadowMaterial({ color: 0xa04400 });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), shade);
-  floor.position.y = FLOOR;
-  floor.receiveShadow = true;
-  scene.add(sun, floor);
-
-  const shape = frameGeometry();
-  const frames = [0xffb81c, 0xff9410, 0xf5700a].map((color) => {
-    const frame = new THREE.Mesh(shape, new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness: 0.27, clearcoat: 0.6, clearcoatRoughness: 0.1 }));
-    frame.castShadow = frame.receiveShadow = true;
-    scene.add(frame);
-    return frame;
-  });
-
-  await breathe();
-
-  const time = { value: 0 };
-  const glass = (moving: boolean) => {
-    const material = new THREE.MeshPhysicalMaterial({ roughness: 0.04, transmission: 1, thickness: 0.22, ior: 1.12, envMap: bright, envMapIntensity: 0.8 });
-    material.onBeforeCompile = (shader) => {
-      // Glass is easiest to see at its edges.
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `outgoingLight += vec3(1., .96, .86) * pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.) * .55;
-        #include <opaque_fragment>`
-      );
-      if (!moving) return;
-      shader.uniforms.time = time;
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-          uniform float time; attribute vec4 home; attribute vec3 speed, spin;
-          vec3 turned(vec3 v, float t) {
-            float l = length(spin); vec3 k = spin / l; float s = sin(l * t), c = cos(l * t);
-            return v * c + cross(k, v) * s + k * dot(k, v) * (1. - c);
-          }`
-        )
-        .replace('#include <beginnormal_vertex>', 'float flown = min(time, home.w); vec3 objectNormal = turned(normal, flown);')
-        .replace('#include <begin_vertex>', `vec3 transformed = turned(position, flown) + home.xyz + speed * flown - vec3(0., ${(GRAVITY / 2).toFixed(2)}, 0.) * flown * flown;`);
-    };
-    material.customProgramCacheKey = () => (moving ? 'shards' : 'cube');
-    return material;
+export async function createScene(canvas: HTMLCanvasElement, pages: (() => TexImageSource)[], stamp: TexImageSource, screen: ImageBitmap | null) {
+  const gl = drawing(canvas);
+  if (!gl) throw new Error('There is no graphics card.');
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
+  const finer = gl.getExtension('EXT_texture_filter_anisotropic');
+  /** Lets the graphics card finish everything so far. Asking it something earlier would hold up the whole page. */
+  const settled = async () => {
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    while (fence && !gl.isContextLost() && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) await breathe();
+    gl.deleteSync(fence);
   };
-  const cube = new THREE.Mesh(new RoundedBoxGeometry(CUBE * 2, CUBE * 2, CUBE * 2, 5, 0.06), glass(false));
-  const shards = new THREE.Mesh(shardGeometry(new THREE.Vector3(0.61, 0.5, 0.61)), glass(true));
-  shards.frustumCulled = false;
-  scene.add(cube, shards);
+  const programs = Object.fromEntries(
+    Object.entries(SHADERS).map(([name, fragment]) => {
+      const id = gl.createProgram();
+      const shaders = [VERTEX, fragment].map((source, i) => {
+        const shader = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER)!;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(id, shader);
+        return shader;
+      });
+      gl.linkProgram(id);
+      return [name, { id, shaders, at: {} as Record<string, WebGLUniformLocation> }];
+    })
+  ) as Record<Shader, { id: WebGLProgram; shaders: WebGLShader[]; at: Record<string, WebGLUniformLocation> }>;
   await breathe();
 
-  const now = page(font, 'Harbour Bakery', '#ffdf9a', '#ee5a08');
-  const crashed = page(font, 'There has been a critical error|on this website.', '', '');
-  const real = screenshot && picture(screenshot);
-  const versions = [now, page(font, 'Summer Menu', '#ffc9a3', '#1b1005'), page(font, 'New Ovens', '#f3e6d3', '#ffb21a'), page(font, 'Opening Soon', '#1b1005', '#ffb21a', '#fff'), page(font, 'Hello world!', '#e9e9e9', '#bdbdbd')];
-  const back = new THREE.MeshStandardMaterial({ color: 0x1b1005, roughness: 0.5 });
-  const cards = versions.map((map) => {
-    const card = new THREE.Group();
-    const sheet = new THREE.Mesh(new THREE.BoxGeometry(CARD.width, CARD.height, 0.02), back);
-    sheet.castShadow = true;
-    const front = new THREE.Mesh(new THREE.PlaneGeometry(CARD.width - 0.02, CARD.height - 0.02), new THREE.MeshBasicMaterial({ map }));
-    front.position.z = 0.012;
-    card.add(sheet, front);
-    scene.add(card);
-    return { card, sheet, front };
-  });
-  const own = cards[0];
+  const vaos: WebGLVertexArrayObject[] = [];
+  /** Sends a mesh to the graphics card and returns how to draw it. */
+  const upload = (...shapes: [body: number, shape: (mesh: Mesh) => void][]) => {
+    const mesh = new Mesh();
+    for (const [body, shape] of shapes) {
+      mesh.body = body;
+      shape(mesh);
+    }
+    const [vao, corners, triangles] = [gl.createVertexArray(), gl.createBuffer(), gl.createBuffer()];
+    vaos.push(vao);
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.corners), gl.STATIC_DRAW);
+    [[3, 0], [3, 12], [1, 24]].forEach(([size, offset], i) => {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, size, gl.FLOAT, false, 28, offset);
+    });
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triangles);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(mesh.triangles), gl.STATIC_DRAW);
+    const count = mesh.triangles.length;
+    const draw = () => {
+      gl.bindVertexArray(vao);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+    };
+    draw.free = () => {
+      gl.deleteVertexArray(vao);
+      gl.deleteBuffer(corners);
+      gl.deleteBuffer(triangles);
+    };
+    return draw;
+  };
+  const rings = upload([0, ring], [1, ring], [2, ring]);
+  await breathe();
+  const glass = upload([GLASS, cube]);
+  const cards = [0, 1, 2, 3, 4].map((i) => upload([PAGE + i, card]));
+  // As large as the shadows reach. For the spreading grey it is stretched.
+  const floor = upload([GROUND, (mesh) => {
+    for (const [x, z] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) mesh.corner([x, 0, z], [0, 1, 0]);
+    mesh.quad(0, 1, 2, 3);
+  }]);
+  await breathe();
+  const splinters = upload(...SPLINTERS.map((piece, i): [number, (mesh: Mesh) => void] => [PIECES + i, (mesh) => splinter(mesh, piece)]));
+  let letters: ReturnType<typeof upload> | null = null;
+  let slabs: ReturnType<typeof upload> | null = null;
   await breathe();
 
-  // Prepares the shaders in the background: once for what the glass sees behind it, once for the screen.
-  camera.position.set(6, 6, 6);
-  camera.lookAt(0, 0, 0);
-  const behind = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
-  renderer.setRenderTarget(behind);
-  await renderer.compileAsync(scene, camera);
-  renderer.setRenderTarget(null);
-  behind.dispose();
-  await renderer.compileAsync(scene, camera);
+  const texture = (slot: number, filter: number) => {
+    const made = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + slot);
+    gl.bindTexture(gl.TEXTURE_2D, made);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter === gl.NEAREST ? filter : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return made;
+  };
+  // Position, size and rotation of every body.
+  const bodies = new Float32Array(BODIES * 8);
+  texture(0, gl.NEAREST);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, 2, BODIES);
+  const picture = async (source: TexImageSource, slot = 1) => {
+    const made = texture(slot, gl.LINEAR_MIPMAP_LINEAR);
+    if (finer) gl.texParameterf(gl.TEXTURE_2D, finer.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    await breathe();
+    return made;
+  };
+  const pictures: WebGLTexture[] = [];
+  for (const page of pages) pictures.push(await picture(page()));
+  await picture(stamp, 2);
+  const real = screen && (await picture(screen));
 
-  let width = 1;
-  let height = 1;
+  if (parallel) while (!gl.isContextLost() && !Object.values(programs).every(({ id }) => gl.getProgramParameter(id, parallel.COMPLETION_STATUS_KHR))) await new Promise((done) => setTimeout(done, 10));
+  await settled();
+  for (const { id, shaders, at } of Object.values(programs)) {
+    if (!gl.getProgramParameter(id, gl.LINK_STATUS)) throw new Error(shaders.map((shader) => gl.getShaderInfoLog(shader)).join('') || 'The graphics driver refused a shader.');
+    for (let i = gl.getProgramParameter(id, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) {
+      const { name } = gl.getActiveUniform(id, i)!;
+      at[name.replace('[0]', '')] = gl.getUniformLocation(id, name)!;
+    }
+  }
+
+  let [width, height] = [1, 1];
+  const place = (i: number, [x, y, z]: ArrayLike<number> & Iterable<number>, turn: ArrayLike<number> = [0, 0, 0, 1], size = 1) => bodies.set([x, y, z, size, turn[0], turn[1], turn[2], turn[3]], i * 8);
+  /** A body as x, y, z and rotation. */
+  const body = (i: number) => [0, 1, 2, 4, 5, 6, 7].map((k) => bodies[i * 8 + k]);
+  const seven = [0, 0, 0, 0, 0, 0, 1];
+  const turnOf = () => seven.slice(3) as unknown as Turn;
+
+  const draw = (pose: Pose, target: Target | null, films: Films | null) => {
+    const from = camera(pose, target, width, height);
+    const { dive, close, wave } = pose;
+    const t = films ? pose.time : 0;
+    const loose = 1 - smooth(0, 0.35, t);
+    for (let i = 0; i < 3; i++) {
+      const nudge = pose.sway[i] + pose.twist * [-0.62, 0.35, 1.1][i];
+      const rest = lerp((1 - i) * pose.gap, 0.1 + (1 - i) * 0.3, close);
+      if (t > 0) {
+        // A film begins with evenly spread rings. Wherever they really are fades into it.
+        watch(films!.rings, i, t, seven);
+        place(i, [seven[0], seven[1] + (rest - (1 - i) * GAP) * loose, seven[2]], both(around([0, 1, 0], nudge * loose), turnOf()));
+      } else place(i, [0, rest, 0], around([0, 1, 0], nudge));
+    }
+    const seat = lerp(SEAT, 0.1, close);
+    place(GLASS, [0, seat + smooth(0, 0.6, dive) * 9, 0]);
+    // The page: stands in the cube, falls through the rings, or lands under the camera.
+    const down = smooth(0, 0.45, dive);
+    const fallen = dive > 0 ? smooth(0, 0.4, dive) : pose.drop;
+    const stretch = [1, 1];
+    if (t > 0) {
+      watch(films!.loose, 0, t, seven);
+      place(PAGE, seven, turnOf());
+    } else {
+      place(PAGE, [0, lerp(seat, FLOOR + 0.02, dive > 0 ? fallen : fallen * fallen), 0], both(around([0, 1, 0], lerp(Math.PI / 4, 0, down)), around([1, 0, 0], (-Math.PI / 2) * smooth(0.1, 1, fallen))));
+      if (target) {
+        const k = smooth(0.12, 1, dive);
+        const perPixel = (LANDING - 0.012) / from.focal;
+        stretch[0] = lerp(1, (target.width * perPixel) / CARD.width, k);
+        stretch[1] = lerp(1, (target.height * perPixel) / CARD.height, k);
+      }
+    }
+    for (let i = 1; i < 5; i++) {
+      // The oldest version rises first.
+      const risen = smooth((4 - i) * 0.12, (4 - i) * 0.12 + 0.6, pose.copies) * i;
+      place(PAGE + i, [risen * -0.255, seat + risen * 0.265, risen * -0.255], around([0, 1, 0], Math.PI / 4), pose.copies > 0.01 ? 1 : 0);
+    }
+    place(GROUND, [0, FLOOR, 0]);
+    if (t > 0) {
+      SPLINTERS.forEach((_, i) => {
+        watch(films!.loose, i + 1, t, seven);
+        place(PIECES + i, seven, seven.slice(3));
+      });
+      if (films!.letters) {
+        const slip = pose.slip * loose;
+        for (let i = 0; i < films!.letters.count; i++) {
+          watch(films!.letters, i, t, seven);
+          place(LETTERS + i, from.up.map((v, k) => seven[k] + v * slip), seven.slice(3));
+        }
+      }
+      films!.slabs?.bodies.forEach((one, i) => {
+        watch(films!.slabs!.film, one, t, seven);
+        place(SLABS + i, seven, seven.slice(3));
+      });
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 2, BODIES, gl.RGBA, gl.FLOAT, bodies);
+
+    const seen = [0, 1, 2, PAGE].flatMap((i) => matrix(body(i), true));
+    const use = (name: Shader) => {
+      const { id, at } = programs[name];
+      gl.useProgram(id);
+      gl.uniform1i(at.bodies, 0);
+      gl.uniform1i(at.page ?? null, 1);
+      gl.uniform1i(at.stamp ?? null, 2);
+      gl.uniformMatrix4fv(at.view, false, from.view);
+      gl.uniformMatrix4fv(at.seen ?? null, false, seen);
+      gl.uniform3f(at.stretch, 1, 1, 1);
+      gl.uniform4f(at.thrown, 0, 0, 0, 0);
+      gl.uniform3f(at.eye ?? null, ...from.eye);
+      gl.uniform3f(at.ground ?? null, ...pose.ground);
+      gl.uniform2f(at.drift ?? null, ...pose.drift);
+      gl.uniform2f(at.card ?? null, (CARD.width / 2) * stretch[0], (CARD.height / 2) * stretch[1]);
+      gl.uniform1f(at.wave ?? null, wave);
+      return at;
+    };
+    const show = (map: WebGLTexture) => {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, map);
+    };
+    const front = dive > 0.2 && real ? real : pictures[t > 0.06 ? 5 : 0];
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(...(wave >= WAVE ? CRASH : pose.ground), 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+    gl.disable(gl.BLEND);
+    show(front);
+    const metal = use('metal');
+    gl.uniform3fv(metal.metals, METALS);
+    gl.uniformMatrix4fv(metal.owner, false, [0, 1, 2].flatMap((i) => matrix(body(i))));
+    rings();
+
+    const sheet = use('card');
+    gl.uniform3f(sheet.stretch, stretch[0], stretch[1], 1);
+    // The same crop as object-fit: cover.
+    const shown = front === real && target ? Math.min(1, target.width / target.height / (screen!.width / screen!.height)) : 1;
+    gl.uniform4f(sheet.crop, target ? (1 - shown) * target.crop : 0, 0, shown, 1);
+    cards[0]();
+    if (pose.copies > 0.01) {
+      gl.uniform3f(sheet.stretch, 1, 1, 1);
+      gl.uniform4f(sheet.crop, 0, 0, 1, 1);
+      for (let i = 1; i < 5; i++) {
+        show(pictures[i]);
+        cards[i]();
+      }
+    }
+    // Letters are flat as long as they stand where the headline was.
+    const solid = letters && films?.letters && t > 0;
+    if (solid) {
+      const ink = use('ink');
+      gl.uniform1f(ink.shine, smooth(0, 0.12, t));
+      gl.uniform3f(ink.stretch, 1, 1, smooth(0, 0.16, t));
+      letters!();
+    }
+
+    const ground = use('ground');
+    const spreading = wave > 0 && wave < WAVE;
+    const size = spreading ? WAVE * 1.5 : t > 0 ? 3.6 : 2.4;
+    gl.uniform1f(ground.strength, 1 - smooth(0.5, 0.95, dive));
+    gl.uniform3f(ground.stretch, size, 1, size);
+    floor();
+    gl.enable(gl.BLEND);
+    gl.depthMask(false);
+    if (t > 0) {
+      // Shadows of small things multiply what is on the floor.
+      gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
+      const thrown = use('thrown');
+      gl.uniform1f(thrown.strength, 0.12);
+      gl.uniform4f(thrown.thrown, ...SUN, 1);
+      splinters();
+      // Three lights close together make a soft edge.
+      gl.uniform1f(thrown.strength, 0.45);
+      gl.uniform3f(thrown.stretch, 1, 1, smooth(0, 0.16, t));
+      for (const [a, b] of [[-0.05, 0.03], [0.05, -0.03], [0.02, 0.06]]) {
+        gl.uniform4f(thrown.thrown, SUN[0] + a, SUN[1], SUN[2] + b, 1);
+        if (solid) letters!();
+        if (films!.slabs) slabs?.();
+      }
+    }
+
+    if (dive < 0.6 || t > 0) {
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      const shine = use('glass');
+      gl.uniform1f(shine.gleam, pose.gleam * 1.8);
+      // Cracks grow into the glass, they do not appear at once.
+      const broken = smooth(0, 0.016, t);
+      for (const [weight, shape] of [[1 - broken, glass], [broken, splinters]] as const) {
+        if (!weight) continue;
+        gl.uniform1f(shine.weight, weight);
+        gl.uniform1f(shine.pane, shape === splinters ? 1 : 0);
+        // First the far sides, seen through the near ones.
+        for (const inside of [1, 0]) {
+          gl.uniform1f(shine.inside, inside);
+          gl.cullFace(inside ? gl.FRONT : gl.BACK);
+          shape();
+        }
+      }
+    }
+    gl.depthMask(true);
+    return from;
+  };
+
+  const resize = (w: number, h: number, ratio: number) => {
+    [width, height] = [w, h];
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+  };
+  /** The letters of a headline that is about to fall, in the order of its film. */
+  const setLetters = (list: { char: string; size: number }[]) => {
+    letters?.free();
+    letters = upload(...list.map(({ char, size }, i): [number, (mesh: Mesh) => void] => [LETTERS + i, (mesh) => letter(mesh, char, size)]));
+  };
+  /** The sizes of the slabs of HTML that are about to fall. */
+  const setSlabs = (list: { width: number; height: number }[]) => {
+    slabs?.free();
+    slabs = upload(...list.map(({ width: w, height: h }, i): [number, (mesh: Mesh) => void] => [SLABS + i, (mesh) => {
+        const first = mesh.next;
+        for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) mesh.corner([(x * w) / 2, (y * h) / 2, 0], [0, 0, 1]);
+        // Seen from both sides.
+        mesh.quad(first, first + 1, first + 2, first + 3);
+        mesh.quad(first + 3, first + 2, first + 1, first);
+      }]));
+  };
+
+  // Draws everything once, very small and still invisible, so that the graphics driver has no work left when it matters.
+  const nothing = (count: number): Film => ({ count, data: new Float32Array(count * 14).map((_, i) => (i % 7 === 6 ? 1 : 0)) });
+  resize(8, 8, 1);
+  setLetters([{ char: 'u', size: 0.1 }]);
+  setSlabs([{ width: 0.1, height: 0.1 }]);
+  const trial: Pose = { x: 0.5, y: 0.5, scale: 2, yaw: 45, pitch: 30, dive: 0, gap: GAP, twist: 0, close: 0, copies: 1, drop: 0, time: 0, wave: 0, ground: CRASH, drift: [0, 0], sway: [0, 0, 0], gleam: 0, slip: 0 };
+  draw(trial, null, null);
+  await breathe();
+  draw({ ...trial, time: 0.01, wave: 1 }, null, { rings: nothing(3), loose: nothing(SPLINTERS.length + 1), letters: nothing(1), slabs: { film: nothing(1), bodies: [0] } });
+  await settled();
 
   return {
-    resize(w: number, h: number, ratio: number) {
-      width = w;
-      height = h;
-      renderer.setPixelRatio(ratio);
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-    },
-
-    draw(pose: Pose, target: Target | null) {
-      const { time: t, dive, close, build } = pose;
-      ground.set(pose.ground);
-      shade.opacity = 0.38 * (1 - smooth(0.5, 0.95, dive));
-
-      // Camera: circles the stack, then looks straight down and descends until the page fills its target.
-      const down = smooth(0, 0.45, dive);
-      const fall = smooth(0.12, 1, dive);
-      const lens = lerp(16, 45, smooth(0.1, 0.8, dive));
-      const focal = height / 2 / Math.tan((lens * Math.PI) / 360);
-      const yaw = THREE.MathUtils.degToRad(lerp(pose.yaw, 0, down));
-      const pitch = THREE.MathUtils.degToRad(lerp(pose.pitch, 89.99, down));
-      const look = lerp(0.1, FLOOR + 0.02, fall);
-      const far = Math.exp(lerp(Math.log(focal / pose.scale), Math.log(LANDING), fall));
-      camera.fov = lens;
-      camera.position.set(Math.sin(yaw) * Math.cos(pitch) * far, look + Math.sin(pitch) * far, Math.cos(yaw) * Math.cos(pitch) * far);
-      camera.lookAt(0, look, 0);
-      const x = lerp(pose.x, target ? (target.x + target.width / 2) / width : 0.5, fall);
-      const y = lerp(pose.y, target ? (target.y + target.height / 2) / height : 0.5, fall);
-      camera.setViewOffset(width, height, (0.5 - x) * width, (0.5 - y) * height, width, height);
-
-      // Frames: knocked loose by the break, and settling askew.
-      const knocked = 1 - Math.exp(-5 * t);
-      const shaking = Math.exp(-2.2 * t) * Math.sin(9 * t);
-      frames.forEach((frame, i) => {
-        const arrived = smooth((2 - i) * 0.22, (2 - i) * 0.22 + 0.42, build);
-        const hop = Math.max(0, [2.6, 1.2, 0.5][i] * t - 3.4 * t * t);
-        frame.position.y = lerp((1 - i) * pose.gap, 0.1 + (1 - i) * 0.3, close) + hop + knocked * [0.12, 0.03, 0][i] + (1 - arrived) * 7;
-        frame.rotation.set(
-          knocked * [0.1, -0.05, 0][i] + shaking * 0.1,
-          pose.twist * [-0.62, 0.35, 1.1][i] + knocked * [0.22, -0.12, 0.05][i] + (1 - arrived) * [1.2, -0.9, 0.7][i],
-          knocked * [-0.13, 0.08, -0.02][i] + shaking * [0.12, -0.1, 0.03][i]
-        );
-      });
-
-      const seat = lerp(CUBE_Y, 0.1, close) + (1 - smooth(0.7, 1, build)) * 6;
-      cube.visible = t <= 0 && dive < 0.6;
-      cube.position.y = seat + smooth(0, 0.6, dive) * 9;
-      shards.visible = t > 0;
-      shards.position.y = seat;
-      time.value = t;
-
-      // The page: stands in the cube, or falls to the floor face up.
-      const fallen = dive > 0 ? smooth(0, 0.4, dive) : pose.drop;
-      own.card.position.y = lerp(seat, FLOOR + 0.02, dive > 0 ? fallen : fallen * fallen);
-      own.card.rotation.set((-Math.PI / 2) * smooth(0.1, 1, fallen), lerp(Math.PI / 4, 0, down), 0, 'YXZ');
-      const w = target ? (target.width * LANDING) / focal : CARD.width;
-      const h = target ? (target.height * LANDING) / focal : CARD.height;
-      own.card.scale.set(lerp(1, w / (CARD.width - 0.02), fall), lerp(1, h / (CARD.height - 0.02), fall), 1);
-      if (target && real) {
-        // The same crop as object-fit: cover.
-        const shown = Math.min(1, target.width / target.height / (screenshot!.naturalWidth / screenshot!.naturalHeight));
-        real.repeat.x = shown;
-        real.offset.x = (1 - shown) * target.crop;
-      }
-      own.sheet.visible = dive < 0.9;
-      own.front.material.map = dive > 0.2 && real ? real : t > 0.06 ? crashed : now;
-      cards.slice(1).forEach(({ card }, i) => {
-        const step = pose.copies * (i + 1);
-        card.visible = step > 0.02;
-        card.rotation.y = Math.PI / 4;
-        card.position.set(step * -0.255, seat + step * 0.265, step * -0.255);
-      });
-
-      camera.updateProjectionMatrix();
-      renderer.render(scene, camera);
-    },
-
+    resize,
+    setLetters,
+    setSlabs,
+    /** Draws one moment and returns the camera it was seen with, for the HTML that falls along. */
+    draw,
     dispose() {
-      renderer.dispose();
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
   };
 }
 
 export type StageScene = Awaited<ReturnType<typeof createScene>>;
+export type { Camera };

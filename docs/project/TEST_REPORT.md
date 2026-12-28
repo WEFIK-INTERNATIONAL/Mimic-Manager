@@ -275,3 +275,21 @@ Further checks by hand, all passed: parent and child theme, a plugin that is one
 **Everything else:** `pnpm test` (11 of 11 tasks), `e2e/roundtrip.test.ts`, coding standards, version, brand, spacing, contrast and ZIP checks passed, together with the package updates of 2026-12-22.
 
 **Not tested:** real phones, Safari on a Mac or iPhone, nginx, LiteSpeed, IIS, Windows, sites behind HTTP basic authentication, and page cache plugins.
+
+## Run: 2026-12-28: website, second version
+
+The plugin did not change. Its ZIP is still the one of 1.2.0 (sha256 `ce3c5e03eb5bb1b58da78d47cfbd75c252dca95daf6f9e840da769072cc8dd1c`).
+
+**Production build, `e2e/site.e2e.mjs`:** all four parts (home, pages, demo, phones) passed with the 3D scene and as the still version, including the live demo with a real WordPress. New in the test: the slider by mouse and keyboard, Undo, Escape, a click on the glass, the end of the page, a press right after loading, and a lost connection. 14 pages with their titles, descriptions, dates, structured data and 15 internal links.
+
+**Other browsers, by hand:** WebKit 27.2 at 390×844 and 1280×800 (scene drawn by the processor, so it switched to still pictures after the first break, as intended), Firefox 158 with the graphics card at 1440×900, Firefox 162 without one at 390×844 and 1440×900. Everything returned to exactly the same place.
+
+**Smoothness**, `e2e/smooth.mjs`, Intel UHD 630, 1920×969, computer 90 % idle: passed. Late frames: 0 % at rest, 0.8 % during the break, 0 % in the sections, 2.5 % in the flight, 0.5 % in the rest. The published version before: 19 %, 18 % and 4 %. While other programs kept the computer busy the test failed, and it says nothing then.
+
+**Lighthouse**, still version, computer 76 % idle (2026-12-24, one build earlier): phone 98, desktop 100, and 100 in every other category.
+
+**Flashing:** at most 3 changes of brightness by 10 % in any second, on desktop and phone. 3 are allowed.
+
+**Everything else:** `pnpm test` (11 of 11 tasks), version, brand, spacing, contrast and ZIP checks passed.
+
+**Not tested:** real phones, Safari on a Mac or iPhone.

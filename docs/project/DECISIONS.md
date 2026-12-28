@@ -321,3 +321,10 @@
 - **Decisions & Records:**
   - `ADR-0021: The home page breaks, then undoes itself`: four hostile reviewers, 27 findings, settled in the document
   - `ADR-0018`: amended. The crash check drops compiled code first, also loads the front page as a visitor, and treats everything in one request as one change
+
+---
+
+### GATE APPROVAL: Home page, second version
+- **Status:** APPROVED: home-page-2 2026-12-24 (under the owner's written request of the same date for smoother and more striking animations, search and a small Wefik mark)
+- **Decisions & Records:**
+  - `ADR-0022: A renderer of our own, real physics, and time in the visitor's hand`: four hostile reviewers, 28 findings, settled in the document

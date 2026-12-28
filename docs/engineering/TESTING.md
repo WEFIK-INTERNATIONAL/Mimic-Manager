@@ -45,9 +45,11 @@ node e2e/site.e2e.mjs [screenshot folder]         # the still version, as on a m
 
 The test runs in Chrome. Look at Firefox and Safari by hand after larger changes.
 
-`SITE_URL` points it at another address, for example the live site. `SKIP_DEMO=1` leaves out the live demo, which needs playground.wordpress.net.
+`SITE_URL` points it at another address, for example the live site. `SKIP_DEMO=1` leaves out the live demo, which needs playground.wordpress.net. `PART=home`, `pages`, `demo` or `phones` runs one part only, so that several can run side by side.
 
-After changing the scene in `apps/pwa/src/app/scene.ts`, take its still pictures again with `node e2e/stills.mjs`.
+`node e2e/smooth.mjs [width height]` measures how many frames come late in each scene. Run it on a quiet computer with a graphics card: other programs count as well.
+
+After changing the scene in `apps/pwa/src/app/scene.ts`, take its still pictures again with `node e2e/stills.mjs`. After changing one of the two large headlines, make their solid letters again with `python scripts/site/letters.py`. If a letter is missing, the headline falls as HTML instead, and nothing breaks.
 
 ## Everything else
 

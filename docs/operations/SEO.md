@@ -1,7 +1,7 @@
 # Search visibility
 
 **Status:** ACTIVE
-**Last-reviewed:** 2026-12-24
+**Last-reviewed:** 2026-12-28
 
 Nobody can promise a position in Google or in the plugin directory. This is what we target and why.
 
@@ -32,7 +32,19 @@ Ahrefs, 2026-12-24. Searches a month worldwide, difficulty from 0 to 100.
 | wordpress file permissions | 200 | 4 | `/guides/wordpress-file-permissions` |
 | wp-content folder | 150 | 0 | `/guides/wp-content-folder` |
 
+`/guides/wordpress-disk-space-full` and `/guides/restore-deleted-wordpress-files` (2026-12-28) answer questions that the site could not answer before. How often people search for them was not looked up.
+
 The first page for "wordpress file manager" belongs to the WordPress.org directory, Reddit and large comparison sites. No text on this website changes that. A listing in the directory and links from other sites can.
+
+## AI tools
+
+Most crawlers of AI tools do not run scripts, so every fact has to be in the HTML. It is: they get the same text as visitors, and `robots.txt` lets all of them in.
+
+`/llms.txt` is a summary in Markdown. It is built from the same facts as the pages (`apps/pwa/src/app/facts.ts`, `guides/guides.ts` and `apps/pwa/src/site.ts`), so it cannot go out of date. Lighthouse checks for it in its category Agentic Browsing. Do not expect it to change a position.
+
+To find out what is missing, give an AI only the text of our pages and let it answer what people ask before they install a file manager. On 2026-12-28 it could not say how the plugin compares with FTP, whether it slows a site down, how large a file may be, or what to do when the hosting is full. These answers were added. Still open, and not for us to write: reviews by others.
+
+What AI tools recommend depends mostly on what other websites say. The plugin directory, reviews and links matter here as well.
 
 ## Plugin directory
 
@@ -50,9 +62,10 @@ The owner wants no public mention of the source repository on the website, in th
 
 ## Owner steps
 
-1. Add `https://mimicmanager.wefik.world` to Google Search Console and submit `https://mimicmanager.wefik.world/sitemap.xml`.
-2. On `https://www.wefik.in/products/mimic-manager`, point the link to `https://mimicmanager.wefik.world`. It still goes to the old Vercel address, which redirects. The page also calls the plugin "AI-powered". It has no AI, so take that out. Add links from wefik.world and sitecheckup.wefik.world, which have none (2026-12-24). No page was in Google's index then. Links matter more than any change to the pages.
-3. Submit the plugin to the WordPress.org directory.
+1. Add `https://mimicmanager.wefik.world` to Google Search Console and submit `https://mimicmanager.wefik.world/sitemap.xml`. Right after that it can say "Couldn’t fetch" although the file is fine. Google has not read it yet then. “Test live URL” shows whether it can.
+2. Add the site to Bing Webmaster Tools. It can import it from Search Console. Copilot and other tools use Bing.
+3. On `https://www.wefik.in/products/mimic-manager`, point the link to `https://mimicmanager.wefik.world`. It still goes to the old Vercel address, which redirects. The page also calls the plugin "AI-powered". It has no AI, so take that out. Add links from wefik.world and sitecheckup.wefik.world, which have none (2026-12-24). No page was in Google's index then. Links matter more than any change to the pages.
+4. Submit the plugin to the WordPress.org directory. The account has to be called `wefik`, or change `Contributors` in `readme.txt`.
 
 The site moved from `mimic-manager.vercel.app` on 2026-12-24. Its pages redirect to the new address (`apps/pwa/next.config.ts`). The address used in links and search data is `SITE_URL` in `apps/pwa/src/site.ts`.
 

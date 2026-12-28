@@ -17,6 +17,7 @@ import thumbnails from '../images/thumbnails.webp';
 import undone from '../images/undone.webp';
 import { Demo } from './Demo';
 import { Disk } from './Disk';
+import { LIMITS, QUESTIONS, RULES } from './facts';
 import { GUIDES, GUIDE_SLUGS } from './guides/guides';
 import { Progress } from './Progress';
 import { JsonLd, Shell } from './Shell';
@@ -43,28 +44,6 @@ const JOBS = [
 ] as const;
 
 const SECRETS = ['wp-config.php', '.htaccess', 'database.sql', 'private.key'];
-
-const RULES = [
-  ['Administrators only', 'On a network of sites, only network administrators can open the file manager.'],
-  ['Your password before a file changes', 'The server checks it. Five wrong tries lock it for 15 minutes.'],
-  ['Nothing outside wp-content', 'WordPress itself is out of reach, and so is the rest of your server.'],
-  ['No contact with other servers', 'Unless you enter an address to import from. No account, no tracking.']
-] as const;
-
-const LIMITS = [
-  'It checks your front page and dashboard after a change, not every page.',
-  'It needs a server that can load its own pages. If yours cannot, you are told that your change was not checked. The backup is there either way.',
-  'When WordPress cannot start at all, no plugin can help. Keep your hosting login.'
-];
-
-const QUESTIONS = [
-  ['Is it really free?', 'Yes. There is no paid version, no account, no ads and no tracking. It is licensed under the GPL.'],
-  ['How is it different from other file managers?', 'It loads your site after a PHP change and takes the change back if it broke something. It keeps a copy of every file it overwrites, puts deleted files in a trash, and asks for your password before it changes any of them.'],
-  ['How do I update it?', 'It is not in the WordPress plugin directory yet, so updates do not arrive by themselves. Compare the version on this page with yours, upload the new ZIP and choose “Replace current with uploaded”.'],
-  ['Can it edit WordPress core or wp-config.php?', 'No. It works inside wp-content only. A mistake in those files can take a whole site down, so they are out of reach on purpose.'],
-  ['Will the automatic undo work on my host?', 'It needs a server that can request its own pages, which most can. If yours cannot, your change is still saved and backed up, and you are told that it was not checked.'],
-  ['What happens if I remove it?', 'Your files stay as they are. Trash, backups and settings stay too, unless you choose to delete them with the plugin.']
-] as const;
 
 const data = {
   '@context': 'https://schema.org',
@@ -150,7 +129,7 @@ export default function Home() {
         <div className="wrap">
           <div className="split">
             <h2>Find out what is filling up your hosting</h2>
-            <p className="lead">The Storage view measures every folder and points out what people forget: old backups, database copies and log files. Try it on this example site.</p>
+            <p className="lead">The Storage view measures every folder and points out what people forget: old backups, database copies and log files. Try it on this example site, or read <a href="/guides/wordpress-disk-space-full">what you can delete when your hosting is full</a>.</p>
           </div>
           <Disk />
         </div>

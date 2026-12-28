@@ -297,3 +297,33 @@ The plugin did not change. Its ZIP is still the one of 1.2.0 (sha256 `ce3c5e03eb
 **Everything else:** `pnpm test` (11 of 11 tasks), version, brand, spacing, contrast and ZIP checks passed.
 
 **Not tested:** real phones, Safari on a Mac or iPhone.
+
+## Run: 2026-12-28: website, more answers
+
+The plugin did not change (ZIP sha256 `ce3c5e03eb5bb1b58da78d47cfbd75c252dca95daf6f9e840da769072cc8dd1c`).
+
+**What an AI can answer.** Three readers got only the text of the 14 live pages. One wrote 25 questions about the plugin before reading: 18 were answered, 5 in part, 2 not at all (reviews by others, a public repository). One wrote 40 questions about problems with files: all but five were answered. The missing topics, first of all a full hosting account, became two guides and three answers.
+
+**Facts for the guides**, on WordPress 7.2 in Docker:
+
+| Test | Result |
+|---|---|
+| `wp-content` on a full disk | Site and sign-in work. A photo and a plugin ZIP: "The uploaded file could not be moved to wp-content/uploads/2026/12." Empty files stay behind. A post can be saved |
+| Database on a full disk | A small change is saved. A post of 1 MB: "Could not update post in the database." Then MariaDB 10.11 stopped with "Out of disk space", and every page said "Error establishing a database connection" |
+| One photo of 4000 × 3000 pixels, 3.03 MB | 8 files, 4.64 MB, and 1.10 MB more for WebP copies. At 2560 pixels 1.91 MB, at 1600 pixels 0.71 MB. "Delete permanently" left nothing |
+| Plugin folder gone | Site runs, plugin switched off. Installed again: its setting was still there |
+| Folder of the active theme gone | Empty page with status 200. The Themes screen switched to Twenty Twenty-Five. Put back: its setting was still there |
+| `.htaccess` gone | Home page works, a post gives 404. Saving the permalinks brought it back |
+| `wp-config.php` gone | Every visitor gets the setup page. With a wrong table prefix: `/wp-admin/install.php` |
+| A core file gone | Works until PHP's code cache is cleared, then "There has been a critical error on this website" |
+| Cost for a visitor, 30 requests, twice each | 27 instead of 25 database queries, 25 kB more memory, 57.7 ms with and without the plugin, the same 3 script and style files |
+
+**Checks of the new text.** One checker tried to disprove 20 statements about the plugin and to find bugs in the new code: all statements held, no bug. A second one tested the statements about WordPress on the test site. A restart cut it off before its verdict. The results it had collected confirm the text and led to three more exact sentences.
+
+**Production build, `e2e/site.e2e.mjs`:** all four parts passed: 16 pages, home page with the 3D scene and as the still version, phones, and the live demo. The 3D part timed out once, with the live demo and the tests of another project running next to it (load 23 on 12 cores), and passed alone. New in the test: `/llms.txt` exists and lists every guide.
+
+**Lighthouse 13.9.1** on the two new guides: 100 for accessibility, best practices, SEO and Agentic Browsing, which includes `/llms.txt`. Performance was not measured, because the computer was busy.
+
+**Everything else:** `pnpm test` (11 of 11 tasks), types, version, brand, spacing and contrast checks passed.
+
+**Not tested:** real phones, Safari on a Mac or iPhone, and what AI tools make of the new pages.

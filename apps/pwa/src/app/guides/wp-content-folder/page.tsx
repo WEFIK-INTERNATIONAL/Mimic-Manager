@@ -44,11 +44,22 @@ export default function Page() {
         <li><strong>SSH.</strong> <code>cd</code> into the site’s folder, if your plan allows it.</li>
         <li><strong>Inside WordPress.</strong> WordPress has no file browser of its own, so you need a plugin. <a href="/">Mimic Manager</a> opens directly in <code>wp-content</code>, asks for your password before any change, and keeps deleted files in a trash.</li>
       </ol>
+      <p>None of them does everything:</p>
+      <div className="table">
+        <table>
+          <thead><tr><th scope="col">Way</th><th scope="col">Works when the site is down</th><th scope="col">Trash or old versions</th><th scope="col">Reaches</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Host’s file manager</th><td>Yes</td><td>Some have a trash</td><td>Your whole account</td></tr>
+            <tr><th scope="row">SFTP or SSH</th><td>Yes</td><td>No</td><td>Your whole account</td></tr>
+            <tr><th scope="row">Mimic Manager</th><td>No</td><td>Both</td><td><code>wp-content</code></td></tr>
+          </tbody>
+        </table>
+      </div>
       <p>Opening <code>yoursite.com/wp-content/</code> in a browser shows an empty page. That is normal and keeps the list of your files private.</p>
       <h2>Find out what is taking up space</h2>
       <p>With SSH, this lists the largest folders:</p>
       <pre><code>{`du -h --max-depth=2 wp-content | sort -rh | head -20`}</code></pre>
-      <p>Without SSH, the Storage view in Mimic Manager lists the largest folders and files, and points out leftover backups, database copies and logs.</p>
+      <p>Without SSH, the Storage view in Mimic Manager lists the largest folders and files, and points out leftover backups, database copies and logs. If your account is full already, see <a href="/guides/wordpress-disk-space-full">what to do when your hosting is full</a>.</p>
       <h2>What you can delete</h2>
       <ul>
         <li><strong>Usually safe:</strong> the contents of <code>cache</code>, <code>debug.log</code>, and old backups once you have a copy somewhere else. Clear caches from the cache plugin when you can.</li>

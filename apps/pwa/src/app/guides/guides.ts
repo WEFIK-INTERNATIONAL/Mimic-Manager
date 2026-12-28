@@ -56,6 +56,13 @@ export const GUIDES = {
     published: '2026-12-28',
     updated: '2026-12-28'
   },
+  'restore-deleted-wordpress-files': {
+    group: 'Changing files',
+    title: 'How to restore deleted WordPress files and folders',
+    description: 'Deleted a plugin, a theme, .htaccess or wp-config.php by mistake? See what happens to your site and how to bring each one back, tested on WordPress 7.2.',
+    published: '2026-12-28',
+    updated: '2026-12-28'
+  },
   'edit-wordpress-files': {
     group: 'Changing files',
     title: 'How to edit WordPress theme and plugin files safely',
@@ -75,6 +82,13 @@ export const GUIDES = {
     title: 'The wp-content folder: what is in it and how to open it',
     description: 'What the WordPress wp-content folder holds, four ways to open it, which files you can delete safely, and how to find what fills up your hosting.',
     published: '2026-12-22',
+    updated: '2026-12-28'
+  },
+  'wordpress-disk-space-full': {
+    group: 'Files and folders',
+    title: 'WordPress disk space full? Find what fills up your hosting',
+    description: 'Hosting full? See how large your WordPress site is, find the old backups, logs and database copies that fill it up, and learn what you can safely delete.',
+    published: '2026-12-28',
     updated: '2026-12-28'
   },
   'wordpress-file-permissions': {

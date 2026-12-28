@@ -248,18 +248,24 @@ if ( part( 'pages' ) ) {
 	const zip = await page.request.get( base + '/demo/mimic-manager.zip' );
 	assert.equal( zip.headers()[ 'access-control-allow-origin' ], '*' );
 	assert.equal( ( await zip.body() ).subarray( 0, 2 ).toString(), 'PK' );
-	for ( const file of [ '/manifest.json', '/favicon.ico', '/icon-192.png', '/icon-512.png', '/sitemap.xml', '/robots.txt' ] ) {
+	for ( const file of [ '/manifest.json', '/favicon.ico', '/icon-192.png', '/icon-512.png', '/sitemap.xml', '/robots.txt', '/llms.txt' ] ) {
 		assert.equal( ( await page.request.get( base + file ) ).status(), 200, file );
 	}
 	console.log( 'ok   old addresses, demo file, metadata files' );
 
 	const sitemap = await ( await page.request.get( base + '/sitemap.xml' ) ).text();
 	const listed = [ ...sitemap.matchAll( /<loc>(.*?)<\/loc>/g ) ].map( ( m ) => m[ 1 ] );
-	assert.ok( listed.length >= 14, 'the sitemap lists every page' );
+	assert.ok( listed.length >= 16, 'the sitemap lists every page' );
 	assert.equal( [ ...sitemap.matchAll( /<lastmod>/g ) ].length, listed.length, 'every page has a date' );
 	const seen = new Set();
 	const repository = /github\.com\/wefik/i;
 	const links = new Set();
+	const summary = await ( await page.request.get( base + '/llms.txt' ) ).text();
+	assert.match( summary, /^# Mimic Manager\n\n> / );
+	assert.doesNotMatch( summary, repository );
+	for ( const url of listed.filter( ( address ) => address.includes( '/guides/' ) ) ) {
+		assert.ok( summary.includes( `](${ url }): ` ), 'llms.txt lists ' + url );
+	}
 	for ( const url of listed ) {
 		const { pathname, origin } = new URL( url );
 		await page.goto( base + pathname );

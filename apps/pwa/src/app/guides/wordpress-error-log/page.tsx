@@ -38,7 +38,7 @@ Call to undefined function bakery_hours() in
       <h2>Keep it private and small</h2>
       <p>On many servers anyone can open <code>yoursite.com/wp-content/debug.log</code>. It shows the paths on your server and sometimes more. If you want to keep the log on, move it out of the public folder by writing a path instead of <code>true</code>:</p>
       <pre><code>{`define( 'WP_DEBUG_LOG', '/home/you/logs/wordpress.log' );`}</code></pre>
-      <p>The file never gets shorter by itself and can grow to several gigabytes. When you are done, set <code>WP_DEBUG</code> back to <code>false</code> and delete the log. WordPress starts a new one when it needs it.</p>
+      <p>The file never gets shorter by itself and can grow to several gigabytes, until it <a href="/guides/wordpress-disk-space-full">fills up your hosting</a>. When you are done, set <code>WP_DEBUG</code> back to <code>false</code> and delete the log. WordPress starts a new one when it needs it.</p>
       <h2>Read it without FTP</h2>
       <p><a href="/">Mimic Manager</a> opens a <code>debug.log</code> of up to 2 MB in the dashboard. Larger ones can be downloaded or deleted there, and the Storage view points out logs that take up space. Switching the log on still happens in <code>wp-config.php</code>, which the plugin leaves alone on purpose.</p>
     </Guide>

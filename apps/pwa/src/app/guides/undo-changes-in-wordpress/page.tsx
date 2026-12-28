@@ -17,6 +17,7 @@ export default function Page() {
             <tr><th scope="row">A template of a block theme</th><td>Reset, back to the theme’s own version</td><td>Always</td></tr>
             <tr><th scope="row">A plugin update</th><td>The older version from WordPress.org</td><td>Always</td></tr>
             <tr><th scope="row">A theme or plugin file</th><td>Your own copy. WordPress keeps none</td><td>As long as you keep it</td></tr>
+            <tr><th scope="row">A deleted plugin, theme or other file</th><td>Installing it again, a trash or a backup. <a href="/guides/restore-deleted-wordpress-files">See your case</a></td><td>Depends on the file</td></tr>
             <tr><th scope="row">A setting, a deleted image</th><td>A backup of the site</td><td>As long as you keep it</td></tr>
           </tbody>
         </table>

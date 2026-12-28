@@ -6,6 +6,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## Website, more answers - 2026-12-28
+
+The plugin stays at 1.2.0.
+
+### Added
+
+- Guide: what to do when the hosting is full. Written from a test site whose disk we filled up, with the messages that WordPress shows then, and what one photo really takes up.
+- Guide: how to restore deleted files, from a plugin folder to `wp-config.php`, each taken away from a test site first.
+- Home page: answers on FTP, on speed and on the size of files.
+- `/llms.txt`, a summary for AI tools, built from the same facts as the pages.
+- A comparison of the ways to open `wp-content`.
+
+### Fixed
+
+- The guide on "Failed to write file to disk" gave only permissions as the reason for "The uploaded file could not be moved". A full disk causes the same message.
+- On phones, file names in tables were broken in the middle of a word.
+
 ## Website, second version - 2026-12-28
 
 The plugin stays at 1.2.0.

@@ -158,7 +158,7 @@ Measured on 2026-12-28 on the same computer, almost idle, at 1920×969 with full
 | Sections 1 to 4 | 4 % | 0 % | 83 ms | 17 ms |
 | The flight | not measured | 2.5 % | not measured | 67 ms |
 
-One frame costs the graphics card 4.2 to 6.8 ms. Scene, physics and letters are 22 KB as sent by the server. The start and the flight miss the first goal. The start was improved after this measurement: two waits for the graphics card of 160 to 350 ms each are gone. What remains is the browser starting the graphics card, 25 to 130 ms.
+One frame costs the graphics card 4.2 to 6.8 ms. Scene, physics and letters are 22 KB as sent by the server. The start and the flight miss the first goal. The start and the break were improved after this measurement: two waits for the graphics card of 160 to 350 ms each are gone, and the most expensive pictures of the break need a tenth of the processor time. What remains is the browser starting the graphics card, 25 to 130 ms.
 
 Four reviewers then checked the finished code, the guides (against a real WordPress 7.2) and every claim. A second reviewer tried to refute each finding. Eight findings held. Seven were fixed: a button stuck at "Saving…" after a lost connection, errors that would have left the page broken, and wrong labels in guides. Not changed: the plugin's readme says "search for Mimic Manager", which is right for its place, the WordPress.org directory.
 

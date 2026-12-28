@@ -284,11 +284,15 @@ The plugin did not change. Its ZIP is still the one of 1.2.0 (sha256 `ce3c5e03eb
 
 **Other browsers, by hand:** WebKit 27.2 at 390×844 and 1280×800 (scene drawn by the processor, so it switched to still pictures after the first break, as intended), Firefox 158 with the graphics card at 1440×900, Firefox 162 without one at 390×844 and 1440×900. Everything returned to exactly the same place.
 
-**Smoothness**, `e2e/smooth.mjs`, Intel UHD 630, 1920×969, computer 90 % idle: passed. Late frames: 0 % at rest, 0.8 % during the break, 0 % in the sections, 2.5 % in the flight, 0.5 % in the rest. The published version before: 19 %, 18 % and 4 %. While other programs kept the computer busy the test failed, and it says nothing then.
+**Smoothness**, `e2e/smooth.mjs`, Intel UHD 630, 1920×969, computer 90 % idle: passed. Late frames: 0 % at rest, 0.8 % during the break, 0 % in the sections, 2.5 % in the flight, 0.5 % in the rest. The published version before: 19 %, 18 % and 4 %. After that run, the start, the physics and the colours of the break were made faster still. No quiet moment came for the final build. With the computer fully busy and a larger processor share for the test, it had 0 % at rest, 4 to 5 % during the break, 3 to 6 % in the sections, 6.5 % in the flight and 0.8 % in the rest. The limit of the test is 3 %, so it does not pass then.
 
 **Lighthouse**, still version, computer 76 % idle (2026-12-24, one build earlier): phone 98, desktop 100, and 100 in every other category.
 
 **Flashing:** at most 3 changes of brightness by 10 % in any second, on desktop and phone. 3 are allowed.
+
+**Processor time per picture** on the main thread, which does not depend on other programs: 1.8 ms at rest and 3.9 ms during the break at 412×823. The worst tenth of the pictures of the break needed 15 ms of script before colours were kept off the root element, and 1.6 ms after.
+
+**Live site** (commit `7f43594`, 2026-12-28): `e2e/site.e2e.mjs` passed with the 3D scene and the live demo. WebKit 27.2 at two sizes and Firefox 158 passed. **PageSpeed Insights: 100 on phone** (largest content after 1.4 s, 0 ms blocked) **and 100 on desktop** (0.3 s, 0 ms), and 100 on phone for the guide on undoing changes. Google's machine has no graphics card and sees the still version. The CI pipeline passed. IndexNow accepted all 14 addresses.
 
 **Everything else:** `pnpm test` (11 of 11 tasks), version, brand, spacing, contrast and ZIP checks passed.
 

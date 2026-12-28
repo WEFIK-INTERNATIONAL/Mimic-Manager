@@ -18,7 +18,8 @@ export const QUESTIONS = [
   ['Do I still need FTP or my host’s file manager?', 'Not for everyday work in wp-content. FTP does not check your site after a change and keeps no earlier version. But it still works when WordPress does not, and it reaches the files outside wp-content. So keep your hosting login.'],
   ['Does it slow my site down?', 'No. Visitors load no extra scripts or styles. On our test site, a page needed two more database queries and took the same time with and without the plugin.'],
   ['How large can a file be?', 'As large as your free disk space. Files travel in pieces, so your host’s upload limit does not apply. Files uploaded this way do not appear in the Media Library.'],
-  ['How do I update it?', 'It is not in the WordPress plugin directory yet, so updates do not arrive by themselves. Compare the version on this page with yours, upload the new ZIP and choose “Replace current with uploaded”.'],
+  ['Why is it not in the WordPress plugin directory?', 'The directory does not accept new file managers and code editors, because they can change the code of a site. So you download Mimic Manager here. This power is also the reason for the password, the backups and the automatic undo.'],
+  ['How do I update it?', 'Updates do not arrive by themselves. Compare the version on this page with yours, upload the new ZIP and choose “Replace current with uploaded”.'],
   ['Can it edit WordPress core or wp-config.php?', 'No. It works inside wp-content only. A mistake in those files can take a whole site down, so they are out of reach on purpose.'],
   ['Will the automatic undo work on my host?', 'It needs a server that can request its own pages, which most can. If yours cannot, your change is still saved and backed up, and you are told that it was not checked.'],
   ['What happens if I remove it?', 'Your files stay as they are. Trash, backups and settings stay too, unless you choose to delete them with the plugin.']

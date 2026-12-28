@@ -10,6 +10,8 @@ This section replaces anything below that contradicts it.
 
 **Plugin**
 
+- Updates do not arrive by themselves. WordPress.org does not accept new file managers (read on 2026-12-28), and the plugin does not ask our website for new versions yet.
+- The `readme.txt` in the ZIP of 1.2.0 still says that people can search for the plugin under Plugins, Add New Plugin. Correct this with the next version.
 - Folders cannot be dropped into the file manager to upload them. They have to be zipped first.
 - On servers that ignore `.htaccess` and `web.config`, such as nginx, trash and backups are kept private only by their random folder name.
 - The crash guard needs the server to be able to request its own pages. Where it cannot, the screen says after every change to active code that it was not checked.

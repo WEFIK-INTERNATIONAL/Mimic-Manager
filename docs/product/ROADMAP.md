@@ -57,5 +57,5 @@ gantt
 
 ### Milestone 5: v1.0.0-ga (Phase 6: Hardening & Distribution)
 - Independent penetration testing audit (`docs/security/SECURITY_REVIEW.md`).
-- WordPress.org official plugin directory submission.
+- Automatic updates from our own website. WordPress.org does not accept new file managers ([SEO.md](../operations/SEO.md#plugin-directory)).
 - Zero-downtime containerized self-hosting script.

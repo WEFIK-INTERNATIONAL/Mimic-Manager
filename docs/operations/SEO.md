@@ -34,7 +34,7 @@ Ahrefs, 2026-12-24. Searches a month worldwide, difficulty from 0 to 100.
 
 `/guides/wordpress-disk-space-full` and `/guides/restore-deleted-wordpress-files` (2026-12-28) answer questions that the site could not answer before. How often people search for them was not looked up.
 
-The first page for "wordpress file manager" belongs to the WordPress.org directory, Reddit and large comparison sites. No text on this website changes that. A listing in the directory and links from other sites can.
+The first page for "wordpress file manager" belongs to the WordPress.org directory, Reddit and large comparison sites. No text on this website changes that, and a listing is not possible (see below). Links from other sites and tests by others can.
 
 ## AI tools
 
@@ -44,11 +44,13 @@ Most crawlers of AI tools do not run scripts, so every fact has to be in the HTM
 
 To find out what is missing, give an AI only the text of our pages and let it answer what people ask before they install a file manager. On 2026-12-28 it could not say how the plugin compares with FTP, whether it slows a site down, how large a file may be, or what to do when the hosting is full. These answers were added. Still open, and not for us to write: reviews by others.
 
-What AI tools recommend depends mostly on what other websites say. The plugin directory, reviews and links matter here as well.
+What AI tools recommend depends mostly on what other websites say. Links, tests and reviews matter here as well.
 
 ## Plugin directory
 
-"File manager" is held by plugins with 10,000 to 1,000,000 installs. "Disk usage" is led by plugins with 1,000 to 9,000, so it is one of our five tags. After the listing is live, installs, reviews and answered support threads matter more than text.
+**Do not submit this plugin to WordPress.org.** The directory does not accept new plugins that can insert or run code, and it names PHP editors and file managers as examples. It names no exception for a password, for administrators or for an automatic undo. Source: [Plugin Developer FAQ](https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/), "Are there plugins you don’t accept?", last changed 2026-11-10, read on 2026-12-28. The file managers in the directory are older than this rule.
+
+A smaller plugin without uploading, creating and editing might be accepted, for example the Storage view with its trash. The rule does not say so. Ask plugins@wordpress.org before building it.
 
 ## Adding a guide
 
@@ -65,7 +67,7 @@ The owner wants no public mention of the source repository on the website, in th
 1. Add `https://mimicmanager.wefik.world` to Google Search Console and submit `https://mimicmanager.wefik.world/sitemap.xml`. Right after that it can say "Couldn’t fetch" although the file is fine. Google has not read it yet then. “Test live URL” shows whether it can.
 2. Add the site to Bing Webmaster Tools. It can import it from Search Console. Copilot and other tools use Bing.
 3. On `https://www.wefik.in/products/mimic-manager`, point the link to `https://mimicmanager.wefik.world`. It still goes to the old Vercel address, which redirects. The page also calls the plugin "AI-powered". It has no AI, so take that out. Add links from wefik.world and sitecheckup.wefik.world, which have none (2026-12-24). No page was in Google's index then. Links matter more than any change to the pages.
-4. Submit the plugin to the WordPress.org directory. The account has to be called `wefik`, or change `Contributors` in `readme.txt`.
+4. Get links and honest tests from others. The plugin directory is not possible for this plugin.
 
 The site moved from `mimic-manager.vercel.app` on 2026-12-24. Its pages redirect to the new address (`apps/pwa/next.config.ts`). The address used in links and search data is `SITE_URL` in `apps/pwa/src/site.ts`.
 

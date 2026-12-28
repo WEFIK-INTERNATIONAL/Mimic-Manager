@@ -17,6 +17,7 @@ The plugin stays at 1.2.0.
 - Home page: answers on FTP, on speed and on the size of files.
 - `/llms.txt`, a summary for AI tools, built from the same facts as the pages.
 - A comparison of the ways to open `wp-content`.
+- Home page: why the plugin is not in the WordPress plugin directory. It does not accept new file managers.
 
 ### Fixed
 

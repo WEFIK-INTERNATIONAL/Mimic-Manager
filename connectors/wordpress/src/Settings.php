@@ -24,6 +24,7 @@ final class Settings {
 		'trash_days'          => 30,
 		'backups_per_file'    => 20,
 		'crash_guard'         => true,
+		'update_check'        => true,
 		'webp_auto'           => true,
 		'webp_quality'        => 82,
 		'webp_deliver'        => true,
@@ -41,7 +42,7 @@ final class Settings {
 	/**
 	 * Kept once for the whole network, because all sites share the same files.
 	 */
-	private const SHARED = [ 'trash_days', 'backups_per_file', 'crash_guard' ];
+	private const SHARED = [ 'trash_days', 'backups_per_file', 'crash_guard', 'update_check' ];
 
 	public const SHARED_OPTION = 'mimic_manager_files';
 
@@ -80,6 +81,7 @@ final class Settings {
 	 */
 	public static function update( array $changes ): array {
 		$settings = self::all();
+		$asked    = $settings['update_check'];
 		$shared   = array_flip( self::SHARED );
 		if ( ! current_user_can( Access::capability() ) ) {
 			$changes = array_diff_key( $changes, $shared );
@@ -90,6 +92,10 @@ final class Settings {
 		update_option( self::OPTION, array_diff_key( $settings, $shared ) );
 		if ( array_intersect_key( $changes, $shared ) ) {
 			update_site_option( self::SHARED_OPTION, array_intersect_key( $settings, $shared ) );
+		}
+		if ( $asked !== $settings['update_check'] ) {
+			// WordPress asks again, so an offer appears or disappears at once.
+			delete_site_transient( 'update_plugins' );
 		}
 		return $settings;
 	}

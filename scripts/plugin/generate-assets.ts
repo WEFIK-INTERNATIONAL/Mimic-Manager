@@ -28,6 +28,7 @@ async function main() {
 
   // 1. icon.svg
   fs.copyFileSync(MARK_SVG_PATH, path.join(WP_ORG_DIR, 'icon.svg'));
+  fs.copyFileSync(MARK_SVG_PATH, path.join(wpAssetsDir, 'icon.svg'));
   console.log('  [✓] Generated icon.svg');
 
   // 2. icon-128x128.png

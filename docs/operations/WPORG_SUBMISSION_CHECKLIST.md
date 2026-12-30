@@ -1,5 +1,7 @@
 # WordPress.org guideline checklist
 
+> **Not possible for this plugin (2026-12-28).** WordPress.org does not accept new file managers. See [SEO.md](SEO.md#plugin-directory). Kept in case a smaller plugin is made for the directory.
+
 **Last-reviewed:** 2026-12-22
 **Applies-to-version:** 1.2.0
 

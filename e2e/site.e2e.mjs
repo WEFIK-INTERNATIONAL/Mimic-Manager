@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { verifyUpdate } from '../scripts/plugin/update-file.ts';
 
 const base = process.env.SITE_URL || 'http://localhost:3417';
 const shots = process.argv[ 2 ];
@@ -248,10 +249,13 @@ if ( part( 'pages' ) ) {
 	const zip = await page.request.get( base + '/demo/mimic-manager.zip' );
 	assert.equal( zip.headers()[ 'access-control-allow-origin' ], '*' );
 	assert.equal( ( await zip.body() ).subarray( 0, 2 ).toString(), 'PK' );
+	// What installed copies of the plugin ask for, checked with the key inside the plugin.
+	const update = verifyUpdate( await ( await page.request.get( base + '/update.json' ) ).text(), await zip.body() );
+	assert.ok( ( await ( await page.request.get( base + '/llms.txt' ) ).text() ).includes( `Version: ${ update.version },` ), 'the website and the update name the same version' );
 	for ( const file of [ '/manifest.json', '/favicon.ico', '/icon-192.png', '/icon-512.png', '/sitemap.xml', '/robots.txt', '/llms.txt' ] ) {
 		assert.equal( ( await page.request.get( base + file ) ).status(), 200, file );
 	}
-	console.log( 'ok   old addresses, demo file, metadata files' );
+	console.log( 'ok   old addresses, demo file, signed update, metadata files' );
 
 	const sitemap = await ( await page.request.get( base + '/sitemap.xml' ) ).text();
 	const listed = [ ...sitemap.matchAll( /<loc>(.*?)<\/loc>/g ) ].map( ( m ) => m[ 1 ] );

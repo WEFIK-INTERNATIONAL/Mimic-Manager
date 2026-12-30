@@ -50,6 +50,10 @@
 					h( 'h2', null, __( 'SEO', 'mimic-manager' ) ),
 					toggle( 'seo_output', __( 'Add saved titles and descriptions to pages', 'mimic-manager' ), __( 'Only used while no SEO plugin is active.', 'mimic-manager' ) )
 				),
+				config.files && h( 'section', { className: 'mm-card mm-setting' },
+					h( 'h2', null, __( 'Updates', 'mimic-manager' ) ),
+					toggle( 'update_check', __( 'Look for new versions', 'mimic-manager' ), __( 'Asks our website about twice a day, so that WordPress can offer updates. Nothing about your site is sent.', 'mimic-manager' ) )
+				),
 				h( 'section', { className: 'mm-card mm-setting' },
 					h( 'h2', null, __( 'Removing the plugin', 'mimic-manager' ) ),
 					toggle( 'delete_on_uninstall', __( 'Delete all data with the plugin', 'mimic-manager' ), __( 'Also deletes the trash, file backups and WebP copies. Your original images and files stay.', 'mimic-manager' ) )

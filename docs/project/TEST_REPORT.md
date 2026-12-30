@@ -327,3 +327,43 @@ The plugin did not change (ZIP sha256 `ce3c5e03eb5bb1b58da78d47cfbd75c252dca95da
 **Everything else:** `pnpm test` (11 of 11 tasks), types, version, brand, spacing and contrast checks passed.
 
 **Not tested:** real phones, Safari on a Mac or iPhone, and what AI tools make of the new pages.
+
+## Run: 2026-12-28: plugin 1.3.0, signed updates
+
+**Tests first.** The ten tests in `UpdatesTest.php` were written before the code. Each was seen to fail for its own reason, and one more found a crash before it could happen: another plugin's updater may call the same hooks without a package. Then five mistakes were built in on purpose (signature not checked, file not compared, site named in the request, asking although switched off, offers forgotten on every save). The tests caught all five.
+
+| Environment | What | Result |
+|---|---|---|
+| WordPress 7.2, PHP 8.3 | PHPUnit | OK (57 tests, 607 assertions) |
+| WordPress 7.2, PHP 8.3, network of sites | PHPUnit | OK (57 tests, 614 assertions) |
+| WordPress 7.2, PHP 8.3 without the sodium extension | update tests | OK |
+| WordPress 7.2, PHP 8.3 | `test.sh update`: an older copy updates itself in a real browser | passed |
+| WordPress 6.4.1, PHP 8.0 | `test.sh update` | passed |
+| WordPress 7.2 | the same with WP-CLI, and by itself in the background | updated, still active |
+
+A wrong signature is not offered. A file that is not the signed one is refused in the browser and in WP-CLI, and the old version stays active.
+
+**Plugin Check** reports one error, `plugin_updater_detected`: WordPress.org does not allow updates from another place. That is the purpose here, so our check ignores this one code.
+
+**Built ZIP** (sha256 `2b85fe54e1036779a7fd4ed7d35e97fb6120c908baa2b41b597c03065bd011bb`), WordPress 7.2 with PHP 8.3: PHPUnit OK (57 tests, 607 assertions), all browser steps for files, the other screens and phones, Plugin Check, and the update test.
+
+**The release itself.** `RELEASE=1 scripts/plugin/test.sh update` is new. It updates a test WordPress with exactly the files in `apps/pwa/public`, with the real signature. It failed at first, because the test helper did not spoil the real signature. The plugin was right to offer that version. The helper was corrected.
+
+**Real HTTPS.** The tests above answer inside WordPress. So once more with WP-CLI and a second container in the role of `mimicmanager.wefik.world`, with the certificate checked:
+
+| The website sends | Result |
+|---|---|
+| the release | 1.3.0 offered and installed, 49 files, all the same as in the ZIP |
+| a certificate nobody trusts | nothing offered |
+| another signature | nothing offered |
+| a ZIP with one more byte | refused, 1.0.0 stays, no file left behind |
+| a file of 26 MB | refused, the same |
+| three redirects | refused, the same |
+
+Its access log showed only the user agent "MimicManager; WordPress", never the address of the site.
+
+**Two reviewers tried to break it**, one as an attacker who controls the website completely, one as a WordPress expert. No way was found to install a file without the signature. They found that an endless answer could fill the disk and that five redirects were followed. Both were limited, with a test. One finding, an offer that stays after switching off, could not be repeated: that site had a background job running at the same moment, and even then the update is refused.
+
+**Website, production build:** all parts of `e2e/site.e2e.mjs` passed. New in the test: `/update.json` is checked with the key in the plugin against the ZIP next to it. The live demo timed out once, with three test browsers running at the same time, and passed alone.
+
+**Not tested:** an update from the live website. That is possible only after publishing.

@@ -1,6 +1,8 @@
 # Submitting to WordPress.org
 
-**Status:** READY TO SUBMIT. The plugin has not been submitted yet.
+> **Not possible for this plugin (2026-12-28).** WordPress.org does not accept new file managers. See [SEO.md](SEO.md#plugin-directory). Kept in case a smaller plugin is made for the directory.
+
+**Status:** NOT POSSIBLE
 **Last-reviewed:** 2026-12-22
 **Applies-to-version:** 1.2.0
 

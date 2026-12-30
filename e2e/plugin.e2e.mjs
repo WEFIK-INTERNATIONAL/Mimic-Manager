@@ -2,6 +2,7 @@
  * Clicks through every plugin screen in a real browser against a disposable WordPress.
  * Usage: WP_URL=http://localhost:8931 node e2e/plugin.e2e.mjs [screenshot folder]
  * MM_GROUP=files, site or mobile runs one group; they do not depend on each other.
+ * MM_GROUP=update needs the WordPress of "scripts/plugin/test.sh update" and only runs when asked for.
  * scripts/plugin/test.sh starts a suitable WordPress and runs this.
  */
 import assert from 'node:assert/strict';
@@ -21,7 +22,7 @@ const context = await browser.newContext( { viewport: { width: 1400, height: 900
 const page = await context.newPage();
 const problems = [];
 let expected = 0;
-page.on( 'pageerror', ( e ) => problems.push( 'page error: ' + e.message ) );
+page.on( 'pageerror', ( e ) => problems.push( 'page error: ' + e.stack ) );
 page.on( 'console', ( m ) => {
 	// Refused requests are logged by the browser; steps that provoke one say so through `expected`.
 	if ( [ 'error', 'warning' ].includes( m.type() ) && ! /JQMIGRATE/.test( m.text() ) ) {
@@ -55,8 +56,8 @@ const fill = async ( label, value, submit ) => {
 };
 const broken = new Set();
 const step = async ( name, run ) => {
-	const area = /^(files|editor)/.test( name ) ? 'files' : /^small/.test( name ) ? 'mobile' : 'site';
-	if ( ( process.env.MM_GROUP || area ) !== area ) {
+	const area = /^(files|editor)/.test( name ) ? 'files' : /^small/.test( name ) ? 'mobile' : /^update/.test( name ) ? 'update' : 'site';
+	if ( ( process.env.MM_GROUP || ( area === 'update' ? '' : area ) ) !== area ) {
 		return;
 	}
 	if ( area === 'files' && broken.has( area ) ) {
@@ -517,6 +518,65 @@ await step( 'settings: saved and kept', async () => {
 	await button( 'Save settings' ).click();
 	await toast( 'Settings saved.' );
 	await shot( 'settings' );
+} );
+
+await step( 'update: only a signed version is offered and installed', async () => {
+	const web = async ( mode ) => ( await page.request.get( `${ base }/?rest_route=/mm-test/web/${ mode }` ) ).json();
+	const plugins = async () => page.goto( base + '/wp-admin/plugins.php' );
+	const ours = page.locator( 'tr[data-plugin="mimic-manager/mimic-manager.php"]' );
+	const offer = page.locator( '#mimic-manager-update' );
+	const check = async () => page.goto( base + '/wp-admin/update-core.php?force-check=1' );
+
+	await web( 'other-signature' );
+	await check();
+	await plugins();
+	assert.match( await ours.first().innerText(), /Version 1\.0\.0/ );
+	assert.equal( await offer.count(), 0, 'a wrong signature is not offered' );
+	assert.ok( await web( 'good' ) > 0, 'WordPress has asked' );
+
+	await check();
+	await shot( 'updates' );
+	await plugins();
+	assert.match( await offer.innerText(), /new version of Mimic Manager available/ );
+	await shot( 'update-offer' );
+	await offer.getByRole( 'link', { name: /details/ } ).click();
+	await page.frameLocator( '#TB_iframeContent' ).locator( '#section-changelog li' ).first().waitFor();
+	await shot( 'update-details' );
+	await page.keyboard.press( 'Escape' );
+
+	const known = problems.length;
+	await web( 'other-file' );
+	await offer.getByRole( 'link', { name: 'Update Mimic Manager now' } ).click();
+	await offer.getByText( 'it is not the signed file. Nothing was changed.' ).waitFor( { timeout: 30000 } );
+	await shot( 'update-refused' );
+	// WordPress 7.2 stumbles over every update that fails on this screen: $card is undefined in its updates.js.
+	assert.deepEqual( problems.splice( known ).filter( ( problem ) => ! /updates\.updatePluginError/.test( problem ) ), [] );
+	await plugins();
+	assert.match( await ours.first().innerText(), /Version 1\.0\.0/ );
+	await screen( 'files' );
+	await button( 'Upload' ).waitFor();
+
+	await web( 'good' );
+	await plugins();
+	await offer.getByRole( 'link', { name: 'Update Mimic Manager now' } ).click();
+	await offer.getByText( 'Updated!' ).waitFor( { timeout: 30000 } );
+	await plugins();
+	assert.doesNotMatch( await ours.first().innerText(), /Version 1\.0\.0/ );
+	assert.equal( await offer.count(), 0 );
+	await ours.getByText( 'Deactivate', { exact: true } ).waitFor();
+	await ours.getByText( 'Enable auto-updates' ).waitFor();
+	await screen( 'files' );
+	await button( 'Upload' ).waitFor();
+
+	await screen( 'settings' );
+	await page.getByLabel( 'Look for new versions' ).click();
+	await button( 'Save settings' ).click();
+	await toast( 'Settings saved.' );
+	await web( 'good' );
+	await check();
+	await plugins();
+	assert.equal( await ours.getByText( 'Enable auto-updates' ).count(), 0 );
+	assert.equal( await web( 'good' ), 0, 'switched off, nobody is asked' );
 } );
 
 await step( 'small screens: nothing is wider than the page', async () => {

@@ -67,6 +67,7 @@ jobs:
         run: |
           unzip -q dist/mimic-manager.zip -d build-under-test
           PLUGIN=build-under-test/mimic-manager scripts/plugin/test.sh
+          PLUGIN=build-under-test/mimic-manager scripts/plugin/test.sh update
 
       - name: Verify Brand Integrity for Release
         run: pnpm brand:check --release

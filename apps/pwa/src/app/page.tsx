@@ -57,7 +57,7 @@ const data = {
       sameAs: 'https://www.wefik.in/products/mimic-manager',
       image: `${SITE_URL}/opengraph-image.png`,
       screenshot: [files, undone, storage, thumbnails].map(({ src }) => SITE_URL + src),
-      featureList: ['PHP changes that undo themselves after a fatal error', 'A backup before every overwrite', 'Trash for files and folders', 'Password before a file changes', 'Uploads larger than the server limit', 'Overview of what fills up the hosting'],
+      featureList: ['PHP changes that undo themselves after a fatal error', 'A backup before every overwrite', 'Trash for files and folders', 'Password before a file changes', 'Uploads larger than the server limit', 'Overview of what fills up the hosting', 'Signed updates on the Plugins screen'],
       applicationCategory: 'DeveloperApplication',
       applicationSubCategory: 'WordPress plugin',
       operatingSystem: 'Any',

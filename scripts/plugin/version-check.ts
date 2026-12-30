@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { execSync } from 'child_process';
+import { SITE_ZIP, UPDATE_FILE, verifyUpdate } from './update-file.ts';
 
 const ROOT_DIR = process.cwd();
 const rootPkgPath = path.join(ROOT_DIR, 'package.json');
@@ -101,6 +102,16 @@ async function main() {
     } catch (err: any) {
       errors.push(`Failed inspecting dist/mimic-manager.zip: ${err.message}`);
     }
+  }
+
+  // 8. What installed copies of the plugin are told, and the ZIP they would get
+  try {
+    const { version } = verifyUpdate(fs.readFileSync(UPDATE_FILE, 'utf-8'), fs.readFileSync(SITE_ZIP));
+    if (version !== authoritativeVersion) {
+      errors.push(`${UPDATE_FILE}: expected ${authoritativeVersion}, got ${version}`);
+    }
+  } catch (err: any) {
+    errors.push(`${UPDATE_FILE}: ${err.message}`);
   }
 
   if (errors.length > 0) {

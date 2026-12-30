@@ -328,3 +328,10 @@
 - **Status:** APPROVED: home-page-2 2026-12-24 (under the owner's written request of the same date for smoother and more striking animations, search and a small Wefik mark)
 - **Decisions & Records:**
   - `ADR-0022: A renderer of our own, real physics, and time in the visitor's hand`: four hostile reviewers, 28 findings, settled in the document
+
+---
+
+### GATE APPROVAL: Updates from our own website (1.3.0)
+- **Status:** APPROVED: plugin-updates-1.3.0 2026-12-28 (the owner said yes to building them on the same date)
+- **Decisions & Records:**
+  - `ADR-0023: Signed updates from our own website`

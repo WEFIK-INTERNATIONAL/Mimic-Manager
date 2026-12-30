@@ -4,7 +4,7 @@ Tags: file manager, file editor, code editor, disk usage, webp
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,7 @@ Inter and JetBrains Mono are included under the SIL Open Font License 1.1 (see a
 
 == Installation ==
 
-1. In WordPress, go to **Plugins > Add New Plugin** and search for Mimic Manager, or upload the ZIP file.
+1. Download the ZIP file from [mimicmanager.wefik.world](https://mimicmanager.wefik.world). In WordPress, go to **Plugins > Add New Plugin > Upload Plugin** and choose it.
 2. Activate the plugin.
 3. Open **Mimic Manager** in the admin menu.
 
@@ -98,6 +98,12 @@ Some hosts stop a site from requesting its own pages. Your change is made and ba
 
 In a folder with a random name inside `wp-content/uploads`, with rules that block web access on Apache and IIS. On other servers, such as nginx, the random name keeps it private.
 
+= How do updates arrive? =
+
+Like those of any other plugin. WordPress shows them on the Plugins screen, and you can enable automatic updates there. They come from the website of this plugin, because the WordPress.org directory does not accept new file managers.
+
+Every release is signed. A file without the right signature is not installed, not even if somebody takes over that website. If you have version 1.2.0 or older, upload the new ZIP file once. After that, updates arrive by themselves.
+
 = Are my original images changed? =
 
 No. WebP copies are stored next to them, for example `photo.jpg.webp`. **Remove WebP** deletes a copy, and a setting stops showing them.
@@ -108,12 +114,13 @@ Your data stays unless you turn on **Delete all data with the plugin** in Settin
 
 == External services ==
 
-Mimic Manager does not contact any service on its own. Your server requests another address only in these two cases:
+Your server contacts other servers in these cases only:
 
+* **Updates.** About twice a day, and when you open the Plugins or Updates screen, WordPress asks `mimicmanager.wefik.world` for the newest version. That is the website of this plugin, run by [Wefik](https://www.wefik.in). When you update, the ZIP file comes from there too. Nothing about your site is sent. As with every web request, the website sees the IP address of your server. You can switch this off in Settings with **Look for new versions**.
 * **Import from URL** in the file manager downloads the file at the address you enter.
 * **UI Replicator** downloads the page at the address you enter.
 
-The site you name receives a normal web request from your server, including its IP address and the user agent "MimicManager; WordPress". That site's own terms and privacy policy apply. Pages made with UI Replicator keep loading their images from the original site until you replace them.
+A site whose address you enter receives a normal web request from your server, including its IP address and the user agent "MimicManager; WordPress". That site's own terms and privacy policy apply. Pages made with UI Replicator keep loading their images from the original site until you replace them.
 
 == Screenshots ==
 
@@ -127,6 +134,12 @@ The site you name receives a normal web request from your server, including its 
 8. Writing search titles and descriptions with a live preview.
 
 == Changelog ==
+
+= 1.3.0 =
+* New: updates arrive by themselves. WordPress shows a new version on the Plugins screen, like for any other plugin, and you can enable automatic updates there.
+* New: every release is signed. A file without the right signature is not installed, not even if somebody takes over the website of this plugin.
+* New: the setting **Look for new versions**. Switch it off, and the plugin asks nobody, as before. Nothing about your site is sent either way.
+* Security: WordPress can no longer mistake a plugin of the same name on WordPress.org for an update of this one.
 
 = 1.2.0 =
 * Fixed: the check after a change could miss a fatal error, because PHP keeps code in memory for a while and ran the old version. This happened when you replaced a PHP file by uploading a new one, edited an .inc file, or moved, renamed or trashed a folder of an active plugin or theme. On PHP 8.0 it also happened with single files.
@@ -177,6 +190,9 @@ The site you name receives a normal web request from your server, including its 
 * Removed: pairing with an external backend, which had no function.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Brings automatic, signed updates. Install this version by hand once; after that, updates arrive by themselves.
 
 = 1.2.0 =
 The check that undoes a broken change no longer misses errors in replaced files and moved folders. Update recommended.

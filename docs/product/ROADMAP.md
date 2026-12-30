@@ -57,5 +57,5 @@ gantt
 
 ### Milestone 5: v1.0.0-ga (Phase 6: Hardening & Distribution)
 - Independent penetration testing audit (`docs/security/SECURITY_REVIEW.md`).
-- Automatic updates from our own website. WordPress.org does not accept new file managers ([SEO.md](../operations/SEO.md#plugin-directory)).
+- Signed updates from our own website ([ADR-0023](../architecture/adr/0023-signed-updates-from-our-website.md)). WordPress.org does not accept new file managers.
 - Zero-downtime containerized self-hosting script.

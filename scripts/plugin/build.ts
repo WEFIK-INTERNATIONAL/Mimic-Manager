@@ -4,7 +4,7 @@ import * as path from 'path';
 import { execFileSync } from 'child_process';
 import { syncAllVersions } from './version-sync.ts';
 
-/** Builds dist/mimic-manager.zip: the one package used for WordPress.org and GitHub. */
+/** Builds dist/mimic-manager.zip. To publish it as an update, run pnpm plugin:release. */
 const ROOT = process.cwd();
 const PLUGIN = path.join(ROOT, 'connectors/wordpress');
 const DIST = path.join(ROOT, 'dist');
@@ -41,7 +41,7 @@ execFileSync('zip', ['-X', '-q', '-D', ZIP, ...files], { cwd: path.dirname(STAGE
 fs.rmSync(path.dirname(STAGE), { recursive: true, force: true });
 
 const hash = crypto.createHash('sha256').update(fs.readFileSync(ZIP)).digest('hex');
-// The website's live demo installs this copy.
+// The website offers this copy: for download, in the live demo and as an update.
 fs.cpSync(ZIP, path.join(ROOT, 'apps/pwa/public/demo/mimic-manager.zip'));
 fs.writeFileSync(`${ZIP}.sha256`, `${hash}  mimic-manager.zip\n`);
 console.log(`[plugin:build] dist/mimic-manager.zip: ${files.length} files, ${(fs.statSync(ZIP).size / 1024).toFixed(1)} KB, sha256 ${hash}`);

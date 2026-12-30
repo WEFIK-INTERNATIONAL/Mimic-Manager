@@ -2,9 +2,9 @@ import pkg from '../package.json';
 
 export const VERSION = pkg.version;
 /** Release date of VERSION. */
-export const RELEASED = '2026-12-24';
+export const RELEASED = '2026-12-30';
 /** When the home page last changed. */
-export const UPDATED = '2026-12-28';
+export const UPDATED = '2026-12-30';
 export const SITE_URL = 'https://mimicmanager.wefik.world';
 /** Written by pnpm plugin:build. Also installed by the live demo. */
 export const DOWNLOAD = '/demo/mimic-manager.zip';

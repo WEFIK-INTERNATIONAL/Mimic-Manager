@@ -21,6 +21,7 @@ final class Plugin {
 	 */
 	public static function boot(): void {
 		Installer::register();
+		Updates::register();
 		Admin\Admin::register();
 		Files\Download::register();
 		Images\Images::register();

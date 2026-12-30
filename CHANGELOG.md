@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.0] - 2026-12-30
+
+### Added
+
+- Plugin: automatic updates from our own website, through WordPress' own screens ([ADR-0023](docs/architecture/adr/0023-signed-updates-from-our-website.md)). WordPress.org does not accept new file managers. Releases are signed with a key that is not on the website. A setting switches the question for new versions off.
+- `pnpm plugin:release` builds the ZIP and signs `apps/pwa/public/update.json`. `pnpm version:check` fails when that file, the ZIP on the website and the version do not belong together.
+- `scripts/plugin/test.sh update` updates an older copy in a real browser, and tries a wrong signature and a wrong file.
+
+### Security
+
+- `Update URI` in the plugin header. Before, WordPress could have offered a plugin of the same name on WordPress.org as an update.
+
 ## Website, more answers - 2026-12-28
 
 The plugin stays at 1.2.0.

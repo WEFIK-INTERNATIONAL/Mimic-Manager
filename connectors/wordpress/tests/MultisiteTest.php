@@ -25,8 +25,8 @@ final class MultisiteTest extends TestCase {
 		$this->assertTrue( current_user_can( 'manage_options' ) );
 		$this->assertSame( 403, $this->call( 'GET', '/files' )->get_status() );
 		$this->assertSame( 403, $this->call( 'POST', '/files/unlock', [ 'password' => 'x' ] )->get_status() );
-		$saved = $this->ok( 'POST', '/settings', [ 'trash_days' => 1, 'crash_guard' => false, 'webp_quality' => 50 ] );
-		$this->assertSame( [ 0, true, 50 ], [ $saved['trash_days'], $saved['crash_guard'], $saved['webp_quality'] ] );
+		$saved = $this->ok( 'POST', '/settings', [ 'trash_days' => 1, 'crash_guard' => false, 'update_check' => false, 'webp_quality' => 50 ] );
+		$this->assertSame( [ 0, true, true, 50 ], [ $saved['trash_days'], $saved['crash_guard'], $saved['update_check'], $saved['webp_quality'] ] );
 		restore_current_blog();
 
 		$this->assertSame( [ 0, 82 ], [ Settings::get( 'trash_days' ), Settings::get( 'webp_quality' ) ] );

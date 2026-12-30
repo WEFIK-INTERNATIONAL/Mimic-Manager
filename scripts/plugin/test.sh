@@ -2,6 +2,8 @@
 # Tests the plugin on a disposable WordPress in Docker.
 #
 #   scripts/plugin/test.sh [php|files|site|mobile|check|all]
+#   scripts/plugin/test.sh update   installs a newer version over an older one; not part of "all"
+#   RELEASE=1 scripts/plugin/test.sh update   the same with the signed files in apps/pwa/public
 #
 # WP_IMAGE  WordPress image (default wordpress:7.2-php8.3-apache)
 # PLUGIN    source or path of an unpacked build (default connectors/wordpress)
@@ -15,6 +17,10 @@ id=mm-test-$$
 port=${PORT:-$((20000 + $$ % 20000))}
 plugin=$(realpath "${PLUGIN:-connectors/wordpress}")
 tests=$(realpath connectors/wordpress)
+# An update replaces files, so that test works on a copy.
+target=/var/www/html/wp-content/plugins/mimic-manager
+auto="define( 'AUTOMATIC_UPDATER_DISABLED', true );"
+[ "$what" != update ] || { target=/mm-plugin; auto=; }
 cleanup() { [ "${KEEP:-}" ] || { docker rm -fv "$id" "$id-db" >/dev/null 2>&1; docker network rm "$id" >/dev/null 2>&1; } || true; }
 trap cleanup EXIT
 trap 'exit 1' INT TERM
@@ -22,9 +28,9 @@ trap 'exit 1' INT TERM
 [ -x "$tests/vendor/bin/phpunit" ] || composer --working-dir="$tests" install --no-interaction --quiet
 docker network create "$id" >/dev/null
 docker run -d --name "$id-db" --network "$id" -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=wp mariadb:10.11 >/dev/null
-docker run -d --name "$id" --network "$id" -p "127.0.0.1:$port:$port" -v "$plugin:/var/www/html/wp-content/plugins/mimic-manager:ro" -v "$tests:/mm-tests:ro" \
+docker run -d --name "$id" --network "$id" -p "127.0.0.1:$port:$port" -v "$plugin:$target:ro" -v "$tests:/mm-tests:ro" -v "$(realpath apps/pwa/public):/mm-site:ro" \
   -e WORDPRESS_DB_HOST="$id-db" -e WORDPRESS_DB_USER=root -e WORDPRESS_DB_PASSWORD=root -e WORDPRESS_DB_NAME=wp \
-  -e WORDPRESS_DEBUG=1 -e WORDPRESS_CONFIG_EXTRA="define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false ); define( 'AUTOMATIC_UPDATER_DISABLED', true );" "$image" >/dev/null
+  -e WORDPRESS_DEBUG=1 -e WORDPRESS_CONFIG_EXTRA="define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false ); $auto" "$image" >/dev/null
 # Serve on the public port inside the container too, so WordPress can reach itself.
 # The PHP tests change files from the command line, which cannot clear the web server's compiled code, so that is off for them.
 docker exec "$id" sh -c "echo 'Listen $port' >> /etc/apache2/ports.conf; sed -i 's/\*:80>/*:80 *:$port>/' /etc/apache2/sites-enabled/000-default.conf; echo 'opcache.revalidate_freq=0' > /usr/local/etc/php/conf.d/zz-test.ini"
@@ -39,6 +45,7 @@ for _ in $(seq 60); do docker exec "$id" test -f wp-config.php && docker exec "$
 for _ in $(seq 30); do docker exec "$id" curl -s -o /dev/null http://localhost/ && break; sleep 1; done
 docker exec "$id" apachectl -k graceful 2>/dev/null
 wp core install --url="http://localhost:$port" --title="Harbour Bakery" --admin_user=admin --admin_password=admin-local-test --admin_email=admin@example.test --skip-email >/dev/null
+[ "$what" != update ] || docker exec -u www-data "$id" php /mm-tests/tests/update/prepare.php /mm-plugin /var/www/html ${RELEASE:+/mm-site}
 if [ "${MULTISITE:-}" ]; then
   wp core multisite-convert >/dev/null
   wp plugin activate mimic-manager --network
@@ -66,9 +73,13 @@ if run files || run site || run mobile; then
   [ "$what" = all ] && group=
   WP_URL="http://localhost:$port" MM_GROUP="$group" node e2e/plugin.e2e.mjs ${SHOTS:-}
 fi
+if [ "$what" = update ]; then
+  WP_URL="http://localhost:$port" MM_GROUP=update node e2e/plugin.e2e.mjs ${SHOTS:-}
+fi
 if run check; then
   wp plugin install plugin-check --activate >/dev/null
-  report=$(wp plugin check mimic-manager --format=csv --exclude-directories=vendor,tests || true)
+  # Updates from our own website are not allowed on WordPress.org. This plugin cannot be there anyway (docs/operations/SEO.md).
+  report=$(wp plugin check mimic-manager --format=csv --exclude-directories=vendor,tests --ignore-codes=plugin_updater_detected || true)
   echo "$report"
   if grep -qE ',ERROR,' <<<"$report"; then exit 1; fi
 fi

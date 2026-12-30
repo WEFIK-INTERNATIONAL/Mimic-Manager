@@ -5,7 +5,7 @@ import { MongoClient } from 'mongodb';
 const uri =
   process.env.MIMIC_MANAGER_MONGODB_URI ||
   process.env.MONGODB_URI ||
-  'mongodb+srv://wefikplugin_db_user:PS7dOJI1EYpXxqLt@mimic-manager.4llnuji.mongodb.net/mimic_manager?retryWrites=true&w=majority';
+  'mongodb://localhost:27017/mimic-manager';
 
 export const client = new MongoClient(uri);
 

@@ -367,3 +367,22 @@ Its access log showed only the user agent "MimicManager; WordPress", never the a
 **Website, production build:** all parts of `e2e/site.e2e.mjs` passed. New in the test: `/update.json` is checked with the key in the plugin against the ZIP next to it. The live demo timed out once, with three test browsers running at the same time, and passed alone.
 
 **Not tested:** an update from the live website. That is possible only after publishing.
+
+## Run: 2026-12-30: plugin 1.3.0 published, checked with the live website
+
+Commit `c1eb358`. The files are the ones tested on 2026-12-28. Only the release date on the website changed.
+
+| What | Result |
+|---|---|
+| CI | passed |
+| `PART=pages` of `e2e/site.e2e.mjs` on the live website, 16 pages | passed |
+| The ZIP on the live website | the tested file, byte for byte |
+| 1.2.0, then **Upload Plugin** and **Replace current with uploaded** in a browser | 1.3.0, active, settings kept |
+| An older copy with the real key, **update now** in a browser | offered and updated from the live website, active |
+| The same copy with automatic updates on, through `wp-cron.php` | updated by itself, active, WordPress found no fatal error |
+
+**A 503 during an update in the background is WordPress, not the plugin.** It shows its maintenance notice, here for about 3 seconds. Classic Editor from WordPress.org, updated the same way, took about 4 seconds.
+
+**Two traps when repeating this.** Chrome stops with `ERR_NETWORK_CHANGED` when Docker creates a network at that moment, so run the page test and the WordPress test one after the other. WordPress skips a version check when the last one was less than a minute ago, so a background test has to forget the last check first.
+
+**Not tested:** an update from the live website on a real hosting company, or on WordPress older than 7.2. WordPress 6.4.1 passed on 2026-12-28 without the live website.

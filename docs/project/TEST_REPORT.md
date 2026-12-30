@@ -386,3 +386,5 @@ Commit `c1eb358`. The files are the ones tested on 2026-12-28. Only the release 
 **Two traps when repeating this.** Chrome stops with `ERR_NETWORK_CHANGED` when Docker creates a network at that moment, so run the page test and the WordPress test one after the other. WordPress skips a version check when the last one was less than a minute ago, so a background test has to forget the last check first.
 
 **Not tested:** an update from the live website on a real hosting company, or on WordPress older than 7.2. WordPress 6.4.1 passed on 2026-12-28 without the live website.
+
+**A false alarm in the pipeline.** The run for `4ba4ce7`, a commit with text only, failed after all steps had passed: "global-styles-css-custom-properties-inline-css was added to the iframe incorrectly". WordPress 7.2 prints this about its own style whenever its editor opens, also without this plugin (3 of 3 times). The browser test threw such notices away before a slow machine had printed them. Slowed down by four seconds, the old test failed with the same message and the corrected one passed. It now leaves the editor first.

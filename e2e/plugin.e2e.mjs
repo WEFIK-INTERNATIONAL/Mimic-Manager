@@ -502,9 +502,10 @@ await step( 'replicator: every block is valid in the editor', async () => {
 		walk( window.wp.data.select( 'core/block-editor' ).getBlocks() );
 		return bad;
 	} );
-	problems.length = known; // The block editor logs its own notices.
 	assert.deepEqual( invalid, [] );
 	page.once( 'dialog', ( dialog ) => dialog.accept() );
+	await page.goto( 'about:blank' );
+	problems.length = known; // The block editor logs its own notices, some of them late.
 } );
 
 await step( 'settings: saved and kept', async () => {

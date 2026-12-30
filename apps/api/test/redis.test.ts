@@ -7,17 +7,18 @@ import {
   checkRedisHealth,
   getRedisUri,
   DEFAULT_REDIS_URI,
-  REDIS_HOST,
-  REDIS_PORT,
 } from '../src/common/redis.js';
 
 describe('Redis Connection Module', () => {
-  it('exports valid default Redis URI and connection constants', () => {
-    expect(DEFAULT_REDIS_URI).toContain('redis://default:');
-    expect(DEFAULT_REDIS_URI).toContain('jump-textural-constructive-72143.db.redis.io:19041');
-    expect(getRedisUri()).toBeDefined();
-    expect(REDIS_HOST).toBe('jump-textural-constructive-72143.db.redis.io');
-    expect(REDIS_PORT).toBe(19041);
+  it('falls back to a local address that carries no password', () => {
+    expect(new URL(DEFAULT_REDIS_URI).hostname).toBe('localhost');
+    expect(new URL(DEFAULT_REDIS_URI).password).toBe('');
+  });
+
+  it('uses REDIS_URL when it is set', () => {
+    vi.stubEnv('REDIS_URL', 'rediss://default:x@redis.example:6380');
+    expect(getRedisUri()).toBe('rediss://default:x@redis.example:6380');
+    vi.unstubAllEnvs();
   });
 
   it('configures official node-redis client', () => {

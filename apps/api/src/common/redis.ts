@@ -3,13 +3,8 @@
 import { Redis } from 'ioredis';
 import { createClient } from 'redis';
 
-export const REDIS_HOST = 'jump-textural-constructive-72143.db.redis.io';
-export const REDIS_PORT = 19041;
-export const REDIS_USERNAME = 'default';
-export const REDIS_PASSWORD =
-  process.env.REDIS_PASSWORD || 'huUHbKPYM59eSIZ45Rr4N2xXIxXJKGWX';
-
-export const DEFAULT_REDIS_URI = `redis://${REDIS_USERNAME}:${REDIS_PASSWORD}@${REDIS_HOST}:${REDIS_PORT}`;
+// Used only when REDIS_URL / REDIS_URI is not set. Never put a real address here.
+export const DEFAULT_REDIS_URI = 'redis://localhost:6379';
 
 export function getRedisUri(): string {
   if (typeof process !== 'undefined' && process.env) {
@@ -19,14 +14,7 @@ export function getRedisUri(): string {
 }
 
 // 1. Official node-redis Client (v6)
-export const nodeRedisClient = createClient({
-  username: REDIS_USERNAME,
-  password: REDIS_PASSWORD,
-  socket: {
-    host: process.env.REDIS_HOST || REDIS_HOST,
-    port: parseInt(process.env.REDIS_PORT || String(REDIS_PORT), 10),
-  },
-});
+export const nodeRedisClient = createClient({ url: getRedisUri() });
 
 nodeRedisClient.on('error', (err) => {
   console.log('Redis Client Error', err);

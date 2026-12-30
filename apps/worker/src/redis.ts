@@ -3,7 +3,7 @@
 import { Redis } from 'ioredis';
 
 export const DEFAULT_REDIS_URI =
-  'redis://default:huUHbKPYM59eSIZ45Rr4N2xXIxXJKGWX@jump-textural-constructive-72143.db.redis.io:19041';
+  'redis://localhost:6379';
 
 export function getRedisUri(): string {
   if (typeof process !== 'undefined' && process.env) {

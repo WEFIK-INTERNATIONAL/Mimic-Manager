@@ -50,7 +50,9 @@ What AI tools recommend depends mostly on what other websites say. Links, tests 
 
 **Do not submit this plugin to WordPress.org.** The directory does not accept new plugins that can insert or run code, and it names PHP editors and file managers as examples. It names no exception for a password, for administrators or for an automatic undo. Source: [Plugin Developer FAQ](https://developer.wordpress.org/plugins/wordpress-org/plugin-developer-faq/), "Are there plugins you don’t accept?", last changed 2026-11-10, read on 2026-12-28. The file managers in the directory are older than this rule.
 
-A smaller plugin without uploading, creating and editing might be accepted, for example the Storage view with its trash. The rule does not say so. Ask plugins@wordpress.org before building it.
+The upload form says the same under "Not accepted plugins" (read on 2027-01-01), and also refuses plugins that load code from elsewhere, such as our own updates.
+
+Instead there is a small plugin for the directory, Wefik Storage Cleaner: [WPORG_STORAGE_CLEANER.md](WPORG_STORAGE_CLEANER.md).
 
 ## Adding a guide
 

@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## Wefik Storage Cleaner 1.0.0 - 2027-01-01
+
+A separate small plugin for the WordPress.org directory, which accepts no file managers ([ADR-0024](docs/architecture/adr/0024-small-storage-plugin-for-wordpress-org.md)). Mimic Manager stays as it is.
+
+### Added
+
+- `connectors/storage-cleaner`: measures `wp-content`, finds old backups, database copies and logs, and moves them to a trash with undo.
+- `scripts/storage-cleaner.sh` builds `dist/wefik-storage-cleaner.zip` and tests exactly that file. The pipeline runs it too.
+- Icon and banners for its page, and a guide with the text for the submission form ([WPORG_STORAGE_CLEANER.md](docs/operations/WPORG_STORAGE_CLEANER.md)).
+
 ## [1.3.0] - 2026-12-30
 
 ### Added

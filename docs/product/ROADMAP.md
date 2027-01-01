@@ -58,4 +58,5 @@ gantt
 ### Milestone 5: v1.0.0-ga (Phase 6: Hardening & Distribution)
 - Independent penetration testing audit (`docs/security/SECURITY_REVIEW.md`).
 - Signed updates from our own website ([ADR-0023](../architecture/adr/0023-signed-updates-from-our-website.md)). WordPress.org does not accept new file managers.
+- A small plugin for the WordPress.org directory, Wefik Storage Cleaner ([ADR-0024](../architecture/adr/0024-small-storage-plugin-for-wordpress-org.md)).
 - Zero-downtime containerized self-hosting script.

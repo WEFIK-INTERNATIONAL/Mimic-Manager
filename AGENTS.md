@@ -33,6 +33,7 @@ PLAN → RED-TEAM REVIEW (Hostile Personas) → REVISE → GATE-APPROVE → BUIL
 | **Run All Tests** | `pnpm test` (or `pnpm vitest run`) |
 | **Test the Plugin (real WordPress in Docker)** | `scripts/plugin/test.sh [php\|files\|site\|mobile\|check\|all]` |
 | **PHP Coding Standards** | `pnpm lint:php` |
+| **Build and Test the Storage Plugin for WordPress.org** | `scripts/storage-cleaner.sh test` |
 | **Build Entire Monorepo** | `pnpm build` |
 | **Run E2E Tests** | `pnpm vitest run e2e/roundtrip.test.ts` |
 | **Start Dev Mode** | `pnpm dev` |
@@ -53,6 +54,7 @@ PLAN → RED-TEAM REVIEW (Hostile Personas) → REVISE → GATE-APPROVE → BUIL
 /packages/ir         UI Replicator Intermediate Representation & adapters
 /packages/ui         Design system tokens & Radix/Tailwind components
 /connectors/wordpress WordPress plugin (GPL-2.0+, standalone, no build step; see ADR-0017)
+/connectors/storage-cleaner  Small plugin for WordPress.org, "Wefik Storage Cleaner" (see ADR-0024)
 /infra/docker        Docker Compose definitions (Mongo 7, Redis 7, MinIO)
 /docs/               Formal documentation suite (product, architecture, security, design, ops, engineering)
 /e2e/                Cross-system integration tests

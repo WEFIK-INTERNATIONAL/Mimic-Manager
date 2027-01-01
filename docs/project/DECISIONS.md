@@ -335,3 +335,10 @@
 - **Status:** APPROVED: plugin-updates-1.3.0 2026-12-28 (the owner said yes to building them on the same date)
 - **Decisions & Records:**
   - `ADR-0023: Signed updates from our own website`
+
+---
+
+### GATE APPROVAL: Wefik Storage Cleaner for WordPress.org (1.0.0)
+- **Status:** APPROVED: storage-cleaner-1.0.0 2027-01-01 (the owner asked on the same date to make a plugin ready for the submission form)
+- **Decisions & Records:**
+  - `ADR-0024: A small storage plugin for WordPress.org`: reviewed by a directory reviewer, an attacker, a data-loss checker, a site owner and two more readers of the final code, all before submission

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Wefik Storage Cleaner</title>
+  <path fill="#ffb01f" d="M0 0h256v256H0z"/>
+  <rect x="42" y="186" width="172" height="36" rx="9" fill="#16120a"/>
+  <rect x="42" y="138" width="172" height="36" rx="9" fill="#16120a"/>
+  <rect x="42" y="66" width="172" height="36" rx="9" fill="#fff" transform="rotate(-15 128 84)"/>
+</svg>

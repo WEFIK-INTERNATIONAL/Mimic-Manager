@@ -65,6 +65,11 @@ jobs:
           PLUGIN=build-under-test/mimic-manager scripts/plugin/test.sh
           PLUGIN=build-under-test/mimic-manager scripts/plugin/test.sh update
 
+      - name: Test the Storage Plugin for WordPress.org (PHPUnit, Browser, Plugin Check)
+        run: |
+          scripts/storage-cleaner.sh test
+          MULTISITE=1 scripts/storage-cleaner.sh test php
+
       - name: Verify Brand Integrity for Release
         run: pnpm brand:check --release
 

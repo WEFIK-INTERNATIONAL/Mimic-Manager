@@ -1,6 +1,6 @@
 # Submitting to WordPress.org
 
-> **Not possible for this plugin (2026-12-28).** WordPress.org does not accept new file managers. See [SEO.md](SEO.md#plugin-directory). Kept in case a smaller plugin is made for the directory.
+> **Not possible for this plugin (2026-12-28).** WordPress.org does not accept new file managers. See [SEO.md](SEO.md#plugin-directory). The small plugin for the directory has its own guide: [WPORG_STORAGE_CLEANER.md](WPORG_STORAGE_CLEANER.md).
 
 **Status:** NOT POSSIBLE
 **Last-reviewed:** 2026-12-22

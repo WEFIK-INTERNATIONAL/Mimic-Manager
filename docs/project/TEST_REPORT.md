@@ -388,3 +388,39 @@ Commit `c1eb358`. The files are the ones tested on 2026-12-28. Only the release 
 **Not tested:** an update from the live website on a real hosting company, or on WordPress older than 7.2. WordPress 6.4.1 passed on 2026-12-28 without the live website.
 
 **A false alarm in the pipeline.** The run for `4ba4ce7`, a commit with text only, failed after all steps had passed: "global-styles-css-custom-properties-inline-css was added to the iframe incorrectly". WordPress 7.2 prints this about its own style whenever its editor opens, also without this plugin (3 of 3 times). The browser test threw such notices away before a slow machine had printed them. Slowed down by four seconds, the old test failed with the same message and the corrected one passed. It now leaves the editor first.
+
+## Run: 2027-01-01: Wefik Storage Cleaner 1.0.0, before submission
+
+Tested file: `dist/wefik-storage-cleaner.zip`, 9 files, sha256 `5a61503b122deda66ac5b5b2dc847fc8b58ce48b8c7dc10c5ff8405a534e77bd`. Every row installs that ZIP in a new WordPress (`scripts/storage-cleaner.sh test`).
+
+| Environment | PHPUnit | Browser, 8 steps | Plugin Check 2.2.0 |
+|---|---|---|---|
+| WordPress 7.2, PHP 8.3 | 65 tests, 231 assertions | passed | no errors, no warnings |
+| WordPress 7.2, PHP 8.3, network of sites | 65 tests, 236 assertions | passed | |
+| WordPress 7.2, PHP 8.5 | passed | passed | |
+| WordPress 6.7.2, PHP 8.2 | passed | | |
+| WordPress 6.4.1, PHP 8.0 | passed | passed | |
+| WordPress 6.7.2 and 6.4, PHP 7.4 | PHPUnit needs PHP 8 | passed | |
+
+**Do the tests find mistakes?** 20 mistakes were built in on purpose, each in a clean WordPress. All 20 were caught, each by the test that is meant for it. In the first round one was caught only by accident, so its test was made stricter.
+
+**Checked once, outside of the script**
+
+| Situation | Result |
+|---|---|
+| Disk completely full, 0 bytes free | Moving, restoring and deleting work, and after that the site can write again |
+| Uploads on another disk | Content and date stay the same. If that disk is full: clear message, the file stays where it is |
+| Uploads outside of `wp-content` | A made-up path to a file outside is refused |
+| 150,598 files | measured in 0.68 s with 1.3 MB more memory. With one second of time allowed it stops and says so |
+| Mimic Manager 1.3.0 active on the same site | both work |
+
+**Reviews.** Six independent readers: a directory reviewer, an attacker, a data-loss checker, a site owner who also tested accessibility (axe-core: no violations), a reader of the final code, and a fact checker for the readme and the form text. What changed because of them or of the checks above:
+
+- An older database made the plugin forget its trash. Now the files keep their names there and can still be restored.
+- A file that went to another disk and back got the date of today, so an old backup looked like the newest one.
+- After Undo, the files were still chosen.
+- Archives in the folders of shops and form plugins are never offered any more, and neither is `blogs.dir` of old networks.
+- The total stayed too low while files were in the trash.
+- An error message stayed on the screen after the next success.
+
+**Not tested:** a real hosting company, Windows servers, and real phones. Whether WordPress.org accepts the plugin is open.

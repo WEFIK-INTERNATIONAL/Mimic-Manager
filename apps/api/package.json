@@ -21,7 +21,7 @@
     "@mimic-manager/ssrf-guard": "workspace:*",
     "@mimic-manager/types": "workspace:*",
     "@mimic-manager/worker": "workspace:*",
-    "@nestjs/common": "^11.2.14",
+    "@nestjs/common": "^12.7.3",
     "@nestjs/core": "^11.2.14",
     "@nestjs/platform-fastify": "^11.2.14",
     "@nestjs/swagger": "^11.0.6",

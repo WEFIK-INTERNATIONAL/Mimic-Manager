@@ -1,13 +1,13 @@
 <?php
 /**
- * Loads a real WordPress. The tests write to it, so scripts/storage-cleaner.sh starts a disposable one.
+ * Loads a real WordPress. The tests write to it, so scripts/wordpress-org.sh starts a disposable one.
  */
 
 if ( PHP_SAPI !== 'cli' ) {
 	exit;
 }
 if ( 'test' !== getenv( 'MIMIC_ENV' ) ) {
-	fwrite( STDERR, "Refusing to run: these tests change the site. Use scripts/storage-cleaner.sh.\n" );
+	fwrite( STDERR, "Refusing to run: these tests change the site. Use scripts/wordpress-org.sh.\n" );
 	exit( 1 );
 }
 $_SERVER['HTTP_HOST'] = getenv( 'HTTP_HOST' ) ?: 'localhost';

@@ -2,12 +2,12 @@
 /**
  * REST routes for the screen.
  *
- * @package WefikStorageCleaner
+ * @package MimicManager
  */
 
 declare( strict_types=1 );
 
-namespace Wefik\StorageCleaner;
+namespace Wefik\MimicStorage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -72,7 +72,7 @@ final class Api {
 	 */
 	private static function route( string $method, string $path, callable $answer, array $args = [] ): void {
 		register_rest_route(
-			'wefik-storage-cleaner/v1',
+			'mimic-storage/v1',
 			$path,
 			[
 				'methods'             => $method,

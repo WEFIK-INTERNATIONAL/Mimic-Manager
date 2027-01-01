@@ -20,6 +20,8 @@ tests=$(realpath connectors/wordpress)
 # An update replaces files, so that test works on a copy.
 target=/var/www/html/wp-content/plugins/mimic-manager
 auto="define( 'AUTOMATIC_UPDATER_DISABLED', true );"
+# Our test sites must not count as installs of this name on WordPress.org, so they answer its update check themselves (ADR-0024).
+quiet="\$GLOBALS['wp_filter']['pre_http_request'][10][] = [ 'accepted_args' => 3, 'function' => fn( \$r, \$a, \$url ) => strpos( \$url, '/update-check/' ) ? [ 'headers' => [], 'cookies' => [], 'response' => [ 'code' => 200, 'message' => 'OK' ], 'body' => '{\"plugins\":[],\"themes\":[],\"no_update\":[],\"translations\":[]}' ] : \$r ];"
 [ "$what" != update ] || { target=/mm-plugin; auto=; }
 cleanup() { [ "${KEEP:-}" ] || { docker rm -fv "$id" "$id-db" >/dev/null 2>&1; docker network rm "$id" >/dev/null 2>&1; } || true; }
 trap cleanup EXIT
@@ -30,7 +32,7 @@ docker network create "$id" >/dev/null
 docker run -d --name "$id-db" --network "$id" -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=wp mariadb:10.11 >/dev/null
 docker run -d --name "$id" --network "$id" -p "127.0.0.1:$port:$port" -v "$plugin:$target:ro" -v "$tests:/mm-tests:ro" -v "$(realpath apps/pwa/public):/mm-site:ro" \
   -e WORDPRESS_DB_HOST="$id-db" -e WORDPRESS_DB_USER=root -e WORDPRESS_DB_PASSWORD=root -e WORDPRESS_DB_NAME=wp \
-  -e WORDPRESS_DEBUG=1 -e WORDPRESS_CONFIG_EXTRA="define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false ); $auto" "$image" >/dev/null
+  -e WORDPRESS_DEBUG=1 -e WORDPRESS_CONFIG_EXTRA="define( 'WP_DEBUG_LOG', true ); define( 'WP_DEBUG_DISPLAY', false ); $auto $quiet" "$image" >/dev/null
 # Serve on the public port inside the container too, so WordPress can reach itself.
 # The PHP tests change files from the command line, which cannot clear the web server's compiled code, so that is off for them.
 docker exec "$id" sh -c "echo 'Listen $port' >> /etc/apache2/ports.conf; sed -i 's/\*:80>/*:80 *:$port>/' /etc/apache2/sites-enabled/000-default.conf; echo 'opcache.revalidate_freq=0' > /usr/local/etc/php/conf.d/zz-test.ini"
@@ -85,7 +87,7 @@ if run check; then
 fi
 if docker exec "$id" test -f wp-content/debug.log; then
   # The crash tests cause fatal errors on purpose, in mm-* files only.
-  log=$(docker exec "$id" cat wp-content/debug.log | grep -E 'PHP (Warning|Notice|Deprecated)|Mimic Manager:' | grep -vE 'mm[-_]|Conditional query tags|wp_update_|wp-cli|wp_version_check' || true)
+  log=$(docker exec "$id" cat wp-content/debug.log | grep -E 'PHP (Warning|Notice|Deprecated)|Mimic Manager:' | grep -vE 'mm[-_]|Conditional query tags|wp_update_|wp-cli|wp_version_check|wrong with WordPress.org' || true)
   [ "${KEEP:-}" ] && docker exec "$id" cat wp-content/debug.log | grep "Mimic Manager:" | sort | uniq -c | head -5
   if [ -n "$log" ]; then echo "Unexpected log entries:"; echo "$log" | sort | uniq -c | head -20; exit 1; fi
 fi

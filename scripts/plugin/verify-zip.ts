@@ -1,9 +1,10 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { execFileSync } from 'child_process';
+import { SITE_ZIP } from './update-file.ts';
 
-/** Checks what is inside dist/mimic-manager.zip. */
-const ZIP = path.join(process.cwd(), 'dist/mimic-manager.zip');
+/** Checks what is inside the ZIP that the website offers. */
+const ZIP = path.join(process.cwd(), SITE_ZIP);
 const read = (entry: string) => execFileSync('unzip', ['-p', ZIP, `mimic-manager/${entry}`], { encoding: 'utf-8', maxBuffer: 1 << 26 });
 const entries = execFileSync('unzip', ['-Z1', ZIP], { encoding: 'utf-8' }).trim().split('\n');
 const version = JSON.parse(fs.readFileSync('package.json', 'utf-8')).version;

@@ -1,7 +1,7 @@
 <?php
 
-use Wefik\StorageCleaner\Scanner;
-use Wefik\StorageCleaner\Trash;
+use Wefik\MimicStorage\Scanner;
+use Wefik\MimicStorage\Trash;
 
 final class StorageTest extends \PHPUnit\Framework\TestCase {
 
@@ -49,12 +49,12 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 	/** Names of all notes in the database, also of files that are gone. */
 	private function notes(): array {
 		global $wpdb;
-		return $wpdb->get_col( is_multisite() ? "SELECT meta_key FROM $wpdb->sitemeta WHERE meta_key LIKE 'wefik_storage_cleaner_file_%'" : "SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'wefik_storage_cleaner_file_%'" );
+		return $wpdb->get_col( is_multisite() ? "SELECT meta_key FROM $wpdb->sitemeta WHERE meta_key LIKE 'mimic_storage_file_%'" : "SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'mimic_storage_file_%'" );
 	}
 
 	/** Calls a route through the REST server, permission checks included. */
 	private function call( string $method, string $route, array $data = [] ): \WP_REST_Response {
-		$request = new \WP_REST_Request( $method, '/wefik-storage-cleaner/v1' . $route );
+		$request = new \WP_REST_Request( $method, '/mimic-storage/v1' . $route );
 		$request->set_body_params( $data );
 		return rest_do_request( $request );
 	}
@@ -152,7 +152,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 		$this->put( 'uploads/2001/old-site.zip', 3 * self::MB );
 		$this->put( 'uploads/2001/site.sql', 2000 );
 		$this->put( 'uploads/2001/film.mp4', 4 * self::MB );
-		$this->put( 'plugins/wsc-test/install.sql', 500 );
+		$this->put( 'plugins/mms-test/install.sql', 500 );
 		$after = $this->ok( 'GET', '/report' );
 
 		$this->assertSame( 7 * self::MB + 2500, $after['total'] - $before['total'] );
@@ -164,7 +164,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 		$this->assertSame( 3 * self::MB, $found['uploads/2001/old-site.zip']['size'] );
 		$this->assertEqualsWithDelta( strtotime( '-400 days' ), $found['uploads/2001/old-site.zip']['time'], 5 );
 		$this->assertSame( 'database', $found['uploads/2001/site.sql']['kind'] );
-		$this->assertArrayNotHasKey( 'plugins/wsc-test/install.sql', $found );
+		$this->assertArrayNotHasKey( 'plugins/mms-test/install.sql', $found );
 		$this->assertSame( $found, array_column( $after['leftovers'], null, 'path' ) );
 
 		$large = array_column( $after['largest'], 'size', 'path' );
@@ -176,7 +176,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 		$this->assertSame( 7 * self::MB + 2000, array_column( $after['folders'], 'size', 'path' )['uploads/2001'] );
 
 		$this->put( 'updraft/backup_a.zip', 2 * self::MB );
-		$this->put( 'uploads/wsc-small/note.txt', 5000 );
+		$this->put( 'uploads/mms-small/note.txt', 5000 );
 		$after = $this->ok( 'GET', '/report' );
 		$this->assertSame( 2 * self::MB, array_column( $after['folders'], 'size', 'path' )['updraft'], 'files directly in a folder count' );
 		$this->assertGreaterThanOrEqual( self::MB, min( array_column( array_merge( $after['folders'], $after['largest'] ), 'size' ) ), 'small things only distract' );
@@ -245,9 +245,9 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 		$this->put( 'uploads/2001/photo.jpg', 2 * self::MB );
 		$this->put( 'uploads/2001/code.php' );
 		$this->put( 'uploads/2001/old-folder.zip/inside.txt' );
-		$this->put( 'plugins/wsc-test/install.sql' );
+		$this->put( 'plugins/mms-test/install.sql' );
 		$this->put( 'uploads/2001/old-small.zip', 1000 );
-		$outside      = ABSPATH . 'wsc-outside.sql';
+		$outside      = ABSPATH . 'mms-outside.sql';
 		$this->made[] = $outside;
 		file_put_contents( $outside, 'secret' );
 		$this->made[] = $link = WP_CONTENT_DIR . '/uploads/2001/link.sql';
@@ -256,8 +256,8 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 		symlink( ABSPATH, $door );
 		foreach ( [
 			'', '/', '.', '..', 'uploads', 'plugins', 'index.php', 'nothing.sql',
-			'uploads/2001/photo.jpg', 'uploads/2001/code.php', 'uploads/2001/old-folder.zip', 'uploads/2001/old-small.zip', 'plugins/wsc-test/install.sql', 'plugins/wefik-storage-cleaner/wefik-storage-cleaner.php',
-			'../wsc-outside.sql', 'uploads/../../wsc-outside.sql', $outside, 'uploads/2001/link.sql', 'uploads/2001/door/wsc-outside.sql', "uploads/2001/code.php\0.sql", 'uploads\\2001\\old.sql', 'file://' . $outside, 'php://filter/resource=x.sql',
+			'uploads/2001/photo.jpg', 'uploads/2001/code.php', 'uploads/2001/old-folder.zip', 'uploads/2001/old-small.zip', 'plugins/mms-test/install.sql', 'plugins/mimic-manager/mimic-manager.php',
+			'../mms-outside.sql', 'uploads/../../mms-outside.sql', $outside, 'uploads/2001/link.sql', 'uploads/2001/door/mms-outside.sql', "uploads/2001/code.php\0.sql", 'uploads\\2001\\old.sql', 'file://' . $outside, 'php://filter/resource=x.sql',
 		] as $path ) {
 			$response = $this->call( 'POST', '/trash', [ 'path' => $path ] );
 			$this->assertContains( $response->get_status(), [ 400, 403, 404 ], $path . ' → ' . wp_json_encode( $response->get_data() ) );
@@ -307,7 +307,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 	public function test_only_administrators_may_look_or_change(): void {
 		$this->put( 'uploads/2001/site.sql' );
 		$id     = $this->ok( 'POST', '/trash', [ 'path' => 'uploads/2001/site.sql' ] )['id'];
-		$editor = wp_insert_user( [ 'user_login' => 'wsc-' . wp_rand(), 'user_pass' => wp_generate_password(), 'role' => 'editor' ] );
+		$editor = wp_insert_user( [ 'user_login' => 'mms-' . wp_rand(), 'user_pass' => wp_generate_password(), 'role' => 'editor' ] );
 		foreach ( [ 0, $editor ] as $user ) {
 			wp_set_current_user( $user );
 			foreach ( [ [ 'GET', '/report' ], [ 'GET', '/trash' ], [ 'POST', '/trash' ], [ 'POST', "/trash/$id" ], [ 'DELETE', "/trash/$id" ] ] as [ $method, $route ] ) {
@@ -325,7 +325,7 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 		$id = $this->ok( 'POST', '/trash', [ 'path' => 'uploads/2001/site.sql' ] )['id'];
 		$this->ok( 'DELETE', "/trash/$id" );
 		$this->assertSame( [], glob( Trash::folder() . '/' . $id . '*' ) );
-		$this->assertFalse( get_site_option( "wefik_storage_cleaner_file_$id" ) );
+		$this->assertFalse( get_site_option( "mimic_storage_file_$id" ) );
 		$this->assertSame( 404, $this->call( 'DELETE', "/trash/$id" )->get_status() );
 		$this->assertSame( 404, $this->call( 'POST', "/trash/$id" )->get_status() );
 	}
@@ -335,20 +335,32 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 		$this->put( 'uploads/2001/b.sql' );
 		$old  = $this->ok( 'POST', '/trash', [ 'path' => 'uploads/2001/a.sql' ] )['id'];
 		$new  = $this->ok( 'POST', '/trash', [ 'path' => 'uploads/2001/b.sql' ] )['id'];
-		$note = "wefik_storage_cleaner_file_$old";
+		$note = "mimic_storage_file_$old";
 		update_site_option( $note, [ 'time' => time() - Trash::days() * DAY_IN_SECONDS - 60 ] + get_site_option( $note ) );
-		$this->assertNotFalse( has_action( 'wefik_storage_cleaner_daily' ) );
-		do_action( 'wefik_storage_cleaner_daily' );
+		$this->assertNotFalse( has_action( 'mimic_storage_daily' ) );
+		do_action( 'mimic_storage_daily' );
 		$this->assertSame( [ $new ], array_column( Trash::all(), 'id' ) );
 		$this->assertSame( 30, Trash::days() );
+	}
+
+	public function test_the_daily_check_is_scheduled_even_without_activation(): void {
+		// WordPress does not call the activation hook when somebody replaces the full edition by upload.
+		wp_clear_scheduled_hook( 'mimic_storage_daily' );
+		$this->put( 'uploads/site.sql' );
+		$this->ok( 'POST', '/trash', [ 'path' => 'uploads/site.sql' ] );
+		$this->assertNotFalse( wp_next_scheduled( 'mimic_storage_daily' ), 'after moving a file' );
+		do_action( 'deactivate_mimic-manager/mimic-manager.php', false );
+		$this->assertFalse( wp_next_scheduled( 'mimic_storage_daily' ), 'after switching it off' );
+		do_action( 'activate_mimic-manager/mimic-manager.php', false );
+		$this->assertNotFalse( wp_next_scheduled( 'mimic_storage_daily' ), 'after switching it on' );
 	}
 
 	public function test_a_changed_note_cannot_put_a_file_anywhere_else(): void {
 		$this->put( 'uploads/2001/a.sql' );
 		$id   = $this->ok( 'POST', '/trash', [ 'path' => 'uploads/2001/a.sql' ] )['id'];
-		$note = "wefik_storage_cleaner_file_$id";
+		$note = "mimic_storage_file_$id";
 		$data = get_site_option( $note );
-		foreach ( [ 'uploads/2001/a.php', 'uploads/2001/.htaccess', 'plugins/wsc-test/a.js', '../a.sql', 'uploads/../../a.sql', '', "uploads/a.php\0.sql" ] as $path ) {
+		foreach ( [ 'uploads/2001/a.php', 'uploads/2001/.htaccess', 'plugins/mms-test/a.js', '../a.sql', 'uploads/../../a.sql', '', "uploads/a.php\0.sql" ] as $path ) {
 			update_site_option( $note, [ 'path' => $path ] + $data );
 			$this->assertContains( $this->call( 'POST', "/trash/$id" )->get_status(), [ 400, 403, 404 ], $path );
 		}
@@ -361,8 +373,8 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 		$id   = $this->ok( 'POST', '/trash', [ 'path' => 'uploads/2001/site.sql' ] )['id'];
 		$here = Trash::folder();
 		// A database from before the plugin was there knows neither the folder nor the note.
-		delete_site_option( 'wefik_storage_cleaner_folder' );
-		delete_site_option( "wefik_storage_cleaner_file_$id" );
+		delete_site_option( 'mimic_storage_folder' );
+		delete_site_option( "mimic_storage_file_$id" );
 		$this->assertSame( $here, Trash::folder() );
 		Trash::expire();
 		[ $item ] = $this->ok( 'GET', '/trash' );
@@ -374,8 +386,9 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	public function test_a_file_keeps_its_date_on_another_disk(): void {
-		$folder = Trash::folder( true );
-		$other  = sys_get_temp_dir() . '/wsc-' . wp_rand();
+		Trash::prepare();
+		$folder = Trash::folder();
+		$other  = sys_get_temp_dir() . '/mms-' . wp_rand();
 		mkdir( $other );
 		$this->made[] = $other;
 		if ( stat( $other )['dev'] === stat( $folder )['dev'] ) {
@@ -399,7 +412,8 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	public function test_a_number_made_of_digits_only_works_as_well(): void {
-		file_put_contents( Trash::folder( true ) . '/1234567890123456-lost.sql', 'x' );
+		Trash::prepare();
+		file_put_contents( Trash::folder() . '/1234567890123456-lost.sql', 'x' );
 		$this->assertSame( [ '1234567890123456' ], array_column( $this->ok( 'GET', '/trash' ), 'id' ) );
 		Trash::expire();
 		$this->ok( 'DELETE', '/trash/1234567890123456' );
@@ -423,7 +437,8 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 
 	public function test_when_moving_fails_the_file_stays(): void {
 		$file = $this->put( 'uploads/2001/a.sql', 50 );
-		chmod( Trash::folder( true ), 0555 );
+		Trash::prepare();
+		chmod( Trash::folder(), 0555 );
 		try {
 			$status = $this->call( 'POST', '/trash', [ 'path' => 'uploads/2001/a.sql' ] )->get_status();
 		} finally {
@@ -436,18 +451,37 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	public function test_the_trash_cannot_be_opened_from_outside(): void {
-		$folder = Trash::folder( true );
-		$this->assertMatchesRegularExpression( '#/wefik-storage-cleaner-[a-f0-9]{32}$#', $folder );
+		Trash::prepare();
+		$folder = Trash::folder();
+		$this->assertMatchesRegularExpression( '#/mimic-storage-[a-f0-9]{32}$#', $folder );
 		$this->assertStringContainsString( 'denied', file_get_contents( "$folder/.htaccess" ) );
 		$this->assertFileExists( "$folder/index.php" );
+	}
+
+	public function test_missing_or_empty_protection_comes_back(): void {
+		Trash::prepare();
+		$folder = Trash::folder();
+		// Copying a site often leaves out .htaccess. On a full disk, a new file stays empty.
+		unlink( "$folder/.htaccess" );
+		file_put_contents( "$folder/index.php", '' );
+		$this->put( 'uploads/site.sql' );
+		$item = $this->ok( 'POST', '/trash', [ 'path' => 'uploads/site.sql' ] );
+		$this->assertFileExists( "$folder/.htaccess" );
+		$this->assertStringContainsString( 'Require all denied', file_get_contents( "$folder/.htaccess" ) );
+		$this->assertStringContainsString( 'Silence', file_get_contents( "$folder/index.php" ) );
+		// Deleting makes space, so that is the next chance.
+		file_put_contents( "$folder/.htaccess", '' );
+		$this->ok( 'DELETE', "/trash/$item[id]" );
+		clearstatcache();
+		$this->assertStringContainsString( 'Require all denied', file_get_contents( "$folder/.htaccess" ) );
 	}
 
 	public function test_on_a_network_only_its_administrators_may_use_it(): void {
 		if ( ! is_multisite() ) {
 			$this->markTestSkipped( 'Needs a network of sites.' );
 		}
-		$site = wp_insert_site( [ 'domain' => wp_parse_url( network_home_url(), PHP_URL_HOST ), 'path' => '/wsc-' . wp_rand() . '/', 'user_id' => 1 ] );
-		$user = wp_insert_user( [ 'user_login' => 'wsc-' . wp_rand(), 'user_pass' => wp_generate_password(), 'role' => 'administrator' ] );
+		$site = wp_insert_site( [ 'domain' => wp_parse_url( network_home_url(), PHP_URL_HOST ), 'path' => '/mms-' . wp_rand() . '/', 'user_id' => 1 ] );
+		$user = wp_insert_user( [ 'user_login' => 'mms-' . wp_rand(), 'user_pass' => wp_generate_password(), 'role' => 'administrator' ] );
 		wp_set_current_user( $user );
 		$this->assertSame( 403, $this->call( 'GET', '/report' )->get_status(), 'an administrator of one site only' );
 
@@ -468,11 +502,11 @@ final class StorageTest extends \PHPUnit\Framework\TestCase {
 		$this->put( 'uploads/2001/a.sql' );
 		$this->ok( 'POST', '/trash', [ 'path' => 'uploads/2001/a.sql' ] );
 		$folder = Trash::folder();
-		define( 'WP_UNINSTALL_PLUGIN', 'wefik-storage-cleaner/wefik-storage-cleaner.php' );
+		define( 'WP_UNINSTALL_PLUGIN', 'mimic-manager/mimic-manager.php' );
 		require dirname( ( new \ReflectionClass( Trash::class ) )->getFileName(), 2 ) . '/uninstall.php';
 		$this->assertDirectoryDoesNotExist( $folder );
 		global $wpdb;
-		$this->assertSame( [], $wpdb->get_col( is_multisite() ? "SELECT meta_key FROM $wpdb->sitemeta WHERE meta_key LIKE 'wefik_storage%'" : "SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'wefik_storage%'" ) );
-		$this->assertFalse( wp_next_scheduled( 'wefik_storage_cleaner_daily' ) );
+		$this->assertSame( [], $wpdb->get_col( is_multisite() ? "SELECT meta_key FROM $wpdb->sitemeta WHERE meta_key LIKE 'mimic_storage%'" : "SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'mimic_storage%'" ) );
+		$this->assertFalse( wp_next_scheduled( 'mimic_storage_daily' ) );
 	}
 }

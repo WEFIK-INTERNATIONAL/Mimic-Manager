@@ -23,7 +23,7 @@
     "brand:assets": "tsx scripts/brand/generate-repo-assets.ts",
     "lint:spacing": "tsx scripts/brand/audit-spacing.ts",
     "version:sync": "tsx scripts/plugin/version-sync.ts",
-    "version:check": "tsx scripts/plugin/version-check.ts",
+    "version:check": "tsx scripts/plugin/version-check.ts && scripts/wordpress-org.sh verify",
     "plugin:version-sync": "tsx scripts/plugin/version-sync.ts",
     "plugin:assets": "tsx scripts/plugin/generate-assets.ts",
     "plugin:build": "tsx scripts/plugin/build.ts",

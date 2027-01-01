@@ -1,6 +1,6 @@
 /**
- * Clicks through the screen of Wefik Storage Cleaner in a real browser. scripts/storage-cleaner.sh starts WordPress and then this.
- * Usage: WP_URL=http://localhost:8931 CONTAINER=<name> node e2e/storage-cleaner.e2e.mjs [folder for screenshots]
+ * Clicks through the screen of Mimic Manager in a real browser. scripts/wordpress-org.sh starts WordPress and then this.
+ * Usage: WP_URL=http://localhost:8931 CONTAINER=<name> node e2e/wordpress-org.e2e.mjs [folder for screenshots]
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -72,18 +72,18 @@ await page.waitForURL( /wp-admin/ );
 
 await step( 'the Plugins screen and the menu lead to it', async () => {
 	// On a network, a plugin for all sites is not listed on the Plugins screen of one site.
-	await page.goto( base + ( process.env.MULTISITE ? '/wp-admin/tools.php?page=wefik-storage-cleaner' : '/wp-admin/plugins.php' ) );
+	await page.goto( base + ( process.env.MULTISITE ? '/wp-admin/tools.php?page=mimic-manager' : '/wp-admin/plugins.php' ) );
 	if ( ! process.env.MULTISITE ) {
-		await page.locator( 'tr[data-plugin^="wefik-storage-cleaner/"]' ).getByRole( 'link', { name: 'Open' } ).click();
+		await page.locator( 'tr[data-plugin^="mimic-manager/"]' ).getByRole( 'link', { name: 'Open' } ).click();
 	}
-	await page.getByRole( 'heading', { name: 'Storage Cleaner', level: 1 } ).waitFor();
-	assert.equal( await page.locator( '#adminmenu .current a', { hasText: 'Storage Cleaner' } ).count(), 1 );
+	await page.getByRole( 'heading', { name: 'Mimic Manager', level: 1 } ).waitFor();
+	assert.equal( await page.locator( '#adminmenu .current a', { hasText: 'Mimic Manager' } ).count(), 1 );
 	await measured();
 } );
 
 await step( 'leftovers are found, with a reason', async () => {
 	await shot( '1-overview' );
-	await picture( 'screenshot-1', 'Storage Cleaner' );
+	await picture( 'screenshot-1', 'Mimic Manager' );
 	for ( const [ file, text ] of [ [ old, 'Large archive' ], [ dump, 'Copy of a database' ], [ 'debug.log', 'Log file' ], [ first, 'Backup made by UpdraftPlus.' ], [ last, 'the newest one there' ], [ last, 'not on this hosting' ] ] ) {
 		assert.match( await row( file ).innerText(), new RegExp( text ), file );
 	}
@@ -142,7 +142,7 @@ await step( 'delete for good, but only after a question', async () => {
 	await dialog.getByRole( 'button', { name: 'Delete for good' } ).click();
 	await toast( 'Deleted for good. 96 MB are free again.' );
 	await page.getByRole( 'heading', { name: /^Trash/ } ).waitFor( { state: 'detached' } );
-	assert.deepEqual( shell( 'ls -A wp-content/uploads/wefik-storage-cleaner-*/' ).split( '\n' ), [ '.htaccess', 'index.php', 'web.config' ] );
+	assert.deepEqual( shell( 'ls -A wp-content/uploads/mimic-storage-*/' ).split( '\n' ), [ '.htaccess', 'index.php', 'web.config' ] );
 } );
 
 await step( 'a file that is gone: clear message, the others still move', async () => {
@@ -161,7 +161,7 @@ await step( 'a file that is gone: clear message, the others still move', async (
 
 await step( 'after a failure it can be tried again, and the message goes away', async () => {
 	expected = 1;
-	await page.route( /wefik-storage-cleaner(\/|%2F)v1(\/|%2F)report/, ( route ) => route.fulfill( { status: 500, contentType: 'application/json', body: '{"code":"x","message":"The server is tired."}' } ), { times: 1 } );
+	await page.route( /mimic-storage(\/|%2F)v1(\/|%2F)report/, ( route ) => route.fulfill( { status: 500, contentType: 'application/json', body: '{"code":"x","message":"The server is tired."}' } ), { times: 1 } );
 	await page.reload();
 	await page.locator( '.components-notice.is-error', { hasText: 'The server is tired.' } ).waitFor();
 	await button( 'Try again' ).click();

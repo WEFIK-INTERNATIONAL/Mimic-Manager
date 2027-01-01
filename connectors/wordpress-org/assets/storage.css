@@ -1,0 +1,96 @@
+/* Mimic Manager. Every rule stays inside our own screen. */
+#mimic-storage {
+	--mms-accent: var(--wp-admin-theme-color, #3858e9);
+	--mms-line: #dcdcde;
+	--mms-muted: #50575e;
+	color: #1e1e1e;
+	margin-top: 16px;
+	max-width: 1080px;
+}
+#mimic-storage .mms-card {
+	background: #fff;
+	border: 1px solid var(--mms-line);
+	border-radius: 8px;
+	box-sizing: border-box;
+	margin: 0 0 16px;
+	padding: 24px;
+}
+#mimic-storage .components-notice { margin: 0 0 16px; }
+#mimic-storage .mms-card p { font-size: 14px; margin: 0 0 16px; }
+#mimic-storage .mms-card > :last-child { margin-bottom: 0; }
+#mimic-storage h2 {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 18px;
+	gap: 4px 12px;
+	line-height: 1.3;
+	margin: 0 0 8px;
+}
+#mimic-storage h2:focus { box-shadow: none; outline: 0; }
+#mimic-storage h2 span { color: var(--mms-muted); font-weight: 400; }
+#mimic-storage .mms-wait { align-items: center; display: flex; font-size: 14px; gap: 8px; }
+#mimic-storage .mms-wait .components-spinner { margin: 0; }
+
+/* Total and areas. Bar and legend have the same order and colours. */
+#mimic-storage .mms-head { align-items: start; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; margin-bottom: 24px; }
+#mimic-storage .mms-head .mms-total { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; }
+#mimic-storage .mms-total strong { font-size: 44px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+#mimic-storage .mms-total span { color: var(--mms-muted); font-size: 15px; }
+#mimic-storage .mms-bar { border-radius: 8px; display: flex; gap: 2px; height: 16px; margin-bottom: 20px; overflow: hidden; }
+#mimic-storage .mms-bar span { flex: 1 1 0; min-width: 3px; }
+#mimic-storage .mms-legend { display: grid; gap: 16px 24px; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); margin: 0; }
+#mimic-storage .mms-legend li { color: var(--mms-muted); font-size: 13px; margin: 0; overflow-wrap: anywhere; padding-inline-start: 20px; position: relative; }
+#mimic-storage .mms-legend li::before { border-radius: 3px; content: ""; height: 10px; inset-inline-start: 0; position: absolute; top: 5px; width: 10px; }
+#mimic-storage .mms-legend strong { color: #1e1e1e; display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+#mimic-storage .mms-bar span, #mimic-storage .mms-legend li::before { background: #8c8f94; }
+#mimic-storage .mms-bar span:nth-child(1), #mimic-storage .mms-legend li:nth-child(1)::before { background: #3858e9; }
+#mimic-storage .mms-bar span:nth-child(2), #mimic-storage .mms-legend li:nth-child(2)::before { background: #e08600; }
+#mimic-storage .mms-bar span:nth-child(3), #mimic-storage .mms-legend li:nth-child(3)::before { background: #00857a; }
+#mimic-storage .mms-bar span:nth-child(4), #mimic-storage .mms-legend li:nth-child(4)::before { background: #b0399a; }
+#mimic-storage .mms-bar span:nth-child(5), #mimic-storage .mms-legend li:nth-child(5)::before { background: #7a8b00; }
+
+/* Files to choose from. */
+#mimic-storage .mms-files { border-collapse: collapse; margin: 0 0 20px; width: 100%; }
+#mimic-storage .mms-files :is(th, td) { border-bottom: 1px solid var(--mms-line); font-size: 14px; font-weight: 400; padding: 12px 8px; text-align: start; vertical-align: top; }
+#mimic-storage .mms-files thead :is(th, td) { color: var(--mms-muted); font-size: 13px; padding-block: 8px; }
+#mimic-storage .mms-files td { white-space: nowrap; }
+#mimic-storage .mms-files :is(td, thead th):last-child { text-align: end; }
+#mimic-storage .mms-files td:first-child { width: 20px; }
+#mimic-storage .mms-files tbody th { font-weight: 500; overflow-wrap: anywhere; width: 100%; }
+#mimic-storage .mms-files tbody td { font-variant-numeric: tabular-nums; }
+#mimic-storage .mms-files p { color: var(--mms-muted); font-size: 13px; font-weight: 400; margin: 2px 0 0; }
+#mimic-storage .mms-files .is-chosen { background: color-mix(in srgb, var(--mms-accent) 6%, #fff); }
+#mimic-storage .mms-files input { margin: 2px 0 0; }
+#mimic-storage .mms-files .components-button + .components-button { margin-inline-start: 16px; }
+
+/* What belongs to the site. */
+#mimic-storage .mms-columns { display: grid; gap: 0 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+#mimic-storage .mms-list li { border-top: 1px solid var(--mms-line); display: grid; font-size: 14px; gap: 6px 16px; grid-template-columns: minmax(0, 1fr) auto; margin: 0; padding: 10px 0; }
+#mimic-storage .mms-list li:first-child { border-top: 0; }
+#mimic-storage .mms-list li > :first-child { overflow-wrap: anywhere; }
+#mimic-storage .mms-list strong { font-variant-numeric: tabular-nums; font-weight: 500; }
+#mimic-storage .mms-list i { background: var(--mms-accent); border-radius: 2px; grid-column: 1 / -1; height: 4px; min-width: 2px; }
+
+#mimic-storage .mms-toasts { bottom: 32px; inset-inline-end: 32px; position: fixed; width: auto; }
+.mms-buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 24px; }
+
+@media (max-width: 600px) {
+	#mimic-storage .mms-card { padding: 16px; }
+	#mimic-storage .mms-total strong { font-size: 36px; }
+	#mimic-storage .mms-files thead { clip-path: inset(50%); position: absolute; }
+	#mimic-storage .mms-files tr { border-bottom: 1px solid var(--mms-line); display: grid; gap: 4px 12px; grid-template-columns: auto minmax(0, 1fr) auto; padding: 12px 0; }
+	#mimic-storage .mms-files :is(th, td) { border: 0; padding: 0; }
+	#mimic-storage .mms-files td:first-child { width: auto; }
+	#mimic-storage .mms-files tbody th { grid-column: 2 / -1; }
+	#mimic-storage .mms-files td:nth-child(3) { color: var(--mms-muted); grid-column: 2; }
+	#mimic-storage .mms-trash tr { grid-template-columns: 1fr auto; }
+	#mimic-storage .mms-trash :is(th, td):nth-child(n) { grid-column: auto; }
+	#mimic-storage .mms-trash tbody th:first-child { grid-column: 1 / -1; }
+	#mimic-storage .mms-files input { height: 25px; width: 25px; }
+	#mimic-storage .mms-toasts { bottom: 16px; inset-inline: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	#mimic-storage .mms-bar { animation: mms-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+	@keyframes mms-grow { from { clip-path: inset(0 100% 0 0); } }
+}

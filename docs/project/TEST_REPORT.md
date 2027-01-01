@@ -424,3 +424,42 @@ Tested file: `dist/wefik-storage-cleaner.zip`, 9 files, sha256 `5a61503b122deda6
 - An error message stayed on the screen after the next success.
 
 **Not tested:** a real hosting company, Windows servers, and real phones. Whether WordPress.org accepts the plugin is open.
+
+## Run: 2027-01-01: Mimic Manager for WordPress.org 1.0.0, under its final name
+
+The small plugin from the entry above is now called exactly "Mimic Manager" (ADR-0024). Tested file: `dist/mimic-manager.zip`, 9 files, sha256 `5418b7eb4ed6a3acb4254fcb3863019501ae6fbefdca4cf93b9f94a76321aa9b`. Every row installs that ZIP in a new WordPress (`scripts/wordpress-org.sh test`).
+
+| Environment | PHPUnit | Browser, 8 steps | Plugin Check 2.2.0 |
+|---|---|---|---|
+| WordPress 7.2, PHP 8.3 | 67 tests, 241 assertions | passed | no errors, no warnings |
+| WordPress 7.2, PHP 8.3, network of sites | 67 tests, 246 assertions | passed | |
+| WordPress 7.2, PHP 8.5 | passed | passed | |
+| WordPress 6.7.2, PHP 8.2 | passed | | |
+| WordPress 6.4.1, PHP 8.0 | passed | passed | |
+| WordPress 6.7.2 and 6.4, PHP 7.4 | PHPUnit needs PHP 8 | passed | |
+
+**One name, two editions.** A site can have only one of them. So both were exchanged in a real browser with **Upload Plugin** and **Replace current with uploaded**:
+
+| Situation | Result |
+|---|---|
+| Full edition 1.3.0, then this one, then back again | both stay active and work, nothing in the PHP log |
+| The same on a network of sites | the same |
+| Files in the trash of each edition | still there after every change, can be restored |
+| One edition is deleted with all its data | the trash of the other one stays |
+| A server with PHP 7.4, which the full edition does not support | WordPress refuses the full edition and says why, this one keeps working |
+| WordPress.org offers 1.0.1 (answered by the test site itself) | this edition updates. The full editions 1.2.0 and 1.3.0 are offered nothing |
+
+**What changed because of these checks and two rounds of reviews**
+
+- WordPress does not run the activation hook when a plugin is replaced by upload. So files in the trash were never deleted after 30 days. Now the daily check is also scheduled with every move.
+- If the disk is already full when the plugin is activated, `.htaccess` and the other files that protect the trash were made with 0 bytes, and stayed like that. Now they are written as soon as there is space.
+- `scripts/wordpress-org.sh verify` also fails when header, constant and readme have different versions. Tried with eleven situations.
+- Our test sites reported their plugins to WordPress.org with every update check. They answer that question themselves now. Checked by logging every request.
+
+**Do the tests find mistakes?** 24 mistakes were built in on purpose. All 24 were caught.
+
+**Repeated with the final code:** a full disk, uploads on another disk and outside of `wp-content`, and 150,598 files (0.62 s). New: a disk that is full before the plugin is activated.
+
+**The full edition** is unchanged (sha256 `2b85fe54e1036779a7fd4ed7d35e97fb6120c908baa2b41b597c03065bd011bb`). Its test script changed, so all its parts ran again with the ZIP: PHPUnit (57 tests, 607 assertions), browser for files, the other screens, phones and the update, Plugin Check. All passed.
+
+**Not tested:** a real hosting company, Windows servers, and real phones. Whether WordPress.org accepts the plugin is open, and also how many sites it already knows with this name.

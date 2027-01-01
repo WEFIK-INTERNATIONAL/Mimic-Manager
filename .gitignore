@@ -1,6 +1,10 @@
 node_modules/
 .pnpm-store/
 dist/
+# The one ZIP that goes to WordPress.org is part of the repository.
+!/dist/
+/dist/*
+!/dist/mimic-manager.zip
 build/
 .next/
 out/

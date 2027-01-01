@@ -33,11 +33,11 @@ PLAN → RED-TEAM REVIEW (Hostile Personas) → REVISE → GATE-APPROVE → BUIL
 | **Run All Tests** | `pnpm test` (or `pnpm vitest run`) |
 | **Test the Plugin (real WordPress in Docker)** | `scripts/plugin/test.sh [php\|files\|site\|mobile\|check\|all]` |
 | **PHP Coding Standards** | `pnpm lint:php` |
-| **Build and Test the Storage Plugin for WordPress.org** | `scripts/storage-cleaner.sh test` |
+| **Build and Test the Edition for WordPress.org** | `scripts/wordpress-org.sh test` |
 | **Build Entire Monorepo** | `pnpm build` |
 | **Run E2E Tests** | `pnpm vitest run e2e/roundtrip.test.ts` |
 | **Start Dev Mode** | `pnpm dev` |
-| **Verify Full Workspace** | `pnpm test && pnpm test:plugin` |
+| **Verify Full Workspace** | `pnpm test && pnpm test:plugin && scripts/wordpress-org.sh test` |
 | **Check Process / Port** | `ss -tuln | grep -E ':(3000|6379|27017)'` |
 
 ---
@@ -53,8 +53,8 @@ PLAN → RED-TEAM REVIEW (Hostile Personas) → REVISE → GATE-APPROVE → BUIL
 /packages/fixes      Tiered Fix Registry contract definitions
 /packages/ir         UI Replicator Intermediate Representation & adapters
 /packages/ui         Design system tokens & Radix/Tailwind components
-/connectors/wordpress WordPress plugin (GPL-2.0+, standalone, no build step; see ADR-0017)
-/connectors/storage-cleaner  Small plugin for WordPress.org, "Wefik Storage Cleaner" (see ADR-0024)
+/connectors/wordpress WordPress plugin, full edition for our website (GPL-2.0+, standalone, no build step; see ADR-0017)
+/connectors/wordpress-org  Edition of Mimic Manager for WordPress.org, without file manager (see ADR-0024)
 /infra/docker        Docker Compose definitions (Mongo 7, Redis 7, MinIO)
 /docs/               Formal documentation suite (product, architecture, security, design, ops, engineering)
 /e2e/                Cross-system integration tests
@@ -111,6 +111,7 @@ Record every architectural decision in `docs/architecture/adr/NNNN-title.md` and
 7. **Login cookies in REST:** Browsers send `AUTH_COOKIE` only to wp-admin, never to the REST API. Do not set it in tests; it hid a broken crash check until 1.1.1.
 8. **Nested dialogs:** WordPress closes a dialog when another opens beside it. Prompts are drawn inside the open dialog by `Layer` in `assets/js/common.js`.
 9. **PHP keeps compiled code in memory (opcache):** After a file changes, moves or disappears, PHP can run its old code for seconds or minutes. `CrashGuard::change()` drops that code before every check. Never switch the cache off to make a browser test pass; it hid a broken crash check until 1.2.0.
+10. **One ZIP in `dist`:** It holds exactly one file, `mimic-manager.zip`, the edition for WordPress.org, and it is in git. After every change in `connectors/wordpress-org` run `scripts/wordpress-org.sh test` and commit the ZIP together with the change. `pnpm version:check` and the pipeline fail when it is outdated, when there is a second file, or when its version leaves 1.0.x. The full edition has the same file name and is in `apps/pwa/public/demo`, where the website offers it. It is about fifteen times larger.
 
 ---
 
@@ -122,6 +123,6 @@ Record every architectural decision in `docs/architecture/adr/NNNN-title.md` and
 4. Read the last entry in `docs/project/TEST_REPORT.md`.
 5. Run workspace verification:
    ```bash
-   pnpm test && pnpm test:plugin
+   pnpm test && pnpm test:plugin && scripts/wordpress-org.sh test
    ```
 6. Continue with the current active task.

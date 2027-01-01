@@ -90,17 +90,17 @@ async function main() {
     }
   }
 
-  // 7. Inspect built artifacts if present in dist/
-  const zipPath = path.join(ROOT_DIR, 'dist/mimic-manager.zip');
+  // 7. The ZIP that the website offers
+  const zipPath = path.join(ROOT_DIR, SITE_ZIP);
   if (fs.existsSync(zipPath)) {
     try {
       const readmeInZip = execSync(`unzip -p "${zipPath}" mimic-manager/readme.txt`, { encoding: 'utf-8' });
       const match = readmeInZip.match(/Stable tag:\s+([^\r\n]+)/);
       if (!match || match[1] !== authoritativeVersion) {
-        errors.push(`dist/mimic-manager.zip (readme.txt): expected ${authoritativeVersion}, got ${match ? match[1] : 'null'}`);
+        errors.push(`${SITE_ZIP} (readme.txt): expected ${authoritativeVersion}, got ${match ? match[1] : 'null'}`);
       }
     } catch (err: any) {
-      errors.push(`Failed inspecting dist/mimic-manager.zip: ${err.message}`);
+      errors.push(`Failed inspecting ${SITE_ZIP}: ${err.message}`);
     }
   }
 

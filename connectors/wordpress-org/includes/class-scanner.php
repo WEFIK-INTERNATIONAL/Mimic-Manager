@@ -2,12 +2,12 @@
 /**
  * Measures wp-content and finds leftovers.
  *
- * @package WefikStorageCleaner
+ * @package MimicManager
  */
 
 declare( strict_types=1 );
 
-namespace Wefik\StorageCleaner;
+namespace Wefik\MimicStorage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -181,17 +181,17 @@ final class Scanner {
 		$file = self::absolute( $path );
 		// Equal only if the path has no "..", no link and no second way to write it.
 		if ( '' === $file || ! is_file( $file ) || self::real( $file ) !== $file ) {
-			return new \WP_Error( 'wefik_storage_cleaner_gone', __( 'This file does not exist any more.', 'wefik-storage-cleaner' ), [ 'status' => 404 ] );
+			return new \WP_Error( 'mimic_storage_gone', __( 'This file does not exist any more.', 'mimic-manager' ), [ 'status' => 404 ] );
 		}
 		$kind = self::kind( $path, (int) filesize( $file ) );
 		if ( '' === $kind ) {
-			return new \WP_Error( 'wefik_storage_cleaner_refused', __( 'This is not a backup, a database copy or a log file, so it stays where it is.', 'wefik-storage-cleaner' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'mimic_storage_refused', __( 'This is not a backup, a database copy or a log file, so it stays where it is.', 'mimic-manager' ), [ 'status' => 403 ] );
 		}
 		if ( self::media( [ $path ] ) ) {
-			return new \WP_Error( 'wefik_storage_cleaner_media', __( 'This file belongs to your Media Library. Remove it there if you do not need it.', 'wefik-storage-cleaner' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'mimic_storage_media', __( 'This file belongs to your Media Library. Remove it there if you do not need it.', 'mimic-manager' ), [ 'status' => 403 ] );
 		}
 		if ( self::is_in_the_making( $file, $kind ) ) {
-			return new \WP_Error( 'wefik_storage_cleaner_busy', __( 'This file was changed less than an hour ago, so the backup may still be running. Try again later.', 'wefik-storage-cleaner' ), [ 'status' => 409 ] );
+			return new \WP_Error( 'mimic_storage_busy', __( 'This file was changed less than an hour ago, so the backup may still be running. Try again later.', 'mimic-manager' ), [ 'status' => 409 ] );
 		}
 		return $file;
 	}

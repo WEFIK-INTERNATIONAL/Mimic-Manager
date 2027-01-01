@@ -61,14 +61,14 @@ jobs:
 
       - name: Test the Built Plugin in WordPress (PHPUnit, Browser, Plugin Check)
         run: |
-          unzip -q dist/mimic-manager.zip -d build-under-test
+          unzip -q apps/pwa/public/demo/mimic-manager.zip -d build-under-test
           PLUGIN=build-under-test/mimic-manager scripts/plugin/test.sh
           PLUGIN=build-under-test/mimic-manager scripts/plugin/test.sh update
 
-      - name: Test the Storage Plugin for WordPress.org (PHPUnit, Browser, Plugin Check)
+      - name: Test the Edition for WordPress.org (PHPUnit, Browser, Plugin Check)
         run: |
-          scripts/storage-cleaner.sh test
-          MULTISITE=1 scripts/storage-cleaner.sh test php
+          scripts/wordpress-org.sh test
+          MULTISITE=1 scripts/wordpress-org.sh test php
 
       - name: Verify Brand Integrity for Release
         run: pnpm brand:check --release

@@ -1,6 +1,6 @@
 # Submitting to WordPress.org
 
-> **Not possible for this plugin (2026-12-28).** WordPress.org does not accept new file managers. See [SEO.md](SEO.md#plugin-directory). The small plugin for the directory has its own guide: [WPORG_STORAGE_CLEANER.md](WPORG_STORAGE_CLEANER.md).
+> **Not possible for the full edition (2026-12-28).** WordPress.org does not accept new file managers. See [SEO.md](SEO.md#plugin-directory). The small edition for the directory has its own guide: [WORDPRESS_ORG.md](WORDPRESS_ORG.md).
 
 **Status:** NOT POSSIBLE
 **Last-reviewed:** 2026-12-22
@@ -20,7 +20,7 @@ The slug `mimic-manager` was free on 2026-12-22.
 
 1. Build: `pnpm plugin:build && pnpm plugin:verify-zip`
 2. Sign in at WordPress.org and open <https://wordpress.org/plugins/developers/add/>.
-3. Upload `dist/mimic-manager.zip`.
+3. Upload the ZIP.
 4. Answer the reviewers' email. Reviews are done by people and often ask for changes.
 
 ## After approval

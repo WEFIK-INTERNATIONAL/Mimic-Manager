@@ -2,11 +2,11 @@
 /**
  * Removes everything this plugin has stored, including the files in its trash.
  *
- * @package WefikStorageCleaner
+ * @package MimicManager
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-require_once __DIR__ . '/wefik-storage-cleaner.php';
+require_once __DIR__ . '/mimic-manager.php';
 
-\Wefik\StorageCleaner\Trash::remove();
+\Wefik\MimicStorage\Trash::remove();

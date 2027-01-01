@@ -102,4 +102,4 @@ The command `pnpm version:sync` (`scripts/plugin/version-sync.ts`) synchronizes 
 7. `apps/pwa/public/manifest.webmanifest`
 8. `brand.config.json` (`product.version`)
 
-The automated CI gate `pnpm version:check` verifies that all source files and built artifacts (`dist/mimic-manager.zip`, `dist-manifest.json`) agree on the exact version string. Any discrepancy fails the build.
+The automated CI gate `pnpm version:check` verifies that all source files and built artifacts (`apps/pwa/public/demo/mimic-manager.zip`, `apps/pwa/public/update.json`) agree on the exact version string. Any discrepancy fails the build. It also runs `scripts/wordpress-org.sh verify`: the edition for WordPress.org has its own version, 1.0.x, and its own ZIP, `dist/mimic-manager.zip`.

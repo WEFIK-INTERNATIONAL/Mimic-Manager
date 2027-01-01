@@ -338,7 +338,7 @@
 
 ---
 
-### GATE APPROVAL: Wefik Storage Cleaner for WordPress.org (1.0.0)
-- **Status:** APPROVED: storage-cleaner-1.0.0 2027-01-01 (the owner asked on the same date to make a plugin ready for the submission form)
+### GATE APPROVAL: Mimic Manager for WordPress.org (1.0.0)
+- **Status:** APPROVED: wordpress-org-1.0.0 2027-01-01 (the owner asked on the same date to make a plugin ready for the submission form, and decided that its name is only "Mimic Manager")
 - **Decisions & Records:**
-  - `ADR-0024: A small storage plugin for WordPress.org`: reviewed by a directory reviewer, an attacker, a data-loss checker, a site owner and two more readers of the final code, all before submission
+  - `ADR-0024: A small edition of Mimic Manager for WordPress.org`: reviewed by a directory reviewer, an attacker, a data-loss checker and a site owner, and again after the change of the name, all before submission

@@ -2,12 +2,12 @@
 /**
  * Keeps removed files until they are restored, deleted or too old.
  *
- * @package WefikStorageCleaner
+ * @package MimicManager
  */
 
 declare( strict_types=1 );
 
-namespace Wefik\StorageCleaner;
+namespace Wefik\MimicStorage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,8 +19,17 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Trash {
 
-	private const OPTION = 'wefik_storage_cleaner_folder';
-	private const NOTE   = 'wefik_storage_cleaner_file_';
+	private const OPTION = 'mimic_storage_folder';
+	private const NOTE   = 'mimic_storage_file_';
+
+	/**
+	 * Nobody can guess the name of the folder. These files also keep visitors out where the server reads them.
+	 */
+	private const GUARDS = [
+		'index.php'  => "<?php\n// Silence is golden.\n",
+		'.htaccess'  => "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n",
+		'web.config' => "<?xml version=\"1.0\"?>\n<configuration><system.webServer><authorization><deny users=\"*\" /></authorization></system.webServer></configuration>\n",
+	];
 
 	/**
 	 * Days until a file is deleted for good, as for everything else in WordPress.
@@ -46,24 +55,34 @@ final class Trash {
 
 	/**
 	 * Full path of the trash.
-	 *
-	 * @param bool $create Whether to make the folder if it is not there yet.
 	 */
-	public static function folder( bool $create = false ): string {
+	public static function folder(): string {
 		$name = get_site_option( self::OPTION );
-		if ( ! is_string( $name ) || ! preg_match( '/^wefik-storage-cleaner-[a-f0-9]{32}$/D', $name ) ) {
-			$old  = (array) preg_grep( '/^wefik-storage-cleaner-[a-f0-9]{32}$/D', array_map( 'wp_basename', (array) glob( self::uploads() . '/wefik-storage-cleaner-*', GLOB_ONLYDIR ) ) );
-			$name = $old ? reset( $old ) : 'wefik-storage-cleaner-' . bin2hex( random_bytes( 16 ) );
+		if ( ! is_string( $name ) || ! preg_match( '/^mimic-storage-[a-f0-9]{32}$/D', $name ) ) {
+			$old  = (array) preg_grep( '/^mimic-storage-[a-f0-9]{32}$/D', array_map( 'wp_basename', (array) glob( self::uploads() . '/mimic-storage-*', GLOB_ONLYDIR ) ) );
+			$name = $old ? reset( $old ) : 'mimic-storage-' . bin2hex( random_bytes( 16 ) );
 			update_site_option( self::OPTION, $name );
 		}
-		$folder = Scanner::real( self::uploads() ) . "/$name";
-		if ( $create && ! is_dir( $folder ) && wp_mkdir_p( $folder ) ) {
-			// Nobody can guess the name. These files also keep visitors out where the server reads them.
-			self::disk()->put_contents( "$folder/index.php", "<?php\n// Silence is golden.\n", 0644 );
-			self::disk()->put_contents( "$folder/.htaccess", "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n", 0644 );
-			self::disk()->put_contents( "$folder/web.config", "<?xml version=\"1.0\"?>\n<configuration><system.webServer><authorization><deny users=\"*\" /></authorization></system.webServer></configuration>\n", 0644 );
+		return Scanner::real( self::uploads() ) . "/$name";
+	}
+
+	/**
+	 * Makes the folder, and has old files deleted once a day. Runs on activation and with every move and deletion: WordPress does not call the
+	 * activation hook when somebody replaces the plugin by upload, and on a full disk not everything works the first time.
+	 */
+	public static function prepare(): void {
+		$folder = self::folder();
+		wp_mkdir_p( $folder );
+		foreach ( self::GUARDS as $name => $text ) {
+			// On a full disk, a new file stays empty. Then it is written as soon as there is space.
+			if ( ! is_file( "$folder/$name" ) || 0 === filesize( "$folder/$name" ) ) {
+				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- PHP warns when there is no space.
+				@self::disk()->put_contents( "$folder/$name", $text, 0644 );
+			}
 		}
-		return $folder;
+		if ( ! wp_next_scheduled( CRON ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', CRON );
+		}
 	}
 
 	/**
@@ -96,9 +115,10 @@ final class Trash {
 		if ( is_wp_error( $file ) ) {
 			return $file;
 		}
+		self::prepare();
 		$id   = bin2hex( random_bytes( 8 ) );
 		$name = $id . '-' . substr( wp_basename( $path ), -200 );
-		$goal = self::folder( true ) . "/$name";
+		$goal = self::folder() . "/$name";
 		$note = [
 			'path' => $path,
 			'time' => time(),
@@ -107,7 +127,7 @@ final class Trash {
 		// The note comes first. Should the server stop in between, there is no file without one.
 		if ( ! add_site_option( self::NOTE . $id, $note ) || ! self::move( $file, $goal ) ) {
 			delete_site_option( self::NOTE . $id );
-			return new \WP_Error( 'wefik_storage_cleaner_failed', __( 'The server could not move this file, so nothing was changed. Check the permissions of the uploads folder and the free space.', 'wefik-storage-cleaner' ), [ 'status' => 500 ] );
+			return new \WP_Error( 'mimic_storage_failed', __( 'The server could not move this file, so nothing was changed. Check the permissions of the uploads folder and the free space.', 'mimic-manager' ), [ 'status' => 500 ] );
 		}
 		return self::item( $id, $name );
 	}
@@ -133,7 +153,7 @@ final class Trash {
 			$there = dirname( $there );
 		}
 		if ( ! $allowed || Scanner::real( $there ) !== $there ) {
-			return new \WP_Error( 'wefik_storage_cleaner_refused', __( 'This file cannot go back to its old place.', 'wefik-storage-cleaner' ), [ 'status' => 403 ] );
+			return new \WP_Error( 'mimic_storage_refused', __( 'This file cannot go back to its old place.', 'mimic-manager' ), [ 'status' => 403 ] );
 		}
 		wp_mkdir_p( $parent );
 		$name = wp_basename( $file );
@@ -141,7 +161,7 @@ final class Trash {
 			$name = wp_unique_filename( $parent, $name );
 		}
 		if ( ! self::move( self::folder() . "/$source", "$parent/$name" ) ) {
-			return new \WP_Error( 'wefik_storage_cleaner_failed', __( 'The server could not put this file back. It is still in the trash. Check the permissions of its old folder and the free space.', 'wefik-storage-cleaner' ), [ 'status' => 500 ] );
+			return new \WP_Error( 'mimic_storage_failed', __( 'The server could not put this file back. It is still in the trash. Check the permissions of its old folder and the free space.', 'mimic-manager' ), [ 'status' => 500 ] );
 		}
 		delete_site_option( self::NOTE . $id );
 		$folder = dirname( $item['path'] );
@@ -160,9 +180,10 @@ final class Trash {
 			return self::gone();
 		}
 		if ( ! self::disk()->delete( self::folder() . "/$name" ) ) {
-			return new \WP_Error( 'wefik_storage_cleaner_failed', __( 'The server could not delete this file. Check the permissions of the uploads folder.', 'wefik-storage-cleaner' ), [ 'status' => 500 ] );
+			return new \WP_Error( 'mimic_storage_failed', __( 'The server could not delete this file. Check the permissions of the uploads folder.', 'mimic-manager' ), [ 'status' => 500 ] );
 		}
 		delete_site_option( self::NOTE . $id );
+		self::prepare();
 		return [ 'deleted' => true ];
 	}
 
@@ -274,6 +295,6 @@ final class Trash {
 	 * The answer for a file that is no longer in the trash.
 	 */
 	private static function gone(): \WP_Error {
-		return new \WP_Error( 'wefik_storage_cleaner_gone', __( 'This file is no longer in the trash.', 'wefik-storage-cleaner' ), [ 'status' => 404 ] );
+		return new \WP_Error( 'mimic_storage_gone', __( 'This file is no longer in the trash.', 'mimic-manager' ), [ 'status' => 404 ] );
 	}
 }

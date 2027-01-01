@@ -6,15 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## Wefik Storage Cleaner 1.0.0 - 2027-01-01
+## Mimic Manager for WordPress.org 1.0.0 - 2027-01-01
 
-A separate small plugin for the WordPress.org directory, which accepts no file managers ([ADR-0024](docs/architecture/adr/0024-small-storage-plugin-for-wordpress-org.md)). Mimic Manager stays as it is.
+A separate, small edition for the WordPress.org directory, which accepts no file managers ([ADR-0024](docs/architecture/adr/0024-small-storage-plugin-for-wordpress-org.md)). It has the same name, so a site can have one of the two. The full edition on our website stays as it is.
 
 ### Added
 
-- `connectors/storage-cleaner`: measures `wp-content`, finds old backups, database copies and logs, and moves them to a trash with undo.
-- `scripts/storage-cleaner.sh` builds `dist/wefik-storage-cleaner.zip` and tests exactly that file. The pipeline runs it too.
-- Icon and banners for its page, and a guide with the text for the submission form ([WPORG_STORAGE_CLEANER.md](docs/operations/WPORG_STORAGE_CLEANER.md)).
+- `connectors/wordpress-org`: measures `wp-content`, finds old backups, database copies and logs, and moves them to a trash with undo.
+- `scripts/wordpress-org.sh` builds `dist/mimic-manager.zip` and tests exactly that file. The pipeline runs it too.
+- Icon and banners for its page, and a guide with the text for the submission form ([WORDPRESS_ORG.md](docs/operations/WORDPRESS_ORG.md)).
+
+### Changed
+
+- `dist` holds exactly one file, the ZIP for WordPress.org, and it is part of the repository. `pnpm version:check` and the pipeline fail when it is not the current version. The same source always makes the same ZIP.
+- The ZIP of the full edition is built only where the website offers it, in `apps/pwa/public/demo`.
 
 ## [1.3.0] - 2026-12-30
 

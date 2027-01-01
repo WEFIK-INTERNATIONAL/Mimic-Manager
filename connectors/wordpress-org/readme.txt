@@ -1,4 +1,4 @@
-=== Wefik Storage Cleaner ===
+=== Mimic Manager ===
 Contributors: wefikofficial
 Tags: disk usage, storage, cleanup, backup, debug log
 Requires at least: 6.4
@@ -14,7 +14,7 @@ Hosting full? See what takes up the space. Move old backups, database copies and
 
 When a hosting account is full, the reason is often not the website itself. It is what was left behind: backups from years ago, copies of the database, a log file that has grown for months.
 
-Wefik Storage Cleaner measures your `wp-content` folder. It shows you what takes up the space, and which files you may no longer need. You choose what goes, and everything goes to a trash first.
+Mimic Manager measures your `wp-content` folder. It shows you what takes up the space, and which files you may no longer need. You choose what goes, and everything goes to a trash first.
 
 **What it finds**
 
@@ -32,12 +32,12 @@ Wefik Storage Cleaner measures your `wp-content` folder. It shows you what takes
 * A backup that was changed within the last hour is left alone as well, because it may still be running.
 * Moving a file to the trash usually needs no free space, so this also works when your hosting is full.
 
-This is not a file manager. It cannot create, upload, open, edit or rename files. It does not contact other servers.
+This is not a file manager. You cannot create, upload, open, edit or rename files with it. It does not contact other servers.
 
 == Installation ==
 
 1. Install and activate the plugin. On a network of sites, activate it for the main site or for the whole network.
-2. Open **Tools → Storage Cleaner**.
+2. Open **Tools → Mimic Manager**.
 3. Choose the files you do not need, and move them to the trash.
 4. Empty the trash when you are sure. Only then the space is free.
 
@@ -45,7 +45,7 @@ This is not a file manager. It cannot create, upload, open, edit or rename files
 
 = Where do I find it? =
 
-Under **Tools → Storage Cleaner**. On a network of sites, only network administrators see it, because all sites share one `wp-content` folder.
+Under **Tools → Mimic Manager**. On a network of sites, only network administrators see it, because all sites share one `wp-content` folder.
 
 = I moved files to the trash. Why is my hosting still full? =
 

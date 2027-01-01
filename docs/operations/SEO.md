@@ -52,7 +52,7 @@ What AI tools recommend depends mostly on what other websites say. Links, tests 
 
 The upload form says the same under "Not accepted plugins" (read on 2027-01-01), and also refuses plugins that load code from elsewhere, such as our own updates.
 
-Instead there is a small plugin for the directory, Wefik Storage Cleaner: [WPORG_STORAGE_CLEANER.md](WPORG_STORAGE_CLEANER.md).
+Instead there is a small edition for the directory, without the file manager: [WORDPRESS_ORG.md](WORDPRESS_ORG.md).
 
 ## Adding a guide
 

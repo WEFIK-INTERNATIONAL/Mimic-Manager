@@ -87,7 +87,6 @@ When ready to publish updates to WordPress.org SVN or automated distribution:
    pnpm test:php
    pnpm plugin:build
    pnpm plugin:verify-zip
-   pnpm plugin:scan-updater
    ```
 2. **Tag and Push:**
    ```bash
@@ -96,6 +95,5 @@ When ready to publish updates to WordPress.org SVN or automated distribution:
    ```
 3. **Verify GitHub Release:**
    - The `.github/workflows/release.yml` workflow will trigger automatically.
-   - It compiles both `dist/mimic-manager.zip` (WP.org clean flavor) and `dist/mimic-manager-github.zip` (GitHub flavor).
-   - It calculates SHA256 checksums and attaches all 4 artifacts plus `dist-manifest.json` to the release.
+   - It builds `apps/pwa/public/demo/mimic-manager.zip` and attaches it to the release, together with its SHA-256 checksum.
    - Inspect the release page to confirm downloads are available.

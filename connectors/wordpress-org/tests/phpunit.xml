@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit bootstrap="bootstrap.php" colors="true" cacheResult="false" failOnWarning="true" failOnRisky="true">
   <testsuites>
-    <testsuite name="Wefik Storage Cleaner">
+    <testsuite name="Mimic Manager">
       <directory>.</directory>
     </testsuite>
   </testsuites>
